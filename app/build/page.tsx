@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, CSSProperties } from "react";
+import { useState } from "react";
+import SiteNav from "../components/SiteNav";
+import HopFrog, { CrayonArt } from "../components/HopFrog";
+import { Rule, Section, Step, Note, Code, Diagram, Ext, PartsTable, Specs } from "../components/guide/Guide";
 
-const DARK = "#2C3328";
 const LIGHT = "#DCFFC7";
-const ACCENT = "#99C555";
-const WARN = "#e8a04a";
+const PINK = "#f2a7c3";
+const AMBER = "#e8a04a";
+const BLUE = "#6f9cf0";
+const RED = "#e8434f";
 
 type Version = "lite" | "xl";
 
@@ -13,1017 +17,569 @@ export default function BuildPage() {
   const [version, setVersion] = useState<Version>("lite");
 
   return (
-    <main style={styles.main}>
-
-      {/* Nav */}
-      <nav style={styles.nav}>
-        <a href="/" className="nav-logo" style={{ display: "block", lineHeight: 0 }}>
-          <img src="/logo.svg" alt="Subsurface" style={{ height: "64px", width: "auto", display: "block" }} />
-        </a>
-        <div style={styles.navLinks}>
-          <a href="/build" style={styles.navLink} className="nav-link">Build</a>
-          <a href="/deploy" style={styles.navLink} className="nav-link">Deploy</a>
-          <a href="/map" style={styles.navLink} className="nav-link">Map</a>
-        </div>
-      </nav>
+    <main className="guide">
+      <SiteNav active="build" solid />
 
       {/* Hero */}
-      <div style={styles.hero}>
-        <div style={styles.heroLeft}>
-          <p style={styles.eyebrow}>01 — Build</p>
-          <h1 style={styles.heroTitle}>Build the camera</h1>
-          <p style={styles.heroBody}>
-            A low-cost underwater camera using off-the-shelf components and a repurposed glass jar.
-            Two versions — choose based on your budget, experience, and how much kit you have access to.
+      <header style={{ display: "flex", alignItems: "flex-end", gap: "4rem", padding: "10rem 4rem 4.5rem" }}>
+        <div style={{ flex: "0 0 780px" }}>
+          <HopFrog width={150} style={{ marginBottom: "1rem" }} label="A small frog hopping" />
+          <p className="g-eyebrow">Part 1 of 3 · Build</p>
+          <h1 className="g-title">Build the <i>camera</i></h1>
+          <p className="g-lede">
+            I designed this camera so that anyone can put one together at a kitchen table, using off-the-shelf parts and a glass food jar to keep the water out.
+          </p>
+          <p className="g-lede">
+            There are two versions, and which one you pick depends on how much you want to spend, how comfortable you are with electronics and what tools you can get hold of.
           </p>
         </div>
-        <div style={styles.heroRight}>
-          <img src="/prototype-lite.png" alt="Lite prototype — ESP32-CAM in IKEA jar with two-colour rope system" style={styles.heroImg} />
-          <div style={styles.toggle}>
-            <button
-              style={version === "lite" ? styles.toggleBtnActive : styles.toggleBtn}
-              onClick={() => setVersion("lite")}
-            >
-              <span style={version === "lite" ? styles.toggleNameActive : styles.toggleName}>Lite</span>
-              <span style={version === "lite" ? styles.toggleSubActive : styles.toggleSub}>ESP32-CAM · ~£15</span>
+        <div style={{ marginLeft: "auto", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1.5rem", width: 340 }}>
+          <img
+            src="/prototype-lite.png"
+            alt="The Lite prototype: an ESP32-CAM inside a small IKEA glass jar, hung from a red and a blue rope"
+            style={{ height: 340, width: "auto", display: "block" }}
+          />
+          <div className="g-toggle" role="group" aria-label="Choose a version">
+            <button aria-pressed={version === "lite"} onClick={() => setVersion("lite")}>
+              <b>Lite</b>
+              <span>ESP32-CAM · about £15</span>
             </button>
-            <button
-              style={version === "xl" ? styles.toggleBtnActive : styles.toggleBtn}
-              onClick={() => setVersion("xl")}
-            >
-              <span style={version === "xl" ? styles.toggleNameActive : styles.toggleName}>XL</span>
-              <span style={version === "xl" ? styles.toggleSubActive : styles.toggleSub}>Raspberry Pi · ~£45</span>
+            <button aria-pressed={version === "xl"} onClick={() => setVersion("xl")}>
+              <b>XL</b>
+              <span>Raspberry Pi · about £45</span>
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div style={styles.divider} />
+      <Rule />
 
       {version === "lite" ? <LiteVersion /> : <XLVersion />}
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* CTA */}
-      <div style={styles.cta}>
-        <p style={styles.ctaLabel}>Next step</p>
-        <h2 style={styles.ctaTitle}>Deploy your camera</h2>
-        <p style={styles.ctaBody}>
-          Once built and tested, learn how to place your camera responsibly and capture useful footage.
+      {/* Next step */}
+      <div className="g-cta">
+        <CrayonArt
+          name="guide"
+          viewBox="140 38 100 156"
+          width={190}
+          label="A frog in reading glasses holding the build guide"
+          style={{ position: "absolute", right: "6rem", bottom: "2.5rem" }}
+        />
+        <p className="g-eyebrow" style={{ margin: 0 }}>Next up</p>
+        <h2 className="g-title">Deploy your <i>camera</i></h2>
+        <p>
+          Once it&rsquo;s built and has passed the leak test, the next part covers where you&rsquo;re allowed to put it, how to stay safe while you do and how to come back with footage worth sharing.
         </p>
-        <a href="/deploy" style={styles.ctaBtn}>Deploy →</a>
+        <a href="/deploy" className="btn btn-cta">Deploy &rarr;</a>
       </div>
-
     </main>
   );
 }
 
+/* ───────────────────────── Lite ───────────────────────── */
+
 function LiteVersion() {
   return (
     <>
-      {/* Overview */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}>
-          <p style={styles.sectionLabel}>Lite — ESP32-CAM</p>
-          <div style={styles.specGrid}>
-            {[
-              ["Cost", "~£15"],
-              ["Quality", "720p"],
-              ["Difficulty", "Beginner"],
-              ["Best for", "Ponds, streams, canals"],
-              ["Housing", "IKEA 365+ 180ml"],
-              ["Housing cost", "£2 each (3 for £6)"],
-              ["Power", "LiPo battery (internal)"],
-            ].map(([k, v]) => (
-              <div key={k} style={styles.specItem}>
-                <span style={styles.specKey}>{k}</span>
-                <span style={styles.specVal}>{v}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div style={styles.sectionRight}>
-          <div style={styles.containerImgWrap}>
-            <img src="/180ml-container.png" alt="IKEA 365+ 180ml jar" style={styles.containerImg} />
-            <p style={styles.containerCaption}>
-              IKEA 365+ 180ml — available new (£6 for a pack of 3) or reused from eBay, Vinted, or charity shops.
+      <Section label="The Lite" sub="ESP32-CAM">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
+          <div className="g-body">
+            <figure className="g-figure" style={{ margin: "0 0 2rem" }}>
+              <img src="/180ml-container.png" alt="An empty IKEA 365+ 180ml glass jar with its lid" />
+              <figcaption>IKEA 365+ 180ml, £6 for three new, or find one secondhand on eBay, Vinted or in a charity shop</figcaption>
+            </figure>
+            <p>
+              The Lite is built around an ESP32-CAM, which is a single small board with a camera, Wi-Fi and just enough processing power to stream live video, and the whole thing sits inside a 180ml IKEA 365+ glass jar.
+            </p>
+            <p>
+              You don&rsquo;t need to solder anything or own any specialist tools, so most people can build one in an afternoon, and it keeps the water out just as well as the XL does.
             </p>
           </div>
-          <p style={styles.introPara}>
-            The Lite version uses an ESP32-CAM microcontroller — a single board with a built-in camera, Wi-Fi,
-            and enough processing power to stream live video. Housed in an IKEA 365+ 180ml glass jar, it requires
-            no soldering and can be built in an afternoon with no specialist tools. Both versions offer equivalent waterproofing.
-          </p>
-        </div>
-      </div>
-
-      <div style={styles.divider} />
-
-      {/* Parts */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Parts list</p></div>
-        <div style={styles.sectionRight}>
-          <PartsTable parts={[
-            { item: "ESP32-CAM module (AI Thinker)", cost: "£6–8", note: <span>Includes OV2640 camera. Buy from <a href="https://www.amazon.co.uk/s?k=ESP32-CAM+AI+Thinker" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Amazon</a> or <a href="https://www.aliexpress.com/w/wholesale-esp32-cam-ai-thinker.html" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>AliExpress</a>.</span> },
-            { item: "FTDI USB-to-serial programmer", cost: "£3–5", note: <span>Required for initial firmware upload. Search <a href="https://www.amazon.co.uk/s?k=FTDI+FT232RL+module" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>'FTDI FT232RL module'</a> on Amazon.</span> },
-            { item: "IKEA 365+ 180ml glass jar with lid", cost: "£2", note: <span>New from <a href="https://www.ikea.com/gb/en/search/?q=365%2B+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>IKEA</a> or reused from <a href="https://www.ebay.co.uk/sch/i.html?_nkw=ikea+365+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>eBay</a> or <a href="https://www.vinted.co.uk/catalog?search_text=ikea+365+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Vinted</a>.</span> },
-            { item: "3.7V 1300mAh LiPo battery 883048 (JST-PH 2.0)", cost: "~£5", note: <span>8.8×30×48mm — fits inside the 180ml jar. Search <a href="https://www.aliexpress.com/w/wholesale-883048-lipo-battery-JST-PH2.html" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>'883048 3.7V 1300mAh JST PH2.0'</a> on AliExpress. Confirm PH2.0 connector before ordering. Gives ~3–4hrs recording.</span> },
-            { item: "XL6019 boost converter (3–35V to 5–40V, screw terminals)", cost: "£3–5", note: <span>Steps up LiPo voltage (3.7V) to 5V for the ESP32-CAM. Screw terminals — no soldering required. Search <a href="https://www.amazon.co.uk/s?k=XL6019+boost+converter+screw+terminal" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>XL6019 on Amazon</a>. Set output to 5V before connecting.</span> },
-            { item: "1S LiPo USB charger — 6 channel, JST-PH 2.0 (Tosiicop or similar)", cost: "~£5", note: <span>Charges up to 6 batteries simultaneously via USB. Supports JST 1.25 and JST-PH 2.0. Search <a href="https://www.aliexpress.com/w/wholesale-1S-lipo-charger-6-channel-JST-PH2.html" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>'1S LiPo 6 channel charger JST PH2.0'</a> on AliExpress, or find on <a href="https://www.amazon.co.uk/s?k=1S+lipo+charger+6+channel+JST+PH2" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Amazon</a> for faster delivery.</span> },
-            { item: "Two colours of thin rope or paracord (1m each)", cost: "£2–3", note: "One colour per side of lid — indicates camera direction." },
-            { item: "Drill + 4mm drill bit", cost: "—", note: "For rope holes in the lid flaps. Borrow if possible." },
-            { item: "Jumper wires (female-to-female)", cost: "£2", note: <span>For connecting FTDI to ESP32-CAM. Search <a href="https://www.amazon.co.uk/s?k=female+to+female+jumper+wires" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>jumper wires on Amazon</a>.</span> },
-            { item: "Small screwdriver (flathead)", cost: "—", note: "For tightening the XL6019 screw terminals. Most people have one." },
+          <Specs rows={[
+            ["Cost", "About £15"],
+            ["Video", "720p"],
+            ["Difficulty", "Beginner"],
+            ["Best for", "Shallow ponds, streams and canals"],
+            ["Housing", "IKEA 365+ 180ml, £2 each"],
+            ["Power", "LiPo battery inside the jar"],
           ]} />
         </div>
-      </div>
+      </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* Safety */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}>
-          <p style={styles.sectionLabel}>Safety first</p>
-        </div>
-        <div style={styles.sectionRight}>
-          <div style={styles.warningBox}>
-            <p style={styles.warningTitle}>⚠ Read before you begin</p>
-            <div style={styles.warningGrid}>
-              <div>
-                <p style={styles.warningHead}>Personal protective equipment</p>
-                <p style={styles.warningBody}>
-                  Wear safety glasses when drilling. Flying plastic fragments can cause serious eye injury.
-                  Wear gloves when handling drilled lids — edges can be sharp.
-                  Work in a well-ventilated space.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Microplastic disposal</p>
-                <p style={styles.warningBody}>
-                  Drilling through plastic lids produces fine particles. Do not drill near water or drains.
-                  Collect all swarf and plastic debris on a sheet of paper or card, fold it up, and dispose of it in general waste — never rinse it down a sink or allow it into the environment.
-                  This project exists to observe aquatic ecosystems — protect them from the very start.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Electrical safety</p>
-                <p style={styles.warningBody}>
-                  Always disconnect the battery before wiring. Never submerge a camera that has not been fully sealed and leak-tested.
-                  Do not use mains power for underwater deployment — battery only.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Waterproofing</p>
-                <p style={styles.warningBody}>
-                  Always leak-test in a bowl of water for 30 minutes before any field deployment.
-                  Watch for bubbles — any escaping air indicates a failed seal.
-                </p>
-              </div>
+      <Section label="Parts" sub="about £15 all in">
+        <PartsTable parts={[
+          { item: "ESP32-CAM module (AI Thinker)", cost: "£6–8", note: <>Comes with the OV2640 camera. I get mine from <Ext href="https://www.amazon.co.uk/s?k=ESP32-CAM+AI+Thinker">Amazon</Ext>{" "}or <Ext href="https://www.aliexpress.com/w/wholesale-esp32-cam-ai-thinker.html">AliExpress</Ext>.</> },
+          { item: "FTDI USB-to-serial programmer", cost: "£3–5", note: <>You only need this once, to load the firmware. Search for <Ext href="https://www.amazon.co.uk/s?k=FTDI+FT232RL+module">FTDI FT232RL module</Ext>{" "}on Amazon.</> },
+          { item: "IKEA 365+ 180ml glass jar with lid", cost: "£2", note: <>New from <Ext href="https://www.ikea.com/gb/en/search/?q=365%2B+jar">IKEA</Ext>, or secondhand from <Ext href="https://www.ebay.co.uk/sch/i.html?_nkw=ikea+365+jar">eBay</Ext>{" "}or <Ext href="https://www.vinted.co.uk/catalog?search_text=ikea+365+jar">Vinted</Ext>.</> },
+          { item: "3.7V 1300mAh LiPo battery, 883048, JST-PH 2.0", cost: "£5", note: <>At 8.8 × 30 × 48mm it fits inside the 180ml jar and gives roughly three to four hours of recording. Search for <Ext href="https://www.aliexpress.com/w/wholesale-883048-lipo-battery-JST-PH2.html">883048 3.7V 1300mAh JST PH2.0</Ext>{" "}on AliExpress, and check it really has the PH2.0 connector before you order.</> },
+          { item: "JST-PH 2.0 pigtail lead", cost: "£2–3", note: <>A short female JST-PH 2.0 plug with bare wire ends, which the battery plugs into and which goes into the XL6019&rsquo;s screw terminals, so the battery can unplug for charging. They usually come in packs, so search for <Ext href="https://www.amazon.co.uk/s?k=JST+PH+2.0+2+pin+female+pigtail">JST PH 2.0 2 pin pigtail</Ext> on Amazon.</> },
+          { item: "XL6019 boost converter with screw terminals", cost: "£3–5", note: <>This steps the battery&rsquo;s 3.7V up to the 5V the ESP32-CAM needs, and the screw terminals mean there&rsquo;s no soldering. Search for <Ext href="https://www.amazon.co.uk/s?k=XL6019+boost+converter+screw+terminal">XL6019</Ext>{" "}on Amazon, and set it to 5V before you connect anything.</> },
+          { item: "6-channel 1S LiPo USB charger, JST-PH 2.0", cost: "£5", note: <>Charges up to six batteries at once over USB and takes both JST 1.25 and JST-PH 2.0. Search for <Ext href="https://www.aliexpress.com/w/wholesale-1S-lipo-charger-6-channel-JST-PH2.html">1S LiPo 6 channel charger JST PH2.0</Ext>{" "}on AliExpress, or on <Ext href="https://www.amazon.co.uk/s?k=1S+lipo+charger+6+channel+JST+PH2">Amazon</Ext>{" "}if you want it sooner.</> },
+          { item: "Thin rope or paracord in two colours, 1m each", cost: "£2–3", note: "One colour on each side of the lid, so you can tell which way the camera is facing." },
+          { item: "Drill and 4mm bit", cost: "–", note: "For the rope holes in the lid flaps, and worth borrowing if you don’t have one." },
+          { item: "Female-to-female jumper wires", cost: "£2", note: <>For connecting the FTDI to the ESP32-CAM. Search for <Ext href="https://www.amazon.co.uk/s?k=female+to+female+jumper+wires">jumper wires</Ext>{" "}on Amazon.</> },
+          { item: "Small flathead screwdriver", cost: "–", note: "For the XL6019 screw terminals, and you probably already have one." },
+        ]} />
+      </Section>
+
+      <Rule />
+
+      <Section label="Before you start" sub="read this bit first">
+        <Note title="Stay safe while you build">
+          <div className="g-note-grid">
+            <div>
+              <h5>Eyes and hands</h5>
+              <p>Wear safety glasses while you drill, because flying bits of plastic can seriously injure your eyes, and wear gloves when you handle the drilled lid because the edges can be sharp. Work somewhere with plenty of fresh air.</p>
+            </div>
+            <div>
+              <h5>Plastic dust</h5>
+              <p>Drilling the lid makes fine plastic dust, so never drill near water or a drain. Catch all of it on a sheet of paper or card, fold it up and put it in general waste rather than rinsing it down a sink, because the whole point of this project is to look after the water we&rsquo;re filming.</p>
+            </div>
+            <div>
+              <h5>Electrics</h5>
+              <p>Always disconnect the battery before you touch the wiring, never put a camera in the water until it has been fully sealed and leak-tested, and never use mains power for anything that goes underwater, which means battery only.</p>
+            </div>
+            <div>
+              <h5>Leaks</h5>
+              <p>Before every trip out, leak-test the sealed jar in a bowl of water for 30 minutes and watch for bubbles, because any air escaping means the seal has failed.</p>
             </div>
           </div>
-        </div>
-      </div>
+        </Note>
+      </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* Wiring */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Wiring & setup</p></div>
-        <div style={styles.sectionRight}>
-          <p style={{ ...styles.introPara, marginBottom: "2rem" }}>
-            The ESP32-CAM needs to be programmed once via an FTDI USB-to-serial adapter before use. After programming, it runs independently from the LiPo battery with no computer required.
+      <Section label="Wiring and setup" sub="you only do this once">
+        <Note title="A word about Wi-Fi and water" tone="calm">
+          <p>
+            Wi-Fi doesn&rsquo;t travel well through water, and the signal usually gives out within a few centimetres of the surface, so the Lite works best sitting just under the surface with your phone close by on the bank. Before you rely on it somewhere new, lower it in a little at a time while you watch the stream and find out how deep you can go before the picture drops.
           </p>
-
-          <Step num="01" title="Connect FTDI to ESP32-CAM">
-            <DiagramBox>
-              <svg viewBox="0 0 460 180" style={{ width: "100%", opacity: 0.85 }}>
-                {/* FTDI */}
-                <rect x="20" y="40" width="120" height="100" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="80" y="30" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">FTDI Adapter</text>
-                {[["GND","60"],["VCC (5V)","80"],["TX","100"],["RX","120"]].map(([label, y]) => (
-                  <g key={label}>
-                    <text x="140" y={parseInt(y)+4} textAnchor="end" fill={LIGHT} fontSize="9" fontFamily="Georgia" opacity="0.7">{label}</text>
-                    <circle cx="145" cy={parseInt(y)} r="3" fill={ACCENT} />
-                  </g>
-                ))}
-                {/* ESP32-CAM */}
-                <rect x="300" y="40" width="140" height="100" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="370" y="30" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">ESP32-CAM</text>
-                {[["GND","60"],["5V","80"],["U0R","100"],["U0T","120"]].map(([label, y]) => (
-                  <g key={label}>
-                    <circle cx="295" cy={parseInt(y)} r="3" fill={ACCENT} />
-                    <text x="290" y={parseInt(y)+4} textAnchor="end" fill={LIGHT} fontSize="9" fontFamily="Georgia" opacity="0.7">{label}</text>
-                  </g>
-                ))}
-                {/* Wires */}
-                {[["60","60","#888"],["80","80",ACCENT],["100","120","#6af"],["120","100","#f96"]].map(([y1,y2,col],i) => (
-                  <line key={i} x1="145" y1={y1} x2="295" y2={y2} stroke={col} strokeWidth="1.5" strokeDasharray="4,3" />
-                ))}
-                {/* IO0 bridge */}
-                <text x="230" y="170" textAnchor="middle" fill={WARN} fontSize="9" fontFamily="Georgia">IO0 → GND (programming mode only)</text>
-              </svg>
-            </DiagramBox>
-            <p style={styles.stepBody}>
-              Wire the FTDI adapter to the ESP32-CAM using female-to-female jumper wires: GND→GND, VCC (5V)→5V, TX→U0R, RX→U0T.
-              To enter programming mode, also connect the IO0 pin to GND. Remove this wire after programming.
-            </p>
-          </Step>
-
-          <Step num="02" title="Upload the firmware">
-            <p style={styles.stepBody}>
-              Download and install the <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener noreferrer" style={styles.partsLink}><strong style={{ color: ACCENT }}>Arduino IDE</strong></a> (free).
-              In Preferences, add this URL to Additional Boards Manager URLs:
-            </p>
-            <div style={styles.codeBlock}>
-              https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Go to Tools → Board → Boards Manager, search "esp32" and install the Espressif package.
-              Then select <em>AI Thinker ESP32-CAM</em> as your board.
-              Open File → Examples → ESP32 → Camera → CameraWebServer.
-              Enter your Wi-Fi name and password in the sketch, select the right COM port, and click Upload.
-              Once uploaded, remove the IO0–GND wire and press Reset.
-            </p>
-          </Step>
-
-          <Step num="03" title="Find the camera's IP address">
-            <p style={styles.stepBody}>
-              Open the Serial Monitor (Tools → Serial Monitor, 115200 baud). After reset, the ESP32-CAM will print its IP address.
-              Open that address in a browser on the same Wi-Fi network. You should see a live video stream.
-              Note the IP — you will use this to view footage in the field via a mobile hotspot.
-            </p>
-          </Step>
+        </Note>
+        <div className="g-body">
+          <p>
+            You only need to program the ESP32-CAM once, using the FTDI adapter plugged into your computer, and after that it runs on its own from the LiPo battery without a computer anywhere near it.
+          </p>
         </div>
-      </div>
 
-      <div style={styles.divider} />
+        <Step num="01" title="Connect the FTDI to the ESP32-CAM">
+          <Diagram label="Wiring diagram: FTDI GND to ESP32-CAM GND, VCC to 5V, TX to U0R, RX to U0T, plus IO0 to GND while programming">
+            <svg viewBox="0 0 460 190">
+              <rect x="20" y="40" width="120" height="100" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="80" y="28" textAnchor="middle" fill={PINK} fontSize="14">FTDI adapter</text>
+              {[["GND", 60], ["VCC 5V", 80], ["TX", 100], ["RX", 120]].map(([label, y]) => (
+                <g key={label as string}>
+                  <text x="132" y={(y as number) + 4} textAnchor="end" fill={LIGHT} fontSize="12">{label}</text>
+                  <circle cx="145" cy={y as number} r="3.5" fill={LIGHT} />
+                </g>
+              ))}
+              <rect x="300" y="40" width="140" height="100" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="370" y="28" textAnchor="middle" fill={PINK} fontSize="14">ESP32-CAM</text>
+              {[["GND", 60], ["5V", 80], ["U0R", 100], ["U0T", 120]].map(([label, y]) => (
+                <g key={label as string}>
+                  <circle cx="295" cy={y as number} r="3.5" fill={LIGHT} />
+                  <text x="308" y={(y as number) + 4} fill={LIGHT} fontSize="12">{label}</text>
+                </g>
+              ))}
+              {[[60, 60, "#9aa39a"], [80, 80, RED], [100, 120, BLUE], [120, 100, AMBER]].map(([y1, y2, col], i) => (
+                <line key={i} x1="145" y1={y1 as number} x2="295" y2={y2 as number} stroke={col as string} strokeWidth="2.2" strokeDasharray="6 4" strokeLinecap="round" />
+              ))}
+              <text x="230" y="176" textAnchor="middle" fill={AMBER} fontSize="13">IO0 to GND, only while programming</text>
+            </svg>
+          </Diagram>
+          <p>
+            Using female-to-female jumper wires, connect GND to GND, VCC (5V) to 5V, TX to U0R and RX to U0T. To put the board into programming mode you also need a wire from the IO0 pin to GND, and you take that one off again once programming is done.
+          </p>
+        </Step>
 
-      {/* Assembly */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Assembly</p></div>
-        <div style={styles.sectionRight}>
+        <Step num="02" title="Upload the firmware">
+          <p>
+            Download and install the <Ext href="https://www.arduino.cc/en/software">Arduino IDE</Ext>, which is free, then open Preferences and paste this address into the Additional Boards Manager URLs box:
+          </p>
+          <Code>https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</Code>
+          <p>
+            Go to Tools, then Board, then Boards Manager, search for &ldquo;esp32&rdquo; and install the Espressif package, and then choose <strong>AI Thinker ESP32-CAM</strong>{" "}as your board. Open File, Examples, ESP32, Camera, CameraWebServer, type your Wi-Fi name and password into the sketch, pick the right port and click Upload. When it&rsquo;s finished, take off the wire between IO0 and GND and press Reset.
+          </p>
+        </Step>
 
-          <Step num="04" title="Prepare the rope system">
-            <DiagramBox>
-              <svg viewBox="0 0 460 200" style={{ width: "100%", opacity: 0.85 }}>
-                {/* Lid top view */}
-                <rect x="130" y="20" width="200" height="160" rx="6" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                {/* Flaps */}
-                <rect x="80" y="70" width="50" height="60" rx="3" stroke={ACCENT} strokeWidth="1" fill="none" strokeDasharray="4,3" />
-                <rect x="330" y="70" width="50" height="60" rx="3" stroke={ACCENT} strokeWidth="1" fill="none" strokeDasharray="4,3" />
-                {/* Holes */}
-                <circle cx="105" cy="100" r="5" stroke="#6af" strokeWidth="2" fill="none" />
-                <circle cx="355" cy="100" r="5" stroke="#f96" strokeWidth="2" fill="none" />
-                {/* Ropes */}
-                <line x1="105" y1="100" x2="60" y2="100" stroke="#6af" strokeWidth="3" strokeLinecap="round" />
-                <line x1="355" y1="100" x2="400" y2="100" stroke="#f96" strokeWidth="3" strokeLinecap="round" />
-                <text x="105" y="145" textAnchor="middle" fill="#6af" fontSize="9" fontFamily="Georgia">Blue rope</text>
-                <text x="355" y="145" textAnchor="middle" fill="#f96" fontSize="9" fontFamily="Georgia">Orange rope</text>
-                {/* Camera arrow */}
-                <circle cx="230" cy="100" r="20" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <polygon points="230,70 222,90 238,90" fill={ACCENT} />
-                <text x="230" y="140" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">Camera faces down</text>
-              </svg>
-            </DiagramBox>
-            <p style={styles.stepBody}>
-              The rope system tells you which direction the camera is pointing without opening the jar.
-              Drill one 4mm hole in each of the two opposing lid flaps. Thread a short length of rope through each —
-              use two clearly different colours (e.g. blue and orange). Tie a knot on the inside to secure.
-              <strong style={{ color: ACCENT }}> Always note which colour corresponds to which side before deploying.</strong> This is how you know where the camera is looking.
+        <Step num="03" title="Find the camera’s IP address">
+          <p>
+            Open the Serial Monitor from the Tools menu and set it to 115200 baud, and after a reset the ESP32-CAM will print its IP address. Type that address into a browser on the same Wi-Fi network and you should see a live video stream, so make a note of it, because it&rsquo;s how you&rsquo;ll watch the footage in the field through your phone&rsquo;s hotspot, as long as the camera is close enough to the surface for the signal to get through.
+          </p>
+        </Step>
+      </Section>
+
+      <Rule />
+
+      <Section label="Assembly" sub="an afternoon, roughly">
+        <Step num="04" title="Make the rope handles">
+          <Diagram label="Top view of the lid: a 4mm hole in each side flap, with a blue rope on one side and a red rope on the other, and the camera facing down through the base">
+            <svg viewBox="0 0 460 200">
+              <rect x="130" y="20" width="200" height="160" rx="14" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <rect x="80" y="70" width="50" height="60" rx="8" stroke={LIGHT} strokeWidth="1.4" fill="none" strokeDasharray="5 4" />
+              <rect x="330" y="70" width="50" height="60" rx="8" stroke={LIGHT} strokeWidth="1.4" fill="none" strokeDasharray="5 4" />
+              <circle cx="105" cy="100" r="5" stroke={BLUE} strokeWidth="2.5" fill="none" />
+              <circle cx="355" cy="100" r="5" stroke={RED} strokeWidth="2.5" fill="none" />
+              <path d="M105 100 C 85 92, 70 112, 48 100" stroke={BLUE} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <path d="M355 100 C 375 92, 390 112, 412 100" stroke={RED} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <text x="105" y="152" textAnchor="middle" fill={BLUE} fontSize="13">blue rope</text>
+              <text x="355" y="152" textAnchor="middle" fill={RED} fontSize="13">red rope</text>
+              <circle cx="230" cy="100" r="22" stroke={PINK} strokeWidth="1.8" fill="none" />
+              <polygon points="230,72 221,92 239,92" fill={PINK} />
+              <text x="230" y="146" textAnchor="middle" fill={PINK} fontSize="13">camera faces down</text>
+            </svg>
+          </Diagram>
+          <p>
+            The two ropes tell you which way the camera is pointing without having to open the jar. Drill one 4mm hole in each of the two opposite flaps on the lid, thread a short length of rope through each, using two colours that are easy to tell apart like blue and red, and tie a knot on the inside to hold it. <strong>Always write down which colour is on which side before you put the camera in,</strong>{" "}because that&rsquo;s how you&rsquo;ll know where it was looking.
+          </p>
+          <p>
+            Clean up both holes before you thread the rope by running a scalpel or pocket knife lightly around each rim to take off any raised plastic, and catch the swarf on a sheet of paper straight after drilling so it can go in general waste.
+          </p>
+        </Step>
+
+        <Step num="05" title="Mount the ESP32-CAM">
+          <p>
+            Stick a small piece of foam or adhesive velcro to the inside of the jar&rsquo;s base and press the ESP32-CAM onto it with the lens facing down through the glass, centred and as close to the glass as you can get it without touching.
+          </p>
+        </Step>
+
+        <Step num="06" title="Wire up the power">
+          <Diagram label="Power circuit: the LiPo battery feeds the XL6019, which steps 3.7V up to 5V for the ESP32-CAM. The battery unplugs to go on the USB charger.">
+            <svg viewBox="0 0 460 190">
+              <rect x="10" y="60" width="100" height="54" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="60" y="48" textAnchor="middle" fill={PINK} fontSize="14">LiPo 3.7V</text>
+              <text x="60" y="92" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">JST-PH 2.0</text>
+              <rect x="150" y="60" width="110" height="54" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="205" y="48" textAnchor="middle" fill={PINK} fontSize="14">XL6019</text>
+              <text x="205" y="85" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">3.7V to 5V</text>
+              <text x="205" y="101" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">screw terminals</text>
+              <rect x="310" y="60" width="130" height="54" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="375" y="48" textAnchor="middle" fill={PINK} fontSize="14">ESP32-CAM</text>
+              <text x="375" y="92" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">5V and GND pins</text>
+              <line x1="110" y1="87" x2="150" y2="87" stroke={LIGHT} strokeWidth="2" />
+              <line x1="260" y1="87" x2="310" y2="87" stroke={LIGHT} strokeWidth="2" />
+              <line x1="60" y1="114" x2="60" y2="152" stroke={AMBER} strokeWidth="2" strokeDasharray="6 4" />
+              <text x="60" y="172" textAnchor="middle" fill={AMBER} fontSize="13">unplugs to charge</text>
+            </svg>
+          </Diagram>
+          <p>
+            Before you connect anything, set the XL6019&rsquo;s output to 5V by turning the small screw on its potentiometer with a flathead screwdriver while you measure the output with a multimeter, and only connect the ESP32-CAM once it reads 5.0V.
+          </p>
+          <p>
+            Take the bare wire ends of the JST-PH 2.0 pigtail lead from the parts list (red is positive and black is negative), push them into the XL6019&rsquo;s input screw terminals, IN+ and IN&minus;, and tighten them down. Then run short wires from the output terminals, OUT+ and OUT&minus;, to the 5V and GND pins on the ESP32-CAM, and because the screw terminals grip bare wire on their own there&rsquo;s still no soldering.
+          </p>
+          <p>
+            <strong>Charging the battery.</strong>{" "}When the battery runs low, open the jar, unplug the battery at its JST-PH 2.0 connector and plug it into any port on the 6-channel USB charger, then plug the charger into a USB power adapter or a laptop. Each port has its own LED, which is usually red while it&rsquo;s charging and goes off when the battery is full. If your charger lets you choose the current, set it to 0.6A for a 1300mAh battery, and a full charge takes about two hours. Never charge it while the jar is sealed or in the water.
+          </p>
+          <Note title="Be careful with LiPo batteries">
+            <p>
+              Never leave a LiPo charging unattended or near anything flammable, and never puncture, crush or short-circuit one. Always charge through the dedicated USB charger rather than plugging the LiPo straight into a USB port, store it at around half charge if you won&rsquo;t be using it for a while, and take any swollen or damaged battery to a household hazardous waste facility instead of using it again.
             </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              De-burr both holes carefully using a scalpel or pocket knife — run the blade lightly around the rim to remove any raised plastic edges before threading the rope.
-              Collect all plastic swarf on a sheet of paper immediately after drilling and dispose of in general waste.
-            </p>
-          </Step>
+          </Note>
+        </Step>
 
-          <Step num="05" title="Mount the ESP32-CAM">
-            <p style={styles.stepBody}>
-              Place a small piece of foam or adhesive velcro on the inside base of the jar.
-              Press the ESP32-CAM onto it with the camera lens facing the base glass.
-              The lens should be centred and as close to the glass as possible without touching.
-              Route the USB cable through the jar opening — the cable exits under the lid, not through it.
-            </p>
-          </Step>
+        <Step num="07" title="Close the jar">
+          <p>
+            Because the battery lives inside the jar and the camera talks over Wi-Fi, nothing has to pass through the lid, so there&rsquo;s no cable hole to drill and no gland to fit. Press the lid down firmly so the rubber seal is squashed evenly all the way round, and use the rope handles outside the jar to place it and pull it back out.
+          </p>
+        </Step>
 
-          <Step num="06" title="Seal the jar">
-            <p style={styles.stepBody}>
-              The Lite version requires no drilled cable hole and no cable gland.
-              The USB cable simply runs under the edge of the lid when closed — the jar's rubber seal
-              provides enough compression to make it watertight.
-              Press the lid down firmly. The rope handles sit outside the jar and can be used to position and retrieve it.
-            </p>
-          </Step>
-
-          <Step num="07" title="Connect the power circuit">
-            <DiagramBox>
-              <svg viewBox="0 0 460 180" style={{ width: "100%", opacity: 0.85 }}>
-                <rect x="10" y="60" width="100" height="50" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="60" y="50" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">LiPo 3.7V</text>
-                <text x="60" y="80" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">JST-PH 2.0</text>
-                <text x="60" y="92" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">JST plug</text>
-                <rect x="150" y="60" width="110" height="50" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="205" y="50" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">XL6019</text>
-                <text x="205" y="80" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">3.7V → 5V</text>
-                <text x="205" y="92" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">screw terminals</text>
-                <rect x="310" y="60" width="130" height="50" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="375" y="50" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">ESP32-CAM</text>
-                <text x="375" y="83" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">5V + GND pins</text>
-                <line x1="110" y1="85" x2="150" y2="85" stroke={ACCENT} strokeWidth="1.5" />
-                <line x1="260" y1="85" x2="310" y2="85" stroke={ACCENT} strokeWidth="1.5" />
-                <line x1="60" y1="110" x2="60" y2="150" stroke={WARN} strokeWidth="1.5" strokeDasharray="4,3" />
-                <text x="60" y="165" textAnchor="middle" fill={WARN} fontSize="8" fontFamily="Georgia">USB charger cable (to charge)</text>
-              </svg>
-            </DiagramBox>
-            <p style={styles.stepBody}>
-              Before connecting anything, set the XL6019 output to 5V using a small flathead screwdriver on the potentiometer.
-              Turn the pot and measure the output with a multimeter until it reads 5.0V — do this before connecting the ESP32-CAM.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Strip the bare wire ends from the LiPo's SM-2Pin JST pigtail (red = positive, black = negative).
-              Insert them into the XL6019 input screw terminals (IN+ and IN−) and tighten with a screwdriver.
-              Connect short wires from the XL6019 output terminals (OUT+ and OUT−) to the ESP32-CAM's 5V and GND pins.
-              No soldering required — screw terminals grip the bare wire ends directly.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>Charging the LiPo:</strong> When the battery is low, open the jar and unplug the LiPo's JST-PH 2.0 connector from the XL6019.
-              Plug it into any port on the 6-channel USB charger, and connect the charger's USB-A plug to any USB charger or laptop.
-              The per-port LED will indicate charging status — typically red while charging, off when full.
-              Set the charger to 0.6A for a 1300mAh battery (1C rate). A full charge takes approximately 2 hours.
-              Never charge while the jar is sealed or submerged.
-            </p>
-            <div style={{ ...styles.warningBox, marginTop: "1rem" }}>
-              <p style={styles.warningTitle}>⚠ LiPo safety</p>
-              <p style={styles.warningBody}>
-                Never charge a LiPo unattended or near flammable materials.
-                Do not puncture, crush, or short-circuit LiPo cells.
-                Always use the dedicated USB charger cable — never connect the LiPo directly to a USB port.
-                Dispose of swollen or damaged batteries at a household hazardous waste facility.
-              </p>
-            </div>
-          </Step>
-
-          <Step num="08" title="Test before deploying">
-            <p style={styles.stepBody}>
-              Power on by connecting the LiPo. Connect your phone to the same Wi-Fi hotspot the ESP32 was configured with.
-              Open the camera's IP address in your phone's browser to confirm the live stream.
-              Seal the jar and submerge in a bowl of water for 30 minutes to check for leaks before field use.
-              A 1000mAh LiPo provides approximately 1.5–2 hours of streaming. A 2000mAh battery extends this to 3–4 hours.
-            </p>
-          </Step>
-
-        </div>
-      </div>
-
-      <div style={styles.divider} />
-      <Principles items={[
-        { title: "Rope orientation", body: "The two-colour rope system is essential. Always photograph or note which colour faces which direction before you place the camera. Without this you cannot be certain what your footage shows." },
-        { title: "No specialist tools needed", body: "The Lite version is designed to be buildable by anyone — no soldering iron, no 3D printer, no specialist equipment. Everything is off-the-shelf and assembled by hand. The waterproofing is equivalent to the XL." },
-        { title: "LiPo care", body: "Always recharge using the dedicated 6-channel USB charger — never connect the LiPo directly to a USB port. Disconnect the JST-PH 2.0 connector from the XL6019 before charging. Store at partial charge (around 50%) if not using for extended periods. A swollen or damaged battery should be disposed of safely, never used." },
-        { title: "Microplastic awareness", body: "Even drilling two small holes creates plastic particles. Use a piece of paper beneath the work area and dispose of all debris carefully. Never work near water." },
-      ]} />
+        <Step num="08" title="Test it before you go">
+          <p>
+            Plug the battery in to power it on, join your phone to the same Wi-Fi hotspot you put in the sketch, and open the camera&rsquo;s IP address in your phone&rsquo;s browser to check the live stream is working. Then seal the jar and sit it in a bowl of water for 30 minutes to check for leaks before you take it anywhere near a river.
+          </p>
+        </Step>
+      </Section>
     </>
   );
 }
+
+/* ───────────────────────── XL ───────────────────────── */
 
 function XLVersion() {
   return (
     <>
-      {/* Overview */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}>
-          <p style={styles.sectionLabel}>XL — Raspberry Pi</p>
-          <div style={styles.specGrid}>
-            {[
-              ["Cost", "~£45"],
-              ["Quality", "1080p+"],
-              ["Difficulty", "Intermediate"],
-              ["Best for", "Higher quality footage, longer sessions"],
-              ["Housing", "IKEA 365+ 600ml"],
-              ["Housing cost", "£4 each"],
-              ["Power", "USB power bank (easy to recharge)"],
-              ["Tethering", "USB-A to laptop"],
-            ].map(([k, v]) => (
-              <div key={k} style={styles.specItem}>
-                <span style={styles.specKey}>{k}</span>
-                <span style={styles.specVal}>{v}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div style={styles.sectionRight}>
-          <div style={styles.containerImgWrap}>
-            <img src="/600ml-container.png" alt="IKEA 365+ 600ml jar" style={styles.containerImg} />
-            <p style={styles.containerCaption}>
-              IKEA 365+ 600ml — available new (£4 each) or reused from eBay, Vinted, or charity shops.
+      <Section label="The XL" sub="Raspberry Pi">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
+          <div className="g-body">
+            <figure className="g-figure" style={{ margin: "0 0 2rem" }}>
+              <img src="/600ml-container.png" alt="An empty IKEA 365+ 600ml glass jar with its lid" />
+              <figcaption>IKEA 365+ 600ml, £4 new, or find one secondhand on eBay, Vinted or in a charity shop</figcaption>
+            </figure>
+            <p>
+              The XL puts a Raspberry Pi 3A+ and the Camera Module 3 Wide NoIR inside the bigger 600ml IKEA jar, which gets you wide-angle footage at 1080p or better and much better low-light performance, with two white LEDs to light the scene.
+            </p>
+            <p>
+              You watch it live on a laptop through a USB cable rather than over Wi-Fi, a USB power bank inside the jar keeps it running, and you&rsquo;ll need a soldering iron for the small LED circuit and a bit more patience than the Lite.
             </p>
           </div>
-          <p style={styles.introPara}>
-            The XL version uses a Raspberry Pi 3A+ with the Camera Module 3 Wide NoIR, housed in the larger 600ml IKEA jar.
-            It produces 1080p+ wide-angle footage with enhanced low-light sensitivity, illuminated by two white LEDs, with live view via a USB-A tether to a laptop — no Wi-Fi required.
-            Powered internally by a USB power bank. Requires a soldering iron and access to a 3D printer.
-          </p>
-        </div>
-      </div>
-
-      <div style={styles.divider} />
-
-      {/* Parts */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Parts list</p></div>
-        <div style={styles.sectionRight}>
-          <PartsTable parts={[
-            { item: "Raspberry Pi 3A+", cost: "£25", note: <span>From <a href="https://thepihut.com/products/raspberry-pi-3-model-a-plus" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>The Pi Hut</a> or <a href="https://shop.pimoroni.com/products/raspberry-pi-3-a-plus" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Pimoroni</a>. More powerful than the Zero 2W, with better live view performance.</span> },
-            { item: "Raspberry Pi Camera Module 3 Wide NoIR", cost: "£35", note: <span>12MP, wide-angle, fixed focus, no IR filter. Wide angle suits close-range underwater scenes. NoIR increases low-light sensitivity. Note: colours will have a slight warm cast in daylight — this can be corrected in post. From <a href="https://thepihut.com/products/raspberry-pi-camera-module-3-wide-nir" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>The Pi Hut</a> or <a href="https://shop.pimoroni.com/products/raspberry-pi-camera-module-3" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Pimoroni</a>.</span> },
-            { item: "10mm white LEDs (x2)", cost: "£1–2", note: <span>For illuminating the scene. Search <a href="https://www.amazon.co.uk/s?k=10mm+white+LED+high+brightness" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>10mm white LED on Amazon</a>. High-brightness 20,000mcd+ recommended.</span> },
-            { item: "100Ω resistors (x2)", cost: "<£1", note: "One per LED, wired in series. Limits current to ~20mA at 5V. Search '100 ohm resistor' on Amazon." },
-            { item: "IKEA 365+ 600ml glass jar with lid", cost: "£4", note: <span>New from <a href="https://www.ikea.com/gb/en/search/?q=365%2B+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>IKEA</a> or reused from <a href="https://www.ebay.co.uk/sch/i.html?_nkw=ikea+365+600ml+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>eBay</a> or <a href="https://www.vinted.co.uk/catalog?search_text=ikea+365+jar" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Vinted</a>.</span> },
-            { item: "INIU Pocket Rocket P50 Power Bank (10,000mAh)", cost: "£12–18", note: <span>45W, compact form factor, fits inside the 600ml jar. From <a href="https://www.amazon.co.uk/s?k=INIU+Pocket+Rocket+P50" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Amazon</a>. Provides 4–6 hours of runtime.</span> },
-            { item: "Power Bank KeepAlive (Adjustable)", cost: "£7.50", note: <span>Prevents the power bank from auto-shutting off at low current draw. From <a href="https://thepihut.com/products/power-bank-keepalive-adjustable" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>The Pi Hut</a>. Connect between power bank output and Pi power input.</span> },
-            { item: "USB-A to USB-A cable (5m, data-only)", cost: "£6–8", note: <span>Data tether to laptop for live view. The 5V wire must be snipped before use — buy a cheap cable from <a href="https://www.amazon.co.uk/s?k=usb+a+to+usb+a+cable+5m" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Amazon</a>. See wiring instructions.</span> },
-            { item: "Short USB-A pigtail cable (20–30cm)", cost: "£2–3", note: <span>Connects inside the jar from the Wago terminals to the Pi's USB-A port. Search <a href="https://www.amazon.co.uk/s?k=short+usb+a+male+cable+20cm" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>'short USB-A cable' on Amazon</a>.</span> },
-            { item: "Wago 221-412 MINI connectors (2-wire, x3)", cost: "£2–3", note: <span>One per wire: GND, D+, D−. The VCC wire is cut and not connected. Search <a href="https://www.amazon.co.uk/s?k=wago+221-412+mini" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>Wago 221-412 on Amazon</a>.</span> },
-            { item: "Two colours of rope or paracord (1m each)", cost: "£2–3", note: "Orientation indicator — one colour per side of lid." },
-            { item: "PG7 waterproof cable gland", cost: "£1–2", note: <span>Fits cables 3–6.5mm diameter. Search <a href="https://www.amazon.co.uk/s?k=PG7+cable+gland+waterproof" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>PG7 cable gland on Amazon</a>.</span> },
-            { item: "MicroSD card (32GB+, Class 10)", cost: "£6", note: <span>For OS and footage. UHS-1 recommended. Search <a href="https://www.amazon.co.uk/s?k=32gb+microsd+class+10+UHS-1" target="_blank" rel="noopener noreferrer" style={styles.partsLink}>microSD UHS-1 on Amazon</a>.</span> },
-            { item: "Drill + 4mm and 12mm bits", cost: "—", note: "4mm for rope holes, 12mm for PG7 gland entry in lid." },
+          <Specs rows={[
+            ["Cost", "About £45"],
+            ["Video", "1080p and up"],
+            ["Difficulty", "Intermediate"],
+            ["Best for", "Better footage and longer sessions"],
+            ["Housing", "IKEA 365+ 600ml, £4 each"],
+            ["Power", "USB power bank, easy to recharge"],
+            ["Live view", "USB cable to a laptop"],
           ]} />
         </div>
-      </div>
+      </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* Safety */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}>
-          <p style={styles.sectionLabel}>Safety first</p>
-        </div>
-        <div style={styles.sectionRight}>
-          <div style={styles.warningBox}>
-            <p style={styles.warningTitle}>⚠ Read before you begin</p>
-            <div style={styles.warningGrid}>
-              <div>
-                <p style={styles.warningHead}>Personal protective equipment</p>
-                <p style={styles.warningBody}>
-                  Wear safety glasses when drilling. Flying plastic fragments can cause serious eye injury.
-                  Wear gloves when handling drilled lids — edges can be sharp.
-                  Work in a well-ventilated space.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Microplastic disposal</p>
-                <p style={styles.warningBody}>
-                  Drilling through plastic lids produces fine particles. Do not drill near water or drains.
-                  Collect all swarf and plastic debris on a sheet of paper or card, fold it up, and dispose of it in general waste — never rinse it down a sink or allow it into the environment.
-                  This project exists to observe aquatic ecosystems — protect them from the very start.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Electrical safety</p>
-                <p style={styles.warningBody}>
-                  Always disconnect power before wiring. Never submerge a camera that has not been fully sealed and leak-tested.
-                  Do not use mains power for underwater deployment — battery only.
-                </p>
-              </div>
-              <div>
-                <p style={styles.warningHead}>Waterproofing</p>
-                <p style={styles.warningBody}>
-                  The PG7 cable gland must be hand-tight only — over-tightening can crack the lid.
-                  Always leak-test in a bowl of water for 30 minutes before any field deployment.
-                  Watch for bubbles — any escaping air indicates a failed seal.
-                </p>
-              </div>
+      <Section label="Parts" sub="about £45 for the core kit">
+        <PartsTable parts={[
+          { item: "Raspberry Pi 3A+", cost: "£25", note: <>From <Ext href="https://thepihut.com/products/raspberry-pi-3-model-a-plus">The Pi Hut</Ext>{" "}or <Ext href="https://shop.pimoroni.com/products/raspberry-pi-3-a-plus">Pimoroni</Ext>. It&rsquo;s a little faster than the Zero 2W, which makes live view smoother.</> },
+          { item: "Raspberry Pi Camera Module 3 Wide NoIR", cost: "£35", note: <>12MP, wide-angle and fixed focus, with no infrared filter. The wide lens suits close-up underwater scenes and NoIR copes far better in low light, although daylight footage comes out a little warm and needs correcting afterwards. From <Ext href="https://thepihut.com/products/raspberry-pi-camera-module-3-wide-nir">The Pi Hut</Ext>{" "}or <Ext href="https://shop.pimoroni.com/products/raspberry-pi-camera-module-3">Pimoroni</Ext>.</> },
+          { item: "10mm white LEDs, ×2", cost: "£1–2", note: <>To light the scene, ideally high-brightness ones at 20,000mcd or more. Search for <Ext href="https://www.amazon.co.uk/s?k=10mm+white+LED+high+brightness">10mm white LED</Ext>{" "}on Amazon.</> },
+          { item: "100Ω resistors, ×2", cost: "<£1", note: "One in series with each LED, which keeps the current to about 20mA at 5V. Search for 100 ohm resistor on Amazon." },
+          { item: "IKEA 365+ 600ml glass jar with lid", cost: "£4", note: <>New from <Ext href="https://www.ikea.com/gb/en/search/?q=365%2B+jar">IKEA</Ext>, or secondhand from <Ext href="https://www.ebay.co.uk/sch/i.html?_nkw=ikea+365+600ml+jar">eBay</Ext>{" "}or <Ext href="https://www.vinted.co.uk/catalog?search_text=ikea+365+jar">Vinted</Ext>.</> },
+          { item: "INIU Pocket Rocket P50 power bank, 10,000mAh", cost: "£12–18", note: <>Small enough to fit inside the 600ml jar and good for four to six hours. From <Ext href="https://www.amazon.co.uk/s?k=INIU+Pocket+Rocket+P50">Amazon</Ext>.</> },
+          { item: "Power Bank KeepAlive (adjustable)", cost: "£7.50", note: <>Stops the power bank switching itself off because the Pi draws so little current. It goes between the power bank and the Pi, from <Ext href="https://thepihut.com/products/power-bank-keepalive-adjustable">The Pi Hut</Ext>.</> },
+          { item: "USB-A to USB-A cable, 5m", cost: "£6–8", note: <>This is the tether to your laptop for live view, and you have to cut its 5V wire before using it (step 08), so buy a cheap one from <Ext href="https://www.amazon.co.uk/s?k=usb+a+to+usb+a+cable+5m">Amazon</Ext>.</> },
+          { item: "Short USB-A cable, 20–30cm", cost: "£2–3", note: <>Joins the tether to the Pi&rsquo;s USB-A port inside the jar. Search for <Ext href="https://www.amazon.co.uk/s?k=short+usb+a+male+cable+20cm">short USB-A cable</Ext>{" "}on Amazon.</> },
+          { item: "Wago 221-412 MINI connectors, ×3", cost: "£2–3", note: <>One each for GND, D+ and D&minus;, while the 5V wire stays cut and unconnected. Search for <Ext href="https://www.amazon.co.uk/s?k=wago+221-412+mini">Wago 221-412</Ext>{" "}on Amazon.</> },
+          { item: "Rope or paracord in two colours, 1m each", cost: "£2–3", note: "One colour on each side of the lid, so you can tell which way the camera is facing." },
+          { item: "PG7 waterproof cable gland", cost: "£1–2", note: <>Takes cables from 3 to 6.5mm across. Search for <Ext href="https://www.amazon.co.uk/s?k=PG7+cable+gland+waterproof">PG7 cable gland</Ext>{" "}on Amazon.</> },
+          { item: "MicroSD card, 32GB or more, Class 10", cost: "£6", note: <>Holds the operating system and your footage, and UHS-1 is worth having. Search for <Ext href="https://www.amazon.co.uk/s?k=32gb+microsd+class+10+UHS-1">microSD UHS-1</Ext>{" "}on Amazon.</> },
+          { item: "Drill with 4mm and 12mm bits", cost: "–", note: "4mm for the rope holes and 12mm for the cable gland in the lid." },
+        ]} />
+      </Section>
+
+      <Rule />
+
+      <Section label="Before you start" sub="read this bit first">
+        <Note title="Stay safe while you build">
+          <div className="g-note-grid">
+            <div>
+              <h5>Eyes and hands</h5>
+              <p>Wear safety glasses while you drill, because flying bits of plastic can seriously injure your eyes, and wear gloves when you handle the drilled lid because the edges can be sharp. Work somewhere with plenty of fresh air.</p>
+            </div>
+            <div>
+              <h5>Plastic dust</h5>
+              <p>The XL needs three holes in the lid, and every one of them makes fine plastic dust, so never drill near water or a drain. Catch all of it on a sheet of paper or card, fold it up and put it in general waste rather than rinsing it down a sink.</p>
+            </div>
+            <div>
+              <h5>Electrics</h5>
+              <p>Always disconnect the power before you touch the wiring, never put a camera in the water until it has been fully sealed and leak-tested, and never use mains power for anything that goes underwater, which means battery only.</p>
+            </div>
+            <div>
+              <h5>Leaks</h5>
+              <p>Only ever hand-tighten the PG7 gland, because overdoing it can crack the lid. Before every trip out, leak-test the sealed jar in a bowl of water for 30 minutes and watch for bubbles, because any air escaping means the seal has failed.</p>
             </div>
           </div>
-        </div>
-      </div>
+        </Note>
+      </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* Raspberry Pi setup */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Raspberry Pi setup</p></div>
-        <div style={styles.sectionRight}>
+      <Section label="Setting up the Pi" sub="on your laptop first">
+        <Step num="01" title="Flash the operating system">
+          <p>
+            Download <Ext href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</Ext>, which is free, put your microSD card in your laptop and choose these options in Imager:
+          </p>
+          <Code>{"Device:  Raspberry Pi 3A+\nOS:      Raspberry Pi OS Lite (64-bit)\nStorage: your microSD card"}</Code>
+          <p>
+            Before you write the card, click <strong>Edit Settings</strong>{" "}(the gear icon) and go through each tab.
+          </p>
+          <p>
+            On the <strong>General</strong>{" "}tab, give the Pi a hostname like <code>subsurface</code>, which is how you&rsquo;ll find it on your network, and set a username and a strong password that you&rsquo;ll use to log in over SSH. Leave the Wi-Fi details blank, because the XL talks to your laptop over a USB cable rather than Wi-Fi, and set the timezone to <code>Europe/London</code>{" "}and the keyboard layout to <code>gb</code>.
+          </p>
+          <p>
+            On the <strong>Services</strong>{" "}tab, turn on SSH and choose <em>Use password authentication</em>{" "}so it uses the username and password you just set. Leave Raspberry Pi Connect switched off, because it needs a desktop that the Lite version of the OS doesn&rsquo;t have.
+          </p>
+          <p>
+            On the <strong>Options</strong>{" "}tab, turn on <em>Eject media when finished</em>, and you can leave telemetry off.
+          </p>
+          <p>
+            Click <strong>Save</strong>, then <strong>Write</strong>, and confirm. When it&rsquo;s done, eject the card but don&rsquo;t put it in the Pi yet, because there are two files on it to change first.
+          </p>
+        </Step>
 
-          <Step num="01" title="Flash the operating system">
-            <p style={styles.stepBody}>
-              Download <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener noreferrer" style={styles.partsLink}><strong style={{ color: ACCENT }}>Raspberry Pi Imager</strong></a> (free) on your laptop.
-              Insert your microSD card. In Imager, choose:
-            </p>
-            <div style={styles.codeBlock}>
-              Device: Raspberry Pi 3A+{"\n"}
-              OS: Raspberry Pi OS Lite (64-bit){"\n"}
-              Storage: your microSD card
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Before writing, click <strong style={{ color: ACCENT }}>Edit Settings</strong> (the gear icon). Work through each tab:
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>General tab</strong>
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "0.5rem" }}>
-              Set a hostname (e.g. <code>subsurface</code>) — this is how you'll identify the Pi on your network.
-              Set a username and a strong password — you'll use these to SSH in.
-              Leave Wi-Fi credentials blank — the XL connects via USB cable, not Wi-Fi.
-              Set your locale: timezone to <code>Europe/London</code>, keyboard layout to <code>gb</code>.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>Services tab</strong>
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "0.5rem" }}>
-              Enable SSH. Select <em>Use password authentication</em> — this uses the username and password you just set.
-              Do not enable Raspberry Pi Connect here; it requires a desktop environment not present in the Lite image.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>Options tab</strong>
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "0.5rem" }}>
-              Enable <em>Eject media when finished</em>. You can leave telemetry off.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Click <strong style={{ color: ACCENT }}>Save</strong>, then <strong style={{ color: ACCENT }}>Write</strong> and confirm.
-              Once complete, eject the card and insert it into the Pi 3A+.
-            </p>
-          </Step>
+        <Step num="02" title="Turn on USB gadget mode">
+          <p>
+            Put the card back into your laptop and open the boot partition, which is the one you can see. Open <strong>config.txt</strong>{" "}and add this line at the very bottom:
+          </p>
+          <Code>dtoverlay=dwc2,dr_mode=peripheral</Code>
+          <p>
+            The <code>dr_mode=peripheral</code>{" "}part matters on the 3A+, because its USB port is set up as a host by default and gadget mode won&rsquo;t start without it.
+          </p>
+          <p>
+            Then open <strong>cmdline.txt</strong>, which is a single line of text that you mustn&rsquo;t add a line break to. Find the word <code>rootwait</code>{" "}and add this straight after it, with one space before and one space after:
+          </p>
+          <Code>modules-load=dwc2,g_ether</Code>
+          <p>
+            Eject the card safely, put it in the Pi, and connect the Pi&rsquo;s USB-A port to your laptop with the tether cable, after you&rsquo;ve cut its 5V wire as described in step 08. The Pi will boot and show up on your laptop as a USB network device called <em>RNDIS/Ethernet Gadget</em>, which can take up to 90 seconds the first time.
+          </p>
+          <p>
+            <strong>On a Mac</strong>, open System Settings and then Network, where you should see a new RNDIS/Ethernet Gadget entry. Click it, set Configure IPv4 to <em>Manually</em>, and enter:
+          </p>
+          <Code>{"IP Address:  192.168.7.1\nSubnet Mask: 255.255.255.0\nRouter:      192.168.7.1"}</Code>
+          <p>
+            Click Apply and the connection should turn green within a few seconds.
+          </p>
+          <p>
+            <strong>On Windows</strong>, the Pi may not be recognised straight away, and if it shows up as an unknown device in Device Manager you&rsquo;ll need the RNDIS driver. In Device Manager, right-click the unknown device and choose Update Driver, then Browse my computer, then Let me pick, then Network Adapters, then Microsoft, then Remote NDIS Compatible Device. Once it&rsquo;s recognised, go to Settings, Network &amp; Internet, Change adapter options, right-click the RNDIS adapter and open Properties, then Internet Protocol Version 4 (TCP/IPv4), then Properties, choose Use the following IP address, and enter:
+          </p>
+          <Code>{"IP Address:      192.168.7.1\nSubnet Mask:     255.255.255.0\nDefault Gateway: 192.168.7.1"}</Code>
+          <p>
+            Click OK, then open Terminal on a Mac or PowerShell on Windows and log in, using the hostname you chose in step 01:
+          </p>
+          <Code>ssh username@subsurface.local</Code>
+          <p>
+            If it doesn&rsquo;t connect straight away, give the Pi another minute to finish booting and check the network settings above. Once you&rsquo;re in, give the Pi a fixed address on the USB cable, which the live view in step 04 relies on:
+          </p>
+          <Code>{"sudo nmcli con add type ethernet ifname usb0 con-name usb0 \\\n  ipv4.method manual ipv4.addresses 192.168.7.2/24\nsudo nmcli con up usb0"}</Code>
+          <p>
+            From now on the Pi will always be at <code>192.168.7.2</code>, so you can also log in with <code>ssh username@192.168.7.2</code> if the name ever stops working.
+          </p>
+        </Step>
 
-          <Step num="02" title="Enable USB gadget mode">
-            <p style={styles.stepBody}>
-              Before inserting the SD card into the Pi, re-mount it on your laptop and edit two files on the boot partition.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Open <strong style={{ color: ACCENT }}>config.txt</strong> and add this line at the very bottom:
-            </p>
-            <div style={styles.codeBlock}>dtoverlay=dwc2,dr_mode=peripheral</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Note the extra <code>dr_mode=peripheral</code> — this is required on the 3A+ because its USB port defaults to host mode. Without it, gadget mode will not activate.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Open <strong style={{ color: ACCENT }}>cmdline.txt</strong>. This is a single line of text — do not add a new line.
-              Find the word <code>rootwait</code> and add the following immediately after it, with a single space before and after:
-            </p>
-            <div style={styles.codeBlock}>modules-load=dwc2,g_ether</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Eject the SD card safely and insert it into the Pi 3A+.
-              Connect the Pi's USB-A port to your laptop using the data-only tether cable (see Step 08 for how to prepare this cable before use).
-              The Pi will boot and appear on your laptop as a USB ethernet device called <em>RNDIS/Ethernet Gadget</em>.
-              This may take up to 90 seconds on first boot.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>On macOS:</strong> Open System Settings → Network. You should see a new RNDIS/Ethernet Gadget entry.
-              Click it, set Configure IPv4 to <em>Manually</em>, and enter:
-            </p>
-            <div style={styles.codeBlock}>
-              {"IP Address:  192.168.7.1\n"}
-              {"Subnet Mask: 255.255.255.0\n"}
-              {"Router:      192.168.7.1"}
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Click Apply. The interface should turn green within a few seconds.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              <strong style={{ color: ACCENT }}>On Windows:</strong> Windows may not recognise the device immediately. If it appears as an unknown device in Device Manager, you need to install the RNDIS driver.
-              Open Device Manager, find the unknown device, right-click → Update Driver → Browse my computer → Let me pick → Network Adapters → Microsoft → Remote NDIS Compatible Device.
-              Once recognised, open Settings → Network & Internet → Change adapter options.
-              Right-click the RNDIS adapter → Properties → Internet Protocol Version 4 (TCP/IPv4) → Properties → Use the following IP address:
-            </p>
-            <div style={styles.codeBlock}>
-              {"IP Address:  192.168.7.1\n"}
-              {"Subnet Mask: 255.255.255.0\n"}
-              {"Default Gateway: 192.168.7.1"}
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Click OK. Open Windows Terminal or PowerShell and SSH in:
-            </p>
-            <div style={styles.codeBlock}>ssh username@raspberrypi.local</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              If <code>raspberrypi.local</code> doesn't resolve, try the fixed IP instead:
-            </p>
-            <div style={styles.codeBlock}>ssh username@192.168.7.2</div>
-          </Step>
+        <Step num="03" title="Connect and test the camera">
+          <p>
+            With the Pi switched off, connect the Camera Module 3 Wide NoIR to the CSI ribbon port. The connector is fragile, so lift the latch gently, slide the ribbon in with its contacts facing away from the latch, and press the latch back down. Then power up, log in over SSH and take a test photo:
+          </p>
+          <Code>rpicam-still -o test.jpg</Code>
+          <p>
+            If a photo gets saved, the camera is working. On older versions of Raspberry Pi OS this command is called <code>libcamera-still</code>, and the same goes for <code>rpicam-vid</code>{" "}below.
+          </p>
+        </Step>
 
-          <Step num="03" title="Connect and test the camera module">
-            <p style={styles.stepBody}>
-              Connect the Camera Module 3 Wide NoIR to the Pi 3A+'s CSI ribbon cable port.
-              The connector is fragile — lift the latch gently, insert the ribbon cable with contacts facing away from the latch, and press the latch back down.
-              Once SSH'd in, test the camera:
-            </p>
-            <div style={styles.codeBlock}>libcamera-still -o test.jpg</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              If a photo is saved, the camera is working correctly.
-            </p>
-          </Step>
+        <Step num="04" title="Set up live view">
+          <p>
+            Install the streaming software over your SSH connection:
+          </p>
+          <Code>{"sudo apt update\nsudo apt install -y ffmpeg"}</Code>
+          <p>
+            Make a script that starts the stream:
+          </p>
+          <Code>nano ~/stream.sh</Code>
+          <p>
+            Paste this in:
+          </p>
+          <Code>{"#!/bin/bash\nrpicam-vid -t 0 --inline --listen -o tcp://0.0.0.0:8888"}</Code>
+          <p>
+            Then make it executable and set it to run every time the Pi starts:
+          </p>
+          <Code>{"chmod +x ~/stream.sh\ncrontab -e\n# add this line:\n@reboot /home/username/stream.sh"}</Code>
+          <p>
+            Install <Ext href="https://www.videolan.org/vlc/">VLC</Ext>{" "}on your laptop, which is free, and with the Pi plugged in and booted, go to Media, then Open Network Stream, and enter:
+          </p>
+          <Code>tcp/h264://192.168.7.2:8888</Code>
+          <p>
+            You should now see a live 1080p picture from the camera, coming over the USB cable without any Wi-Fi involved.
+          </p>
+        </Step>
 
-          <Step num="04" title="Configure live view streaming">
-            <p style={styles.stepBody}>
-              Install the streaming software over your SSH connection:
-            </p>
-            <div style={styles.codeBlock}>
-              sudo apt update{"\n"}
-              sudo apt install -y ffmpeg
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Create a startup streaming script:
-            </p>
-            <div style={styles.codeBlock}>nano ~/stream.sh</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Paste the following:
-            </p>
-            <div style={styles.codeBlock}>
-              {"#!/bin/bash\n"}
-              {"libcamera-vid -t 0 --inline --listen -o tcp://0.0.0.0:8888"}
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Make it executable and set it to run on boot:
-            </p>
-            <div style={styles.codeBlock}>
-              {"chmod +x ~/stream.sh\n"}
-              {"crontab -e\n"}
-              {"# Add this line:\n"}
-              {"@reboot /home/username/stream.sh"}
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              On your laptop, install <a href="https://www.videolan.org/vlc/" target="_blank" rel="noopener noreferrer" style={styles.partsLink}><strong style={{ color: ACCENT }}>VLC</strong></a> (free).
-              With the Pi connected via USB and booted, open VLC → Media → Open Network Stream and enter:
-            </p>
-            <div style={styles.codeBlock}>tcp/h264://192.168.7.2:8888</div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              You should see a live 1080p stream from the Pi camera over the USB cable — no Wi-Fi required.
-              The stream runs entirely over the USB gadget ethernet connection.
-            </p>
-          </Step>
+        <Step num="05" title="Set up recording">
+          <p>
+            To record straight to the SD card so you don&rsquo;t need the laptop once it&rsquo;s in the water, use:
+          </p>
+          <Code>{"rpicam-vid -t 3600000 -o /home/username/footage.h264\n# records for an hour, and -t is in milliseconds"}</Code>
+          <p>
+            Or for a time-lapse, taking one frame every 10 seconds for an hour:
+          </p>
+          <Code>rpicam-still -t 3600000 --timelapse 10000 -o /home/username/frame%04d.jpg</Code>
+        </Step>
+      </Section>
 
-          <Step num="05" title="Configure recording">
-            <p style={styles.stepBody}>
-              For standalone recording to the SD card (no laptop needed once deployed), create a recording script:
-            </p>
-            <div style={styles.codeBlock}>
-              {"libcamera-vid -t 3600000 -o /home/username/footage.h264\n"}
-              {"# Records for 1 hour. Adjust -t value (milliseconds) as needed."}
-            </div>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              For time-lapse (one frame every 10 seconds for 1 hour):
-            </p>
-            <div style={styles.codeBlock}>
-              {"libcamera-still -t 3600000 --timelapse 10000 -o /home/username/frame%04d.jpg"}
-            </div>
-          </Step>
+      <Rule />
 
-        </div>
-      </div>
+      <Section label="Assembly" sub="a weekend, roughly">
+        <Step num="06" title="Drill the rope and cable holes">
+          <Diagram label="Top view of the lid: a 4mm rope hole in each side flap, blue rope on one side and red on the other, and a 12mm hole in the middle for the PG7 cable gland">
+            <svg viewBox="0 0 460 200">
+              <rect x="110" y="20" width="240" height="160" rx="14" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <rect x="60" y="70" width="50" height="60" rx="8" stroke={LIGHT} strokeWidth="1.4" fill="none" strokeDasharray="5 4" />
+              <rect x="350" y="70" width="50" height="60" rx="8" stroke={LIGHT} strokeWidth="1.4" fill="none" strokeDasharray="5 4" />
+              <circle cx="85" cy="100" r="5" stroke={BLUE} strokeWidth="2.5" fill="none" />
+              <circle cx="375" cy="100" r="5" stroke={RED} strokeWidth="2.5" fill="none" />
+              <path d="M85 100 C 68 92, 55 112, 32 100" stroke={BLUE} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <path d="M375 100 C 392 92, 405 112, 428 100" stroke={RED} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <circle cx="230" cy="100" r="11" stroke={AMBER} strokeWidth="2.5" fill="none" />
+              <text x="230" y="70" textAnchor="middle" fill={AMBER} fontSize="13">12mm hole for the PG7 gland</text>
+              <text x="85" y="152" textAnchor="middle" fill={BLUE} fontSize="13">blue rope</text>
+              <text x="375" y="152" textAnchor="middle" fill={RED} fontSize="13">red rope</text>
+            </svg>
+          </Diagram>
+          <p>
+            Drill a 4mm hole in each of the two opposite lid flaps for the ropes, thread one colour through each and tie a knot on the inside to hold it. Then drill a 12mm hole in the middle of the lid for the PG7 cable gland, push the gland through from the top and screw the lock nut on underneath.
+          </p>
+          <p>
+            Clean up every hole by running a scalpel or pocket knife lightly around the rim to take off any raised plastic, which stops the rope and the gland cutting into the lid over time. <strong className="warn">Catch all the swarf on paper and put it in general waste straight away, and never let any of it near water.</strong>
+          </p>
+        </Step>
 
-      <div style={styles.divider} />
+        <Step num="07" title="Fit the Pi, camera and LEDs">
+          <p>
+            Put some foam in the bottom of the jar to cushion the Pi and stop it moving, and fix the Pi in with the camera ribbon facing up. Sit the camera face down against the glass base on a small foam pad, centred and as close to the glass as you can get it without touching, and route the ribbon neatly without any sharp bends or kinks.
+          </p>
+          <p>
+            Put the two LEDs either side of the lens, facing down through the glass and as evenly spaced as you can manage so they don&rsquo;t throw shadows. Wire each one in series with a 100&Omega; resistor, then connect both to the 5V and GND output of the power bank through the KeepAlive, which means they&rsquo;re on whenever the power bank is on and you don&rsquo;t need to control them from the Pi.
+          </p>
+          <Note title="Why daylight footage looks pink" tone="calm">
+            <p>
+              The NoIR camera has no infrared filter, so it picks up infrared from daylight and gives everything a slightly warm, pinkish cast. That&rsquo;s normal, and a white balance adjustment in any video editor fixes it, and it&rsquo;s the price you pay for much better low-light footage in murky or shaded water. If you want accurate colour straight out of the camera, an infrared filter in front of the lens is something I&rsquo;d like to add later.
+            </p>
+          </Note>
+        </Step>
 
-      {/* Physical assembly */}
-      <div style={styles.section}>
-        <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Assembly</p></div>
-        <div style={styles.sectionRight}>
+        <Step num="08" title="Prepare the tether cable">
+          <p>
+            <strong className="warn">Before anything else, cut the 5V wire.</strong>{" "}The Pi gets its power from the power bank inside the jar, and if the tether also carries 5V from your laptop the two supplies will fight each other and could damage the Pi or the laptop. Strip back a little of the cable&rsquo;s outer sheath near one end to get at the four wires inside, which are 5V (red), GND (black), D+ (green) and D&minus; (white), then cut the red wire right through, fold both ends back and wrap each one separately in electrical tape so they can&rsquo;t touch anything.
+          </p>
+          <p>
+            Cut the USB-A plug off one end of the cable and feed that end through the PG7 gland from the outside, leaving enough slack inside to reach the middle of the jar comfortably, then tighten the gland cap until it grips the cable, by hand only.
+          </p>
+          <p>
+            Strip the three remaining wires inside the jar (GND, D+ and D&minus;) and do the same to the short USB-A cable that goes to the Pi, then join each matching pair with a Wago connector by pushing the two wires into opposite sides until they click.
+          </p>
+          <p>
+            Plug the short cable&rsquo;s USB-A plug into the Pi, and the other end of the tether runs up the bank to your laptop for live view.
+          </p>
+        </Step>
 
-          <Step num="06" title="Prepare the rope and cable holes">
-            <DiagramBox>
-              <svg viewBox="0 0 460 200" style={{ width: "100%", opacity: 0.85 }}>
-                <rect x="110" y="20" width="240" height="160" rx="6" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <rect x="60" y="70" width="50" height="60" rx="3" stroke={ACCENT} strokeWidth="1" fill="none" strokeDasharray="4,3" />
-                <rect x="350" y="70" width="50" height="60" rx="3" stroke={ACCENT} strokeWidth="1" fill="none" strokeDasharray="4,3" />
-                <circle cx="85" cy="100" r="5" stroke="#6af" strokeWidth="2" fill="none" />
-                <circle cx="375" cy="100" r="5" stroke="#f96" strokeWidth="2" fill="none" />
-                <line x1="85" y1="100" x2="40" y2="100" stroke="#6af" strokeWidth="3" strokeLinecap="round" />
-                <line x1="375" y1="100" x2="420" y2="100" stroke="#f96" strokeWidth="3" strokeLinecap="round" />
-                {/* Cable hole in lid centre */}
-                <circle cx="230" cy="100" r="10" stroke={WARN} strokeWidth="2" fill="none" />
-                <text x="230" y="75" textAnchor="middle" fill={WARN} fontSize="9" fontFamily="Georgia">12mm hole</text>
-                <text x="230" y="65" textAnchor="middle" fill={WARN} fontSize="8" fontFamily="Georgia" opacity="0.7">(PG7 gland)</text>
-                <text x="85" y="145" textAnchor="middle" fill="#6af" fontSize="9" fontFamily="Georgia">Blue rope</text>
-                <text x="375" y="145" textAnchor="middle" fill="#f96" fontSize="9" fontFamily="Georgia">Orange rope</text>
-              </svg>
-            </DiagramBox>
-            <p style={styles.stepBody}>
-              Drill two 4mm holes — one in each opposing lid flap — for the orientation ropes.
-              Thread one colour of rope through each flap and tie a knot on the inside to secure.
-              Then drill one 12mm hole in the centre of the main lid area for the PG7 waterproof cable gland.
-              Press the gland body through the hole from above and secure the lock nut underneath.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              De-burr all drilled holes carefully using a scalpel or pocket knife — run the blade lightly around the rim of each hole to remove any raised plastic edges. This prevents the rope and gland from cutting into the lid over time.
-              <strong style={{ color: WARN }}> Collect all swarf and plastic debris on paper and dispose of in general waste immediately. Never let plastic particles near water.</strong>
-            </p>
-          </Step>
+        <Step num="09" title="Power up and test">
+          <Diagram label="How the XL connects: the power bank inside the jar powers the Pi, and the Pi sends video up the USB tether to a laptop running VLC">
+            <svg viewBox="0 0 460 170">
+              <rect x="10" y="50" width="100" height="62" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="60" y="38" textAnchor="middle" fill={PINK} fontSize="14">power bank</text>
+              <text x="60" y="78" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">inside the jar</text>
+              <text x="60" y="94" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">10,000mAh</text>
+              <line x1="110" y1="81" x2="190" y2="81" stroke={LIGHT} strokeWidth="2.5" />
+              <rect x="190" y="50" width="80" height="62" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="230" y="38" textAnchor="middle" fill={PINK} fontSize="14">Pi in jar</text>
+              <text x="230" y="86" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">sealed</text>
+              <line x1="270" y1="81" x2="350" y2="81" stroke={AMBER} strokeWidth="2.5" strokeDasharray="7 4" />
+              <rect x="350" y="50" width="100" height="62" rx="10" stroke={LIGHT} strokeWidth="1.8" fill="none" />
+              <text x="400" y="38" textAnchor="middle" fill={PINK} fontSize="14">laptop</text>
+              <text x="400" y="86" textAnchor="middle" fill={LIGHT} fontSize="12" opacity="0.75">VLC live view</text>
+              <text x="150" y="132" textAnchor="middle" fill={LIGHT} fontSize="13">power</text>
+              <text x="310" y="132" textAnchor="middle" fill={AMBER} fontSize="13">USB tether, data only</text>
+            </svg>
+          </Diagram>
+          <p>
+            Connect the power bank to the Pi inside the jar and plug the tether into your laptop, then give the Pi 30 to 60 seconds to boot until it shows up as a USB network device. Open VLC, enter the stream address and check the live view is working before you seal anything.
+          </p>
+          <p>
+            Once it is, seal the jar and sit it in a bowl of water for 30 minutes, watching for bubbles that would mean a leak, and don&rsquo;t take it out to a river until it passes.
+          </p>
+        </Step>
+      </Section>
 
-          <Step num="07" title="Mount the Pi, camera and LEDs">
-            <p style={styles.stepBody}>
-              Place foam padding in the base of the jar to cushion and stabilise the Pi.
-              Fix the Pi with the camera ribbon facing upward. Position the Camera Module 3 Wide NoIR face-down against the glass base,
-              secured with a small foam pad. The lens should be centred and as close to the glass as possible without touching.
-              Route the ribbon cable neatly — avoid any sharp bends or kinks.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Position the two 10mm white LEDs either side of the camera lens, facing the glass base.
-              Wire each LED in series with a 100Ω resistor, then connect both to the 5V and GND output of the power bank via the keepalive.
-              The LEDs are always-on whenever the power bank is active — no GPIO control required.
-            </p>
-            <div style={{ ...styles.warningBox, marginTop: "1rem" }}>
-              <p style={styles.warningTitle}>⚠ NoIR colour cast</p>
-              <p style={styles.warningBody}>
-                The Camera Module 3 Wide NoIR has no infrared cut filter, so it picks up IR from ambient light.
-                This produces a slight warm/pink cast in daylight footage. This is normal and can be corrected with a white balance adjustment in any video editor.
-                For accurate colour, an IR cut filter slip can be placed in front of the lens — this is an optional future upgrade.
-              </p>
-            </div>
-          </Step>
+      <Rule />
 
-          <Step num="08" title="Prepare and splice the tether cable">
-            <p style={styles.stepBody}>
-              <strong style={{ color: WARN }}>Before anything else — snip the 5V wire.</strong> The 3A+ is powered by the internal power bank.
-              If the tether cable also carries 5V from your laptop, two power sources will conflict and could damage the Pi or laptop.
-              Strip a small section of the cable's outer sheath near one end to expose the four internal wires: VCC (red), GND (black), D+ (green), D− (white).
-              Cut the VCC (red) wire completely and fold both ends back — do not connect it at either end.
-              Wrap the cut ends individually in electrical tape to prevent any contact.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Now cut the USB-A plug off one end of the cable. Feed the cut end through the PG7 gland
-              from outside the jar, leaving enough slack inside to reach the centre of the jar comfortably.
-              Tighten the gland cap to grip the cable body — hand-tight only.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Strip the remaining three wires inside the jar (GND, D+, D−).
-              Do the same for the short USB-A pigtail cable that will connect to the Pi.
-              Join matching wires using Wago 221-412 MINI connectors — one connector per wire.
-              Push each pair of stripped wires into opposite sides of the connector until they click.
-            </p>
-            <p style={{ ...styles.stepBody, marginTop: "1rem" }}>
-              Connect the pigtail's intact USB-A plug to the Pi's USB-A port.
-              The outside end of the tether cable runs up to your laptop at the surface for live view.
-            </p>
-          </Step>
-
-          <Step num="09" title="Power and live view test">
-            <DiagramBox>
-              <svg viewBox="0 0 460 160" style={{ width: "100%", opacity: 0.85 }}>
-                <rect x="10" y="50" width="100" height="60" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="60" y="40" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">Power bank</text>
-                <text x="60" y="75" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">inside jar</text>
-                <text x="60" y="87" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">10,000mAh</text>
-                <line x1="110" y1="80" x2="190" y2="80" stroke={ACCENT} strokeWidth="2" />
-                <rect x="190" y="50" width="80" height="60" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="230" y="40" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">Pi in jar</text>
-                <text x="230" y="78" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">sealed</text>
-                <line x1="270" y1="80" x2="350" y2="80" stroke={WARN} strokeWidth="2" strokeDasharray="6,3" />
-                <rect x="350" y="50" width="100" height="60" rx="3" stroke={ACCENT} strokeWidth="1.5" fill="none" />
-                <text x="400" y="40" textAnchor="middle" fill={ACCENT} fontSize="9" fontFamily="Georgia">Laptop</text>
-                <text x="400" y="75" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.6">VLC · live view</text>
-                <text x="310" y="110" textAnchor="middle" fill={WARN} fontSize="8" fontFamily="Georgia" opacity="0.7">USB tether (data)</text>
-                <text x="150" y="110" textAnchor="middle" fill={ACCENT} fontSize="8" fontFamily="Georgia" opacity="0.7">USB (power)</text>
-                <text x="230" y="148" textAnchor="middle" fill={LIGHT} fontSize="8" fontFamily="Georgia" opacity="0.4">Power bank → Pi · Pi → Laptop via USB-A tether</text>
-              </svg>
-            </DiagramBox>
-            <p style={styles.stepBody}>
-              Connect the power bank to the Pi inside the jar, and plug the tether cable into your laptop.
-              Wait for the Pi to boot (30–60 seconds) — it will appear as a USB ethernet device on your laptop.
-              Open VLC, enter the stream URL, and verify live view is working before sealing the jar.
-              Once confirmed, seal the jar and submerge in a bowl of water for 30 minutes — watch for bubbles which indicate a leak.
-              Do not deploy in the field until this test passes.
-            </p>
-          </Step>
-
-        </div>
-      </div>
-
-      <div style={styles.divider} />
-
-      <Principles items={[
-        { title: "Rope orientation", body: "As with the Lite version, the two-colour rope system tells you which way the camera is pointing. Always note or photograph which colour is on which side before deployment." },
-        { title: "Heat management", body: "The Pi 3A+ generates more heat than the Zero 2W under load. In warm water or direct sun, limit deployments to under 2 hours. The sealed glass jar provides no active cooling." },
-        { title: "NoIR colour cast", body: "The Camera Module 3 Wide NoIR has no IR cut filter, giving a slight warm/pink cast in daylight. This is correctable in post with a white balance adjustment. The NoIR trades colour accuracy for better low-light sensitivity — worthwhile for murky or shaded water." },
-        { title: "LED illumination", body: "The two 10mm white LEDs are wired always-on and illuminate subjects within ~20–30cm of the lens. They may cause some fish avoidance at close range. Position them as symmetrically as possible either side of the lens to minimise shadows." },
-        { title: "PG7 gland and Wago splice", body: "The tether cable enters the jar through a PG7 gland — hand-tighten only. Inside, three wires (GND, D+, D−) are each joined to the pigtail using a Wago 221-412 MINI 2-conductor connector. The VCC wire is intentionally cut and isolated. If live view is unstable, the Wago connections on D+ and D− are the first thing to check." },
-        { title: "USB gadget mode", body: "Live view runs over USB gadget ethernet — no Wi-Fi needed in the field. The 3A+ requires dr_mode=peripheral in config.txt to force the USB port into device mode. Make sure your laptop has VPN software disabled when connecting, as VPNs can interfere with the USB network interface." },
-        { title: "5V wire", body: "The red VCC wire in the tether cable must be cut and isolated before use. The Pi is powered by the internal power bank — if the laptop also supplies 5V via the tether, two power sources will conflict. This is a one-time preparation step." },
-        { title: "Microplastics", body: "The XL requires more drilling than the Lite — two rope holes and one cable gland hole. Collect all swarf on paper and bag it for general waste. Never allow particles near water." },
-      ]} />
+      <Section label="Worth knowing" sub="things I learned the hard way">
+        <ul className="g-list g-body">
+          <li><strong>Heat.</strong>{" "}The Pi gets warm when it&rsquo;s working hard and the sealed jar has no way of cooling it, so in warm water or direct sun I&rsquo;d keep deployments under two hours.</li>
+          <li><strong>Fish and the LEDs.</strong>{" "}The LEDs light things up to about 20 to 30cm from the lens, but some fish will keep their distance from them at close range.</li>
+          <li><strong>If live view keeps dropping out,</strong>{" "}check the Wago connections on D+ and D&minus; first, because that&rsquo;s almost always where the problem is.</li>
+          <li><strong>VPNs.</strong>{" "}Turn off any VPN on your laptop before you connect, because it can get in the way of the USB network connection.</li>
+        </ul>
+      </Section>
     </>
   );
 }
-
-// ── Shared components ──
-
-function PartsTable({ parts }: { parts: { item: string; cost: string; note: string | React.ReactNode; link?: string }[] }) {
-  return (
-    <table style={styles.partsTable}>
-      <thead>
-        <tr>
-          {["Component", "Est. cost", "Notes"].map(h => (
-            <th key={h} style={styles.partsTh}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {parts.map((p, i) => (
-          <tr key={i} style={styles.partsTr}>
-            <td style={styles.partsTd}>{p.link ? <a href={p.link} target="_blank" rel="noopener noreferrer" style={styles.partsLink}>{p.item}</a> : p.item}</td>
-            <td style={{ ...styles.partsTd, whiteSpace: "nowrap" as const, color: ACCENT }}>{p.cost}</td>
-            <td style={{ ...styles.partsTd, opacity: 0.7 }}>{p.note}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-function Step({ num, title, children }: { num: string; title: string; children: React.ReactNode }) {
-  return (
-    <div style={styles.step}>
-      <div style={styles.stepHeader}>
-        <span style={styles.stepNum}>{num}</span>
-        <h3 style={styles.stepTitle}>{title}</h3>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function DiagramBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={styles.diagram}>{children}</div>
-  );
-}
-
-function Principles({ items }: { items: { title: string; body: string }[] }) {
-  return (
-    <div style={styles.section}>
-      <div style={styles.sectionLeft}><p style={styles.sectionLabel}>Key principles</p></div>
-      <div style={styles.sectionRight}>
-        <div style={styles.principles}>
-          {items.map((p, i) => (
-            <div key={i} style={styles.principle}>
-              <h3 style={styles.principleTitle}>{p.title}</h3>
-              <p style={styles.principleBody}>{p.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const styles: Record<string, CSSProperties> = {
-  main: { minHeight: "100vh", background: DARK, color: LIGHT, fontFamily: "adobe-jenson-pro-caption, serif" },
-  nav: {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "1.25rem 2.5rem", position: "fixed", top: 0, left: 0, right: 0,
-    zIndex: 100, background: "transparent",
-  },
-  navLinks: { display: "flex", gap: "2.5rem" },
-  navLink: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.85rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const,
-    textDecoration: "none", color: LIGHT, opacity: 0.7,
-  },
-  hero: {
-    display: "flex", alignItems: "flex-end",
-    padding: "6rem 4rem 4rem", gap: "4rem",
-  },
-  heroLeft: { flex: "0 0 600px" },
-  heroRight: {
-    marginLeft: "auto",
-    display: "flex", flexDirection: "column" as const,
-    alignItems: "flex-start", gap: "1.25rem", width: "320px",
-    paddingTop: "5rem",
-  },
-  heroImg: { height: "360px", width: "auto", display: "block" },
-  eyebrow: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT, marginBottom: "1rem",
-  },
-  heroTitle: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "3.5rem", color: LIGHT, margin: "0 0 1.5rem", lineHeight: 1,
-  },
-  heroBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1.1rem", lineHeight: 1.7, color: LIGHT, opacity: 0.75, margin: 0,
-  },
-  toggle: {
-    display: "flex", gap: "1px", border: `1px solid rgba(220,255,199,0.15)`,
-    borderRadius: "2px", overflow: "hidden", alignSelf: "stretch" as const,
-  },
-  toggleBtn: {
-    padding: "0.85rem 1.5rem", background: "rgba(220,255,199,0.04)", border: "none", cursor: "pointer",
-    display: "flex", flexDirection: "column" as const, alignItems: "flex-start", gap: "0.25rem", flex: 1,
-  },
-  toggleBtnActive: {
-    padding: "0.85rem 1.5rem", background: ACCENT, border: "none", cursor: "pointer",
-    display: "flex", flexDirection: "column" as const, alignItems: "flex-start", gap: "0.25rem", flex: 1,
-  },
-  toggleName: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "1.5rem", color: LIGHT, lineHeight: 1,
-  },
-  toggleNameActive: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "1.5rem", color: DARK, lineHeight: 1,
-  },
-  toggleSub: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.6rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const, color: LIGHT, opacity: 0.5,
-    whiteSpace: "nowrap" as const,
-  },
-  toggleSubActive: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.6rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const, color: DARK, opacity: 0.7,
-    whiteSpace: "nowrap" as const,
-  },
-  divider: { height: "1px", background: "rgba(220,255,199,0.1)", margin: "0 4rem" },
-  section: { display: "flex", gap: "4rem", padding: "4rem", alignItems: "flex-start" },
-  sectionLeft: { width: "200px", minWidth: "200px" },
-  sectionRight: { flex: 1 },
-  sectionLabel: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT, marginBottom: "1.5rem",
-  },
-  warningBox: {
-    border: `1px solid rgba(232,160,74,0.3)`, borderRadius: "2px",
-    padding: "2rem", background: "rgba(232,160,74,0.05)",
-  },
-  warningTitle: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.8rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const, color: WARN,
-    marginBottom: "1.5rem",
-  },
-  warningGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem 3rem" },
-  warningHead: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.65rem",
-    letterSpacing: "0.1em", textTransform: "uppercase" as const, color: WARN,
-    marginBottom: "0.5rem", opacity: 0.9,
-  },
-  warningBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.9rem", lineHeight: 1.7, color: LIGHT, opacity: 0.8, margin: 0,
-  },
-  specGrid: { display: "flex", flexDirection: "column" as const, gap: "1rem" },
-  specItem: { display: "flex", flexDirection: "column" as const, gap: "0.2rem" },
-  specKey: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.6rem",
-    letterSpacing: "0.1em", textTransform: "uppercase" as const, color: LIGHT, opacity: 0.4,
-  },
-  specVal: { fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic", fontSize: "0.95rem", color: LIGHT },
-  containerImgWrap: { marginBottom: "2rem" },
-  containerImg: { width: "100%", maxWidth: "360px", display: "block", borderRadius: "2px", marginBottom: "0.75rem" },
-  containerCaption: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.8rem", color: LIGHT, opacity: 0.5, maxWidth: "360px",
-  },
-  introPara: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1.05rem", lineHeight: 1.75, color: LIGHT, opacity: 0.85,
-  },
-  partsTable: { width: "100%", borderCollapse: "collapse" as const },
-  partsTh: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.65rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const, color: LIGHT,
-    opacity: 0.4, textAlign: "left" as const, padding: "0.75rem 1rem",
-    borderBottom: `1px solid rgba(220,255,199,0.08)`,
-  },
-  partsTr: { borderBottom: `1px solid rgba(220,255,199,0.06)` },
-  partsTd: {
-    padding: "1rem", fontFamily: "adobe-jenson-pro-caption, serif",
-    fontStyle: "italic", fontSize: "0.9rem", color: LIGHT, verticalAlign: "top",
-  },
-  partsLink: { color: LIGHT, textDecoration: "underline", textDecorationColor: "rgba(220,255,199,0.3)" },
-  step: { display: "flex", flexDirection: "column" as const, gap: "1rem", marginBottom: "3rem" },
-  stepHeader: { display: "flex", alignItems: "baseline", gap: "1.25rem" },
-  stepNum: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "3rem", color: ACCENT, lineHeight: 1, letterSpacing: "-0.02em",
-  },
-  stepTitle: { fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700, fontSize: "1.4rem", color: LIGHT, margin: 0 },
-  diagram: {
-    width: "100%", maxWidth: "480px", background: "rgba(220,255,199,0.03)",
-    border: `1px solid rgba(220,255,199,0.08)`, borderRadius: "2px", padding: "1.5rem",
-  },
-  stepBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1rem", lineHeight: 1.75, color: LIGHT, opacity: 0.8, maxWidth: "580px", margin: 0,
-  },
-  codeBlock: {
-    fontFamily: "'Courier New', monospace", fontSize: "0.8rem", lineHeight: 1.7,
-    background: "rgba(220,255,199,0.06)", border: `1px solid rgba(220,255,199,0.12)`,
-    borderRadius: "2px", padding: "1rem 1.25rem", color: ACCENT,
-    whiteSpace: "pre" as const, overflowX: "auto" as const, maxWidth: "480px",
-  },
-  principles: { display: "flex", flexDirection: "column" as const, gap: "2.5rem" },
-  principle: {},
-  principleTitle: { fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700, fontSize: "1.2rem", color: LIGHT, margin: "0 0 0.75rem" },
-  principleBody: { fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic", fontSize: "1rem", lineHeight: 1.75, color: LIGHT, opacity: 0.8, margin: 0 },
-  cta: {
-    padding: "4rem", borderTop: `1px solid rgba(220,255,199,0.1)`,
-    display: "flex", flexDirection: "column" as const, gap: "1rem", alignItems: "flex-start",
-  },
-  ctaLabel: { fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem", letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT },
-  ctaTitle: { fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700, fontSize: "2rem", color: LIGHT, margin: 0 },
-  ctaBody: { fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic", fontSize: "1rem", lineHeight: 1.7, color: LIGHT, opacity: 0.7, maxWidth: "480px", margin: 0 },
-  ctaBtn: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.8rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const,
-    color: DARK, background: ACCENT, padding: "0.85rem 1.75rem",
-    borderRadius: "2px", textDecoration: "none", marginTop: "0.5rem", display: "inline-block",
-  },
-};

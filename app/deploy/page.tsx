@@ -1,344 +1,216 @@
-import { CSSProperties } from "react";
-
-const DARK = "#2C3328";
-const LIGHT = "#DCFFC7";
-const ACCENT = "#99C555";
-const WARN = "#e8a04a";
+import SiteNav from "../components/SiteNav";
+import HopFrog, { CrayonArt } from "../components/HopFrog";
+import { Rule, Section, Block, Note } from "../components/guide/Guide";
 
 export default function DeployPage() {
   return (
-    <main style={styles.main}>
-
-      <nav style={styles.nav}>
-        <a href="/" style={{ display: "block", lineHeight: 0 }}>
-          <img src="/logo.svg" alt="Subsurface" style={{ height: "64px", width: "auto", display: "block" }} />
-        </a>
-        <div style={styles.navLinks}>
-          <a href="/build" style={styles.navLink}>Build</a>
-          <a href="/deploy" style={styles.navLink}>Deploy</a>
-          <a href="/map" style={styles.navLink}>Map</a>
-        </div>
-      </nav>
+    <main className="guide">
+      <SiteNav active="deploy" solid />
 
       {/* Hero */}
-      <div style={styles.hero}>
-        <p style={styles.eyebrow}>02 — Deploy</p>
-        <h1 style={styles.heroTitle}>Deploy your camera</h1>
-        <p style={styles.heroBody}>
-          Deploying a camera in a river or canal for the first time is genuinely exciting — there is a whole world down there that almost nobody ever sees. These guidelines exist not to put you off, but to make sure you come home safe, stay on the right side of the law, and leave the water better than you found it.
-        </p>
-        <p style={{ ...styles.heroBody, marginTop: "1rem", opacity: 0.55 }}>
-          Guidance on placement, safety, legal access, and environmental ethics.
-        </p>
-      </div>
-
-      <div style={styles.divider} />
-
-      {/* Safety — first and prominent */}
-      <Section label="Safety">
-        <Warning title="Read before you go near water">
-          <p style={styles.warningBody}>
-            UK waterways carry serious health risks that are not always visible. Treat every deployment site as a potential hazard and take appropriate precautions every time — regardless of how clean the water appears.
+      <header style={{ display: "flex", alignItems: "flex-end", gap: "4rem", padding: "10rem 4rem 4.5rem" }}>
+        <div style={{ maxWidth: 820 }}>
+          <p className="g-eyebrow">Part 2 of 3 · Deploy</p>
+          <h1 className="g-title">Deploy your <i>camera</i></h1>
+          <p className="g-lede">
+            Putting a camera into a river or canal for the first time is genuinely exciting, because there&rsquo;s a whole world down there that almost nobody ever gets to see.
           </p>
-        </Warning>
+          <p className="g-lede">
+            None of what follows is meant to put you off, and it&rsquo;s here so that you come home safe, stay on the right side of the law and leave the water in a better state than you found it.
+          </p>
+        </div>
+        <CrayonArt
+          name="mini_hold"
+          viewBox="266 46 50 54"
+          width={230}
+          label="A frog holding a Subsurface camera out on its cord"
+          style={{ marginLeft: "auto", marginRight: "4rem" }}
+        />
+      </header>
 
-        <SubSection title="Raw sewage and water quality">
+      <Rule />
+
+      {/* Safety */}
+      <Section label="Staying safe" sub="read this before you go near water">
+        <Note title="Treat every site as a risk">
           <p>
-            Raw sewage discharge into UK rivers, lakes, and coastal waters is a serious and growing public health issue. Water companies are legally permitted to discharge untreated sewage during heavy rainfall events, and many do so routinely. In 2023, there were over 300,000 sewage overflow events recorded across England alone.
+            UK waterways carry serious health risks that you often can&rsquo;t see, so treat every place you deploy as a potential hazard and take the same precautions every time, however clean the water looks.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            You cannot tell whether a waterway has been subject to a recent discharge by looking at it. Assume that any freshwater body in the UK may be contaminated and take precautions accordingly:
-          </p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Do not enter the water. Subsurface cameras are designed to be deployed from the bank or from a bridge — you should never need to wade in.</li>
-            <li style={styles.li}>Do not place your hands in the water unnecessarily. If you do, wash them thoroughly before touching your face, and as soon as possible after returning home.</li>
-            <li style={styles.li}><strong style={{ color: WARN }}>Do not deploy near water if you have any open cuts, wounds, or broken skin.</strong> Waterborne bacteria including E. coli, leptospirosis (Weil's disease), and others can enter the body through even minor breaks in the skin and cause serious illness.</li>
-            <li style={styles.li}>After any contact with water or wet riverbank soil, wash exposed skin thoroughly with soap and water.</li>
-            <li style={styles.li}>Check current water quality at your location before deploying. The Environment Agency's <strong>Swimfo</strong> tool and the <strong>Surfers Against Sewage</strong> pollution map both provide near-real-time discharge data for many sites.</li>
-          </ul>
-        </SubSection>
+        </Note>
 
-        <SubSection title="Weil's disease (leptospirosis)">
+        <Block title="Sewage and water quality">
           <p>
-            Leptospirosis is a bacterial infection spread through the urine of infected animals — particularly rats — which contaminates water and wet soil. It is present in waterways across the UK. Symptoms typically appear 2–30 days after exposure and can include fever, headache, muscle pain, and in severe cases, organ failure.
+            Water companies are legally allowed to release untreated sewage into rivers, lakes and the sea during heavy rain, and plenty of them do it routinely. The Environment Agency recorded 291,492 storm overflow spills in England in 2025, and that was counted as a good year.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            If you develop flu-like symptoms within a month of a deployment, inform your GP that you have been near freshwater. Early treatment with antibiotics is effective. Always wash your hands after handling equipment that has been in or near water.
+          <p>
+            You can&rsquo;t tell by looking whether a stretch of water has had a recent spill, so I&rsquo;d assume any freshwater in the UK could be contaminated and take these precautions:
           </p>
-        </SubSection>
-
-        <SubSection title="Appropriate clothing and footwear">
-          <p>Dressing appropriately protects you from both health risks and physical hazards around water.</p>
-          <ul style={styles.list}>
-            <li style={styles.li}><strong>Footwear.</strong> Wear wellingtons (rubber boots) that extend above the ankle. Riverbanks and canal towpaths are frequently muddy, slippery, and uneven. Never deploy in open-toed shoes, trainers, or footwear that can become waterlogged. Cleated soles (walking boot-style) provide better grip on wet grass and mud than smooth rubber.</li>
-            <li style={styles.li}><strong>Gloves.</strong> Wear waterproof or nitrile gloves when handling equipment that will be placed near or in the water. Disposable nitrile gloves are inexpensive and effective.</li>
-            <li style={styles.li}><strong>Clothing.</strong> Wear long trousers and long sleeves to minimise skin exposure, particularly in overgrown or reedy bankside environments where ticks may be present. Avoid loose clothing that could catch on equipment or overhanging branches.</li>
-            <li style={styles.li}><strong>High visibility.</strong> If deploying near roads, bridges, or public paths, consider wearing a high-visibility vest. Tripod legs, tethers, and cables at ground level can be a trip hazard to other path users.</li>
-            <li style={styles.li}><strong>Sun and cold.</strong> Working near water in summer increases UV exposure due to reflection. Wear sun protection. In winter, riverbanks can be significantly colder than surrounding land — dress in layers and carry waterproof outerwear.</li>
+          <ul className="g-list">
+            <li>Stay out of the water, because the cameras are designed to go in from the bank or a bridge and you should never need to wade in.</li>
+            <li>Keep your hands out of the water unless you really need to, and if you do get them wet, wash them properly before you touch your face and again as soon as you get home.</li>
+            <li><strong className="warn">Don&rsquo;t go near the water at all if you have any open cuts, wounds or broken skin,</strong>{" "}because bacteria in the water, including E. coli and the one that causes leptospirosis (Weil&rsquo;s disease), can get in through even a small break in the skin and make you seriously ill.</li>
+            <li>After any contact with the water or wet soil from the bank, wash your skin thoroughly with soap and water.</li>
+            <li>Check the water quality where you&rsquo;re going before you set off, using the Environment Agency&rsquo;s <strong>Swimfo</strong>{" "}tool or the <strong>Surfers Against Sewage</strong>{" "}pollution map, which both show near-live spill data for a lot of sites.</li>
           </ul>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Physical hazards near water">
-          <ul style={styles.list}>
-            <li style={styles.li}><strong>Slippery banks.</strong> Wet grass, algae-covered stones, and soft mud can cause sudden falls into water. Never lean out over the water to place or retrieve equipment. Use a tether long enough to allow placement from a safe standing position on the bank.</li>
-            <li style={styles.li}><strong>Never deploy alone.</strong> Always go with at least one other person. If you slip into water, particularly in cold conditions, hypothermia can set in rapidly. A companion can raise the alarm and assist safely.</li>
-            <li style={styles.li}><strong>Cold water shock.</strong> Falling into cold water causes an involuntary gasp reflex that can cause drowning even in shallow water. If you do fall in, try to float on your back and call for help rather than attempting to swim.</li>
-            <li style={styles.li}><strong>Children.</strong> Children must not be left unsupervised near water at any time during a deployment.</li>
+        <Block title="Weil’s disease">
+          <p>
+            Leptospirosis is a bacterial infection that spreads through the urine of infected animals, especially rats, which gets into water and wet soil, and it&rsquo;s found in waterways all over the UK. Symptoms usually show up between 2 and 30 days after exposure and can include fever, headaches and aching muscles, and in severe cases organ failure.
+          </p>
+          <p>
+            If you get flu-like symptoms within a month of being out with the camera, tell your GP that you&rsquo;ve been near freshwater, because it responds well to antibiotics when it&rsquo;s caught early. Always wash your hands after handling anything that&rsquo;s been in or near the water.
+          </p>
+        </Block>
+
+        <Block title="What to wear">
+          <p>
+            Dressing for it protects you from the health risks and from the physical ones too.
+          </p>
+          <ul className="g-list">
+            <li><strong>Footwear.</strong>{" "}Wear wellies that come up above the ankle, because riverbanks and towpaths are often muddy, slippery and uneven. Never go in open-toed shoes, trainers or anything that gets waterlogged, and soles with a deep tread grip wet grass and mud far better than smooth rubber.</li>
+            <li><strong>Gloves.</strong>{" "}Wear waterproof or nitrile gloves when you handle anything that&rsquo;s going near or into the water, and disposable nitrile ones are cheap and do the job.</li>
+            <li><strong>Clothes.</strong>{" "}Wear long trousers and long sleeves to keep your skin covered, especially in long grass or reeds where there might be ticks, and avoid anything loose that could catch on the kit or on branches.</li>
+            <li><strong>Hi-vis.</strong>{" "}If you&rsquo;re near a road, a bridge or a busy path, a hi-vis vest is worth wearing, because ropes and cables on the ground can trip other people up.</li>
+            <li><strong>Sun and cold.</strong>{" "}The water reflects sunlight, so you get more UV than you&rsquo;d expect in summer and sun protection is worth it, while in winter a riverbank can be a lot colder than the land around it, so wear layers and bring a waterproof.</li>
           </ul>
-        </SubSection>
+        </Block>
+
+        <Block title="Hazards at the water’s edge">
+          <ul className="g-list">
+            <li><strong>Slippery banks.</strong>{" "}Wet grass, slimy stones and soft mud can drop you into the water without warning, so never lean out over the water to place or pull out the camera, and use a rope long enough that you can do it from somewhere safe and steady on the bank.</li>
+            <li><strong>Never go alone.</strong>{" "}Always take at least one other person with you, because if you fall in, especially when it&rsquo;s cold, hypothermia can set in quickly, and someone with you can get help and pull you out safely.</li>
+            <li><strong>Cold water shock.</strong>{" "}Falling into cold water makes you gasp without meaning to, which can drown you even in shallow water, so if you do fall in, try to float on your back and shout for help rather than trying to swim.</li>
+            <li><strong>Children.</strong>{" "}Never leave children unsupervised near the water at any point while you&rsquo;re deploying.</li>
+          </ul>
+        </Block>
       </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
       {/* Legal access */}
-      <Section label="Legal access">
-        <SubSection title="Understanding your rights in England and Wales">
+      <Section label="Where you’re allowed" sub="England, Wales and Scotland">
+        <Block title="Your rights in England and Wales">
           <p>
-            The legal situation regarding access to waterways in England and Wales is significantly more restrictive than most people realise — and very different from Scotland.
+            Access to rivers in England and Wales is a lot more restricted than most people realise, and very different from Scotland. <strong>Only around 2 to 3% of rivers in England and Wales have a clear public right of access,</strong>{" "}and these are mostly the bigger navigable rivers and canals looked after by the Environment Agency or the Canal &amp; River Trust, plus a few stretches covered by specific access agreements.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            <strong style={{ color: ACCENT }}>Only around 2–3% of rivers in England and Wales have a clear public right of access.</strong> These are primarily the larger navigable rivers and canals managed by the Environment Agency or the Canal & River Trust, plus certain stretches covered by specific access agreements.
+          <p>
+            The Countryside and Rights of Way Act 2000 (CRoW) gives you a right to roam over open land, but that doesn&rsquo;t cover rivers, lakes or their banks unless they sit inside designated open access land. Even where a public footpath runs alongside a river, your right of way covers the path itself and not the water or the bank beyond it.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            The Countryside and Rights of Way Act 2000 (CRoW) grants a right to roam over open land — but this does not extend to rivers, lakes, or their banks unless they fall within designated open access land. Even where a public footpath runs alongside a river, the right of way covers the path only — not the water or the bank beyond it.
+          <p>
+            Most riverbanks are privately owned, and the riparian landowner, meaning whoever owns the land next to the water, usually owns the bank and half the riverbed. Using their bank to put a camera in without permission is technically trespass, even when the bank looks open and has no fence.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            Riverbanks are privately owned in most cases. The riparian landowner (the person who owns land adjoining a waterway) typically owns the bank and half of the riverbed. Using the bank to deploy equipment without permission is technically trespass, even if the bank appears open and unfenced.
-          </p>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Where you can deploy without permission">
-          <ul style={styles.list}>
-            <li style={styles.li}><strong>Canal & River Trust waterways.</strong> All canals and rivers managed by the Canal & River Trust are open to the public. Towpaths are public rights of way and you may deploy your camera from them. Check the Canal & River Trust website for a map of their network.</li>
-            <li style={styles.li}><strong>Environment Agency navigable rivers.</strong> Major navigable rivers managed by the Environment Agency — including stretches of the Thames, Severn, and others — are open to recreational users.</li>
-            <li style={styles.li}><strong>Public rights of way alongside water.</strong> If a public footpath or bridleway runs beside a waterway, you have the right to use that path and may deploy from it, provided you do not stray onto private land beyond the path boundary.</li>
-            <li style={styles.li}><strong>Designated open access land (CRoW).</strong> Some lake shores and riverbanks fall within CRoW open access land. Check the Natural England Magic Map to confirm before visiting.</li>
-            <li style={styles.li}><strong>Scotland.</strong> Scotland has a general right of responsible access to all land and inland waterways under the Land Reform (Scotland) Act 2003. Subsurface deployments are lawful across the vast majority of Scottish waterways, provided the Scottish Outdoor Access Code is followed.</li>
+        <Block title="Where you don’t need permission">
+          <ul className="g-list">
+            <li><strong>Canal &amp; River Trust waterways.</strong>{" "}All the canals and rivers the Canal &amp; River Trust manages are open to the public, the towpaths are public rights of way, and you can deploy from them, so their website&rsquo;s map of the network is a good place to start.</li>
+            <li><strong>Environment Agency navigable rivers.</strong>{" "}The big navigable rivers the Environment Agency manages, including stretches of the Thames and the Severn, are open to people using them for recreation.</li>
+            <li><strong>Public paths beside water.</strong>{" "}If a public footpath or bridleway runs next to the water, you can use it and deploy from it, as long as you don&rsquo;t wander onto private land beyond the edge of the path.</li>
+            <li><strong>Open access land under CRoW.</strong>{" "}Some lake shores and riverbanks fall inside CRoW open access land, which you can check on Natural England&rsquo;s Magic Map before you go.</li>
+            <li><strong>Scotland.</strong>{" "}Under the Land Reform (Scotland) Act 2003 there&rsquo;s a general right of responsible access to land and inland water, so you can deploy on the vast majority of Scottish waterways as long as you follow the Scottish Outdoor Access Code.</li>
           </ul>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Private land — always ask first">
+        <Block title="Private land, so ask first">
           <p>
-            If you wish to deploy at a location not covered by a public right of way or designated open access land, you must obtain permission from the riparian landowner before visiting. This includes farmland, privately owned lakes, and most stretches of river outside the navigable network.
+            If you want to deploy somewhere that isn&rsquo;t covered by a public right of way or open access land, you need permission from the landowner before you visit, and that includes farmland, private lakes and most stretches of river outside the navigable network.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            In most cases, landowners are receptive to a polite, clearly explained request — particularly when the environmental and non-commercial nature of the project is made clear. Contact them in advance, explain the Subsurface project, describe exactly where and how you intend to deploy, and ask for written permission if possible.
+          <p>
+            In my experience most landowners are happy to help when you ask politely and explain that the project is about the environment and isn&rsquo;t making anyone money. Get in touch before you go, tell them about Subsurface, describe exactly where and how you want to put the camera in, and ask for permission in writing if you can.
           </p>
-          <Warning title="Do not trespass">
-            <p style={styles.warningBody}>
-              Never deploy on private land without explicit permission. Trespass in England and Wales is a civil matter — meaning the landowner can require you to leave and may seek damages — but the equipment you leave behind could be considered abandoned property. More importantly, trespass undermines the reputation of citizen science projects and damages the relationships that make future access possible.
+          <Note title="Don’t trespass">
+            <p>
+              Never deploy on private land without clear permission. In England and Wales trespass is a civil matter, which means the landowner can ask you to leave and may claim damages, and any kit you leave behind could be treated as abandoned. More than that, trespassing damages the reputation of citizen science projects and the relationships that let the rest of us keep getting access.
             </p>
-          </Warning>
-        </SubSection>
+          </Note>
+        </Block>
       </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
       {/* Placement */}
-      <Section label="Placement">
-        <SubSection title="Choosing a location">
-          <p>A good deployment site is one that is legally accessible, physically safe to reach, and likely to yield useful footage. Consider the following:</p>
-          <ul style={styles.list}>
-            <li style={styles.li}><strong>Depth.</strong> The Lite version is suitable for depths up to 0.5m. The XL version, with its fully silicone-sealed lid, can be deployed deeper but should still be treated as a shallow-water camera. Neither version is rated for diving depths.</li>
-            <li style={styles.li}><strong>Flow.</strong> Fast-flowing water will push the camera out of position. In rivers with significant current, anchor the camera to a fixed point — a bridge strut, a submerged stake, or a weighted base — and point it downstream.</li>
-            <li style={styles.li}><strong>Substrate.</strong> Sandy or soft sediment will cloud the image as soon as the camera is placed. Let any disturbed sediment settle for several minutes before starting your recording.</li>
-            <li style={styles.li}><strong>Light.</strong> Natural light drops sharply below 0.3m in most UK waterways due to turbidity. Deploy in the shallowest position that keeps the camera submerged and points it toward an area of ambient light — typically angled upward slightly.</li>
-          </ul>
-        </SubSection>
-
-        <SubSection title="Orientation and the rope system">
+      <Section label="Putting it in" sub="where, how deep, which way">
+        <Block title="Picking a spot">
           <p>
-            The two-colour rope system built into both camera versions is your primary tool for knowing which direction the camera is facing once it is in the water. Before every deployment:
+            A good spot is one you&rsquo;re legally allowed to use, that you can reach safely and that&rsquo;s likely to give you useful footage, so it&rsquo;s worth thinking about these before you choose:
           </p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Photograph or note which rope colour corresponds to which compass direction or landmark (e.g. "blue rope faces upstream").</li>
-            <li style={styles.li}>Record this in your Subsurface observation notes — it makes your footage significantly more useful for environmental analysis.</li>
-            <li style={styles.li}>If you cannot confirm orientation from the surface, retrieve and reposition rather than submitting footage of unknown direction.</li>
+          <ul className="g-list">
+            <li><strong>Depth.</strong>{" "}The Lite needs to sit just under the surface, because its Wi-Fi signal only gets through a few centimetres of water. The XL&rsquo;s 5m cable lets it go deeper, but both rely on the seal of a food jar, so I&rsquo;d treat them as shallow-water cameras and neither is made for diving depths.</li>
+            <li><strong>Flow.</strong>{" "}Fast water will push the camera out of position, so in a river with a strong current tie it to something fixed, like a bridge strut, a stake in the riverbed or a weighted base, and point it downstream.</li>
+            <li><strong>The riverbed.</strong>{" "}Sand and soft silt cloud up as soon as the camera goes in, so give it a few minutes to settle before you start recording.</li>
+            <li><strong>Light.</strong>{" "}In most UK rivers the light drops off sharply below about 30cm because the water is so cloudy, so put the camera in the shallowest spot that still keeps it underwater and point it towards wherever the light is coming from, which usually means angling it up slightly.</li>
           </ul>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Tethering and retrieval">
-          <ul style={styles.list}>
-            <li style={styles.li}>Always tether the camera to a fixed point on the bank before deployment. A loose camera will drift, potentially becoming lost or causing an obstruction.</li>
-            <li style={styles.li}>Use the rope handles to lower and retrieve the camera. Do not pull the USB cable — it may break the seal.</li>
-            <li style={styles.li}>Mark the tether point clearly so other path users are aware of it. A brightly coloured flag or ribbon tied to the anchor point reduces trip hazard and alerts others that equipment is in use.</li>
-            <li style={styles.li}>Set a retrieval time before you leave. Do not leave equipment unattended for more than a few hours without checking it.</li>
+        <Block title="Knowing which way it’s facing">
+          <p>
+            The two coloured ropes on both versions are the main way you&rsquo;ll know which direction the camera is facing once it&rsquo;s in the water, so before every deployment:
+          </p>
+          <ul className="g-list">
+            <li>Take a photo or write down which rope colour faces which direction or landmark, for example &ldquo;blue rope faces upstream&rdquo;.</li>
+            <li>Put that in your notes when you upload the observation, because it makes your footage far more useful to anyone trying to understand the river.</li>
+            <li>If you can&rsquo;t be sure which way it&rsquo;s facing from the bank, pull it out and put it back in again rather than uploading footage that could be pointing anywhere.</li>
           </ul>
-        </SubSection>
+        </Block>
+
+        <Block title="Tying it off and getting it back">
+          <ul className="g-list">
+            <li>Always tie the camera to something fixed on the bank before it goes in, because a loose camera will drift off and either get lost or end up blocking something.</li>
+            <li>Lower it in and lift it out by the rope handles, and on the XL never pull it by the tether cable, because that can break the seal.</li>
+            <li>Mark where the rope is tied so other people on the path can see it, and a bright flag or ribbon on the anchor point stops people tripping and lets them know there&rsquo;s kit in the water.</li>
+            <li>Decide when you&rsquo;ll pull it out before you leave it, and don&rsquo;t leave it unchecked for more than a few hours.</li>
+          </ul>
+        </Block>
       </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
       {/* Environmental ethics */}
-      <Section label="Environmental ethics">
-        <SubSection title="Leave no trace">
+      <Section label="Looking after the river" sub="leave it better than you found it">
+        <Block title="Leave no trace">
           <p>
-            Subsurface is an environmental observation project. The standard to which we hold ourselves must be higher than the minimum legal requirement. Every deployment should leave the site in exactly the same condition as you found it — or better.
+            Subsurface is about looking after the water, so I think we should hold ourselves to a higher standard than whatever the law requires, and every deployment should leave the site exactly as you found it, or better.
           </p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Remove all equipment, packaging, cable ties, and any other materials you brought to the site.</li>
-            <li style={styles.li}>Do not cut vegetation, move rocks, or disturb the bank structure to create a better camera position.</li>
-            <li style={styles.li}>If you find litter at the site, carry it out with you and record it as an observation.</li>
-            <li style={styles.li}>Avoid repeated visits to the same fragile site. Bankside vegetation and soil structure can be damaged by repeated foot traffic.</li>
+          <ul className="g-list">
+            <li>Take away all your kit, packaging, cable ties and anything else you brought with you.</li>
+            <li>Don&rsquo;t cut back plants, move rocks or dig into the bank to get a better camera position.</li>
+            <li>If you find litter at the site, take it home with you and log it as an observation.</li>
+            <li>Try not to keep going back to the same fragile spot, because repeated footsteps damage the plants and soil on the bank.</li>
           </ul>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Wildlife disturbance">
-          <ul style={styles.list}>
-            <li style={styles.li}>Approach the water quietly and move slowly. Sudden noise and movement near the bank disturbs fish and invertebrates, reducing the quality of your footage.</li>
-            <li style={styles.li}>Do not deploy during breeding seasons near known nesting sites — particularly kingfishers, herons, and otters, which are sensitive to disturbance.</li>
-            <li style={styles.li}>If you encounter a protected species — otter, water vole, crayfish — during deployment, do not approach it. Record the sighting and submit it as an observation.</li>
-            <li style={styles.li}>Never use artificial lighting underwater. It disorients fish and invertebrates and may cause discomfort or harm.</li>
+        <Block title="Disturbing wildlife">
+          <ul className="g-list">
+            <li>Move slowly and quietly near the water, because sudden noise and movement on the bank scares off fish and invertebrates and you&rsquo;ll get worse footage.</li>
+            <li>Don&rsquo;t deploy near known nesting sites during the breeding season, especially for kingfishers, herons and otters, which are all easily disturbed.</li>
+            <li>If you come across a protected species like an otter, a water vole or a native crayfish, keep your distance, and record the sighting and upload it as an observation.</li>
+            <li>Keep artificial light to a minimum, because bright light disorients fish and invertebrates and can stress or harm them. The XL&rsquo;s two small LEDs only reach the 20 to 30cm in front of the lens, which is fine, but never add torches, floodlights or anything that flashes.</li>
           </ul>
-        </SubSection>
+        </Block>
 
-        <SubSection title="Responsible observation">
+        <Block title="Recording honestly">
           <p>
-            The data you collect is only as useful as its integrity allows. Be honest in your observations — record what you see, not what you expect or hope to find. An absence of life is as valuable as a presence, and accurate records of pollution or poor water quality are exactly the kind of data this project exists to surface.
+            The footage is only as useful as it is honest, so record what you actually see rather than what you were hoping to find. Finding nothing alive is just as valuable as finding plenty, and accurate records of pollution or poor water are exactly what this project is here to bring to light.
           </p>
-          <p style={{ marginTop: "1rem" }}>
-            If you observe evidence of illegal activity — fly-tipping, pollution discharge, or deliberate dumping — report it to the Environment Agency (0800 80 70 60, 24 hours) in addition to submitting your observation to Subsurface.
+          <p>
+            If you see signs of something illegal, like fly-tipping, pollution being discharged or rubbish being dumped deliberately, report it to the Environment Agency on 0800 80 70 60, which is open 24 hours, as well as uploading it to Subsurface.
           </p>
-        </SubSection>
+        </Block>
       </Section>
 
-      <div style={styles.divider} />
+      <Rule />
 
-      {/* CTA */}
-      <div style={styles.cta}>
-        <p style={styles.ctaLabel}>Next step</p>
-        <h2 style={styles.ctaTitle}>Upload your observation</h2>
-        <p style={styles.ctaBody}>
-          Once you have captured footage, add it to the map and contribute to a distributed record of UK aquatic environments.
+      {/* Next step */}
+      <div className="g-cta">
+        <HopFrog width={150} label="A small frog hopping" />
+        <p className="g-eyebrow" style={{ margin: 0 }}>Next up</p>
+        <h2 className="g-title">Upload your <i>observation</i></h2>
+        <p>
+          Once you&rsquo;ve got some footage, add it to the map so it becomes part of a shared record of what&rsquo;s living in, and happening to, the UK&rsquo;s rivers, canals and ponds.
         </p>
-        <a href="/map" style={styles.ctaBtn}>Go to the map →</a>
+        <a href="/map" className="btn btn-cta">Go to the map &rarr;</a>
       </div>
-
     </main>
   );
 }
-
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div style={styles.section}>
-      <div style={styles.sectionLeft}>
-        <p style={styles.sectionLabel}>{label}</p>
-      </div>
-      <div style={styles.sectionRight}>{children}</div>
-    </div>
-  );
-}
-
-function SubSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={styles.subSection}>
-      <h2 style={styles.subTitle}>{title}</h2>
-      <div style={styles.subBody}>{children}</div>
-    </div>
-  );
-}
-
-function Warning({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={styles.warningBox}>
-      <p style={styles.warningTitle}>⚠ {title}</p>
-      {children}
-    </div>
-  );
-}
-
-const styles: Record<string, CSSProperties> = {
-  main: {
-    minHeight: "100vh", background: DARK, color: LIGHT,
-    fontFamily: "adobe-jenson-pro-caption, serif",
-  },
-  nav: {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "1.25rem 2.5rem", position: "fixed", top: 0, left: 0, right: 0,
-    zIndex: 100, background: "transparent",
-  },
-  navLinks: { display: "flex", gap: "2.5rem" },
-  navLink: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.85rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const,
-    textDecoration: "none", color: LIGHT, opacity: 0.7,
-  },
-  hero: {
-    padding: "10rem 4rem 4rem",
-    maxWidth: "720px",
-  },
-  eyebrow: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT, marginBottom: "1rem",
-  },
-  heroTitle: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "3.5rem", color: LIGHT, margin: "0 0 1.5rem", lineHeight: 1,
-  },
-  heroBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1.1rem", lineHeight: 1.7, color: LIGHT, opacity: 0.75, margin: 0,
-  },
-  divider: { height: "1px", background: "rgba(220,255,199,0.1)", margin: "0 4rem" },
-  section: {
-    display: "flex", gap: "4rem", padding: "4rem",
-    alignItems: "flex-start",
-  },
-  sectionLeft: { width: "200px", minWidth: "200px" },
-  sectionRight: { flex: 1, display: "flex", flexDirection: "column" as const, gap: "3rem" },
-  sectionLabel: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT,
-    position: "sticky" as const, top: "5rem",
-  },
-  subSection: {},
-  subTitle: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "1.4rem", color: LIGHT, margin: "0 0 1rem",
-  },
-  subBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1rem", lineHeight: 1.8, color: LIGHT, opacity: 0.82,
-  },
-  list: {
-    paddingLeft: "1.25rem", margin: 0,
-    display: "flex", flexDirection: "column" as const, gap: "0.6rem",
-  },
-  li: { lineHeight: 1.75 },
-  warningBox: {
-    border: `1px solid rgba(232,160,74,0.3)`, borderRadius: "2px",
-    padding: "1.5rem 2rem", background: "rgba(232,160,74,0.05)",
-  },
-  warningTitle: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.75rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const, color: WARN,
-    marginBottom: "0.75rem",
-  },
-  warningBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.95rem", lineHeight: 1.75, color: LIGHT, opacity: 0.8, margin: 0,
-  },
-  cta: {
-    padding: "4rem", borderTop: `1px solid rgba(220,255,199,0.1)`,
-    display: "flex", flexDirection: "column" as const, gap: "1rem", alignItems: "flex-start",
-  },
-  ctaLabel: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT,
-  },
-  ctaTitle: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "2rem", color: LIGHT, margin: 0,
-  },
-  ctaBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "1rem", lineHeight: 1.7, color: LIGHT, opacity: 0.7,
-    maxWidth: "480px", margin: 0,
-  },
-  ctaBtn: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.8rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const,
-    color: DARK, background: ACCENT, padding: "0.85rem 1.75rem",
-    borderRadius: "2px", textDecoration: "none", marginTop: "0.5rem", display: "inline-block",
-  },
-};

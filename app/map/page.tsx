@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import SiteNav from "../components/SiteNav";
+import HopFrog from "../components/HopFrog";
 
 const DARK = "#2C3328";
 const LIGHT = "#DCFFC7";
@@ -325,16 +327,7 @@ export default function MapPage() {
   return (
     <div style={styles.page}>
 
-      <nav style={styles.nav}>
-        <a href="/" className="nav-logo" style={{ display: "block", lineHeight: 0 }}>
-          <img src="/logo.svg" alt="Subsurface" style={{ height: "64px", width: "auto", display: "block" }} />
-        </a>
-        <div style={styles.navLinks}>
-          <a href="/build" style={styles.navLink} className="nav-link">Build</a>
-          <a href="/deploy" style={styles.navLink} className="nav-link">Deploy</a>
-          <a href="/map" style={styles.navLink} className="nav-link">Map</a>
-        </div>
-      </nav>
+      <SiteNav active="map" />
 
       {/* Search */}
       <div style={styles.searchWrap}>
@@ -361,12 +354,12 @@ export default function MapPage() {
         )}
       </div>
 
-      <div style={styles.hint}>Click anywhere on the map to add an observation</div>
+      <div style={styles.hint}>Click anywhere on the map to add what you found</div>
 
       <div ref={mapContainer} style={styles.map} />
 
       {/* Side panel */}
-      <div style={{ ...styles.panel, transform: panelOpen ? "translateX(0)" : "translateX(110%)" }}>
+      <div style={{ ...styles.panel, transform: panelOpen ? "translateX(0)" : "translateX(115%)" }}>
         <button style={styles.closeBtn} onClick={handleClosePanel}>✕</button>
 
         {selectedObs ? (
@@ -404,10 +397,11 @@ export default function MapPage() {
         ) : submitted ? (
           // Confirmation screen
           <>
-            <p style={styles.panelLabel}>Submitted</p>
-            <h2 style={styles.panelTag}>Thank you</h2>
+            <p style={styles.panelLabel}>Sent</p>
+            <HopFrog width={140} label="A small frog hopping to say thank you" />
+            <h2 style={styles.panelTag} className="page-title">Thank <i>you</i></h2>
             <p style={styles.panelNotes}>
-              Your observation has been submitted and will appear on the map once reviewed.
+              Thanks for adding it, and it’ll show up on the map as soon as we’ve had a look at it.
             </p>
             <button style={styles.submitBtn} onClick={handleClosePanel}>Close</button>
           </>
@@ -421,7 +415,7 @@ export default function MapPage() {
               </p>
             )}
 
-            <label style={styles.fieldLabel}>Tags — select all that apply</label>
+            <label style={styles.fieldLabel}>What did you see?</label>
             <div style={styles.tagGrid}>
               {TAGS.map(t => {
                 const active = selectedTags.includes(t);
@@ -493,7 +487,7 @@ export default function MapPage() {
                       left: 0,
                       right: 0,
                       fontSize: "0.52rem",
-                      fontFamily: '"clother", sans-serif',
+                      fontFamily: "var(--font-archivo), sans-serif",
                       fontWeight: 700,
                       letterSpacing: "0.06em",
                       textTransform: "uppercase" as const,
@@ -511,20 +505,20 @@ export default function MapPage() {
             <label style={styles.fieldLabel}>Notes</label>
             <textarea
               style={styles.textarea}
-              placeholder="What did you see? e.g. species observed, water conditions, visibility depth, any unusual activity…"
+              placeholder="Tell us what you saw, like which species, what the water was like, how far you could see and anything unusual…"
               value={notes}
               onChange={e => setNotes(e.target.value)}
             />
 
-            <label style={styles.fieldLabel}>Upload footage</label>
+            <label style={styles.fieldLabel}>Your footage</label>
             <div style={styles.uploadBox}>
               {uploadedFile ? (
-                <span style={{ fontSize: "0.85rem", fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic", color: LIGHT }}>
+                <span style={{ fontSize: "0.85rem", fontFamily: "var(--font-archivo), sans-serif", color: LIGHT }}>
                   ✓ {uploadedFile.name}
                 </span>
               ) : (
-                <span style={{ opacity: 0.5, fontSize: "0.85rem", fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic" }}>
-                  Drag & drop or click to upload
+                <span style={{ opacity: 0.5, fontSize: "0.85rem", fontFamily: "var(--font-archivo), sans-serif" }}>
+                  Drop a photo or video here, or click to choose one
                 </span>
               )}
               <input
@@ -535,11 +529,11 @@ export default function MapPage() {
               />
             </div>
 
-            <label style={styles.fieldLabel}>Terms of submission</label>
+            <label style={styles.fieldLabel}>Before you send it</label>
             <div style={styles.termsList}>
               {[
-                { key: "content", text: "I confirm this footage is my own, was recorded from a publicly accessible location, and does not contain identifiable individuals" },
-                { key: "data", text: "I agree my submission may be published on the Subsurface map for environmental research purposes, and I followed the deploy guidelines and left no trace" },
+                { key: "content", text: "This footage is mine, I recorded it from a public place or with the landowner’s permission, and nobody in it can be identified" },
+                { key: "data", text: "I’m happy for it to be published on the Subsurface map for environmental research, and I followed the deploy guidelines and left no trace" },
               ].map(({ key, text }) => (
                 <label key={key} style={styles.termRow}>
                   <input
@@ -549,14 +543,14 @@ export default function MapPage() {
                     style={styles.checkbox}
                   />
                   <span style={styles.termText}>
-                    {text}. {key === "data" && <a href="/terms" target="_blank" style={styles.termsLink}>Read our full terms.</a>}
+                    {text}. {key === "data" && <a href="/terms" target="_blank" style={styles.termsLink}>Read the full terms.</a>}
                   </span>
                 </label>
               ))}
             </div>
 
             {Object.values(terms).some(v => !v) && (
-              <p style={styles.termsNote}>Please agree to all terms before submitting.</p>
+              <p style={styles.termsNote}>Tick both boxes and you’re ready to send it.</p>
             )}
 
             <button
@@ -564,7 +558,7 @@ export default function MapPage() {
               onClick={handleSubmit}
               disabled={submitting || Object.values(terms).some(v => !v)}
             >
-              {submitting ? "Submitting…" : "Submit observation"}
+              {submitting ? "Sending…" : "Add to the map"}
             </button>
           </>
         )}
@@ -604,7 +598,7 @@ function WindIcon() {
 const styles: Record<string, React.CSSProperties> = {
   page: {
     width: "100vw", height: "100vh", background: DARK, color: LIGHT,
-    fontFamily: "adobe-jenson-pro-caption, serif", position: "relative", overflow: "hidden",
+    fontFamily: "var(--font-archivo), sans-serif", position: "relative", overflow: "hidden",
   },
   nav: {
     display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -613,7 +607,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   navLinks: { display: "flex", gap: "2.5rem" },
   navLink: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.85rem",
+    fontFamily: "var(--font-archivo), sans-serif", fontWeight: 700, fontSize: "0.85rem",
     letterSpacing: "0.08em", textTransform: "uppercase" as const,
     textDecoration: "none", color: LIGHT, opacity: 0.7,
   },
@@ -624,31 +618,31 @@ const styles: Record<string, React.CSSProperties> = {
   searchInput: {
     width: "100%", padding: "0.75rem 1.25rem",
     background: "rgba(44,51,40,0.92)", border: `1px solid rgba(220,255,199,0.2)`,
-    borderRadius: "2px", color: LIGHT, fontFamily: "adobe-jenson-pro-caption, serif",
-    fontStyle: "italic", fontSize: "0.95rem", outline: "none", backdropFilter: "blur(8px)",
+    borderRadius: "14px", color: LIGHT, fontFamily: "var(--font-archivo), sans-serif",
+    fontSize: "0.95rem", outline: "none", backdropFilter: "blur(8px)",
   },
   searchDropdown: {
     listStyle: "none", background: "rgba(44,51,40,0.97)",
     border: `1px solid rgba(220,255,199,0.15)`, borderTop: "none",
-    borderRadius: "0 0 2px 2px", backdropFilter: "blur(8px)",
+    borderRadius: "0 0 14px 14px", marginTop: "-6px", paddingTop: "6px", backdropFilter: "blur(8px)",
     maxHeight: "260px", overflowY: "auto" as const,
   },
   searchResult: {
     padding: "0.65rem 1.25rem", fontSize: "0.8rem", color: LIGHT, opacity: 0.7,
     cursor: "pointer", borderBottom: `1px solid rgba(220,255,199,0.06)`,
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
+    fontFamily: "var(--font-archivo), sans-serif",
   },
   hint: {
     position: "absolute", bottom: "2rem", left: "50%", transform: "translateX(-50%)",
-    zIndex: 200, fontSize: "0.75rem", fontFamily: '"clother", sans-serif',
-    fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" as const,
-    color: LIGHT, opacity: 0.35, pointerEvents: "none", whiteSpace: "nowrap" as const,
+    zIndex: 200, fontFamily: "var(--font-hand), cursive", fontSize: "1.25rem",
+    color: "#f2a7c3", background: "rgba(44,51,40,0.88)", padding: "0.45rem 1.25rem 0.5rem",
+    borderRadius: "999px", pointerEvents: "none", whiteSpace: "nowrap" as const,
   },
   map: { position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 1 },
   panel: {
-    position: "absolute", top: 0, right: 0, bottom: 0, width: "360px",
-    background: "rgba(44,51,40,0.97)", borderLeft: `1px solid rgba(220,255,199,0.12)`,
-    zIndex: 300, padding: "5rem 2rem 2rem",
+    position: "absolute", top: "6.5rem", right: "1.25rem", bottom: "1.25rem", width: "380px", borderRadius: "18px", border: `2.5px dashed rgba(242,167,195,0.55)`,
+    background: "rgba(44,51,40,0.97)", 
+    zIndex: 300, padding: "2.5rem 1.75rem 1.75rem",
     display: "flex", flexDirection: "column" as const, gap: "1rem",
     transition: "transform 0.4s ease", backdropFilter: "blur(12px)",
     overflowY: "auto" as const,
@@ -659,39 +653,39 @@ const styles: Record<string, React.CSSProperties> = {
     opacity: 0.5, fontFamily: "inherit",
   },
   panelLabel: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
+    fontFamily: "var(--font-archivo), sans-serif", fontWeight: 700, fontSize: "0.7rem",
     letterSpacing: "0.15em", textTransform: "uppercase" as const, color: ACCENT,
   },
   panelTag: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
+    fontFamily: "var(--font-archivo), sans-serif", fontWeight: 900, fontStretch: "112%", textTransform: "uppercase" as const, letterSpacing: "-0.01em",
     fontSize: "2rem", color: LIGHT, lineHeight: 1.1, marginTop: 0,
   },
   panelDate: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
+    fontFamily: "var(--font-archivo), sans-serif",
     fontSize: "0.85rem", color: LIGHT, opacity: 0.5,
   },
   panelNotes: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
+    fontFamily: "var(--font-archivo), sans-serif",
     fontSize: "1rem", lineHeight: 1.6, color: LIGHT, opacity: 0.85,
   },
   panelCoords: {
-    fontFamily: '"clother", sans-serif', fontSize: "0.65rem",
+    fontFamily: "var(--font-archivo), sans-serif", fontSize: "0.65rem",
     letterSpacing: "0.08em", color: LIGHT, opacity: 0.35,
   },
   mediaPreview: {
     width: "100%",
-    borderRadius: "2px",
+    borderRadius: "12px",
     marginTop: "0.5rem",
     display: "block",
   },
   fieldLabel: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
+    fontFamily: "var(--font-archivo), sans-serif", fontWeight: 700, fontSize: "0.7rem",
     letterSpacing: "0.12em", textTransform: "uppercase" as const, color: LIGHT, opacity: 0.5,
   },
   tagGrid: { display: "flex", flexWrap: "wrap" as const, gap: "0.5rem" },
   tagsList: { display: "flex", flexWrap: "wrap" as const, gap: "0.5rem" },
   weatherBtn: {
-    width: "60px", height: "68px", borderRadius: "2px", cursor: "pointer",
+    width: "60px", height: "68px", borderRadius: "12px", cursor: "pointer",
     display: "flex", flexDirection: "column" as const, alignItems: "center",
     justifyContent: "center", gap: "0.25rem", transition: "all 0.15s ease",
     padding: 0,
@@ -699,14 +693,14 @@ const styles: Record<string, React.CSSProperties> = {
   tagChip: {
     padding: "0.35rem 0.75rem",
     background: "rgba(220,255,199,0.06)", border: `1px solid rgba(220,255,199,0.2)`,
-    borderRadius: "2px", color: LIGHT, fontFamily: '"clother", sans-serif',
+    borderRadius: "999px", color: LIGHT, fontFamily: "var(--font-archivo), sans-serif",
     fontWeight: 700, fontSize: "0.65rem", letterSpacing: "0.08em",
     textTransform: "uppercase" as const, cursor: "pointer", opacity: 0.7,
     transition: "all 0.15s ease",
   },
   tagChipActive: {
     padding: "0.35rem 0.75rem", background: ACCENT, border: `1px solid ${ACCENT}`,
-    borderRadius: "2px", color: DARK, fontFamily: '"clother", sans-serif',
+    borderRadius: "2px", color: DARK, fontFamily: "var(--font-archivo), sans-serif",
     fontWeight: 700, fontSize: "0.65rem", letterSpacing: "0.08em",
     textTransform: "uppercase" as const, cursor: "pointer", opacity: 1,
     transition: "all 0.15s ease",
@@ -714,13 +708,13 @@ const styles: Record<string, React.CSSProperties> = {
   textarea: {
     width: "100%", padding: "0.6rem 0.75rem",
     background: "rgba(220,255,199,0.05)", border: `1px solid rgba(220,255,199,0.15)`,
-    borderRadius: "2px", color: LIGHT, fontFamily: "adobe-jenson-pro-caption, serif",
-    fontStyle: "italic", fontSize: "0.95rem", outline: "none",
+    borderRadius: "12px", color: LIGHT, fontFamily: "var(--font-archivo), sans-serif",
+    fontSize: "0.95rem", outline: "none",
     resize: "vertical" as const, minHeight: "100px",
   },
   uploadBox: {
     width: "100%", padding: "1.5rem",
-    border: `1px dashed rgba(220,255,199,0.2)`, borderRadius: "2px",
+    border: `2px dashed rgba(242,167,195,0.55)`, borderRadius: "14px",
     display: "flex", alignItems: "center", justifyContent: "center",
     position: "relative" as const, cursor: "pointer", color: LIGHT,
   },
@@ -729,10 +723,10 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: "pointer", width: "100%", height: "100%",
   },
   submitBtn: {
-    marginTop: "auto", padding: "0.85rem 1.5rem", background: ACCENT,
-    border: "none", borderRadius: "2px", color: DARK,
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.8rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const, cursor: "pointer",
+    marginTop: "auto", padding: "10px 26px", background: "#b8ff7e",
+    border: "none", borderRadius: "999px", color: "#1b1f1a", whiteSpace: "nowrap" as const,
+    fontFamily: "var(--font-archivo), sans-serif", fontWeight: 900, fontStretch: "112%", fontSize: "17px",
+    textTransform: "uppercase" as const, cursor: "pointer", alignSelf: "flex-start" as const,
   },
   termsList: {
     display: "flex", flexDirection: "column" as const, gap: "0.6rem",
@@ -745,15 +739,14 @@ const styles: Record<string, React.CSSProperties> = {
     width: "13px", height: "13px",
   },
   termText: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.78rem", lineHeight: 1.5, color: LIGHT, opacity: 0.7,
+    fontFamily: "var(--font-archivo), sans-serif",
+    fontSize: "0.85rem", lineHeight: 1.55, color: LIGHT, opacity: 0.85,
   },
   termsLink: {
     color: ACCENT, textDecoration: "underline",
   },
   termsNote: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.6rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const,
-    color: WARN, opacity: 0.8, marginTop: "0.25rem",
+    fontFamily: "var(--font-hand), cursive", fontSize: "1.1rem",
+    color: WARN, marginTop: "0.25rem",
   },
 };

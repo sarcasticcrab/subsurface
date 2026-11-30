@@ -1,186 +1,105 @@
-import { CSSProperties } from "react";
-
-const DARK = "#2C3328";
-const LIGHT = "#DCFFC7";
-const ACCENT = "#99C555";
+import type { ReactNode } from "react";
+import SiteNav from "../components/SiteNav";
 
 export default function TermsPage() {
   return (
-    <main style={styles.main}>
+    <main className="guide">
+      <SiteNav solid />
 
-      <nav style={styles.nav}>
-        <a href="/" style={{ display: "block", lineHeight: 0 }}>
-          <img src="/logo.svg" alt="Subsurface" style={{ height: "64px", width: "auto", display: "block" }} />
-        </a>
-        <div style={styles.navLinks}>
-          <a href="/build" style={styles.navLink}>Build</a>
-          <a href="/deploy" style={styles.navLink}>Deploy</a>
-          <a href="/map" style={styles.navLink}>Map</a>
+      <div className="t-wrap">
+        <header className="t-head">
+          <p className="g-eyebrow">The small print</p>
+          <h1 className="g-title">Terms <i>and</i>{" "}privacy</h1>
+          <p className="g-lede" style={{ marginBottom: "1.25rem" }}>
+            This page explains what you&rsquo;re agreeing to when you upload an observation, what we do with it and what we keep about you, which is very little.
+          </p>
+          <p className="t-updated">Last updated November 2026</p>
+        </header>
+
+        <Sec n="1" title="What Subsurface is">
+          <p>Subsurface is a citizen science project that helps people build low-cost underwater cameras, put them in the water responsibly and add what they find to a shared map. It&rsquo;s non-commercial and exists for environmental research and education.</p>
+        </Sec>
+
+        <Sec n="2" title="Who can upload observations">
+          <p>Anyone can upload an observation through the Subsurface map, and by doing so you&rsquo;re confirming that you&rsquo;re over 13. If you&rsquo;re under 18, you should get permission from a parent or guardian before you upload any footage or location data.</p>
+        </Sec>
+
+        <Sec n="3" title="What you’re agreeing to">
+          <p>When you upload an observation, you agree to the following.</p>
+          <ul className="g-list">
+            <li><strong>It&rsquo;s yours.</strong>{" "}Everything you upload, including footage, photos and notes, was made by you, or you have clear permission to upload it, and you won&rsquo;t upload someone else&rsquo;s footage without their say-so.</li>
+            <li><strong>You were allowed to be there.</strong>{" "}You recorded it from somewhere the public can access, or from private land with the landowner&rsquo;s permission, and you didn&rsquo;t trespass to get it.</li>
+            <li><strong>Nobody can be identified.</strong>{" "}Your footage doesn&rsquo;t show identifiable people without their consent, and if someone appears in the background by accident you won&rsquo;t upload it unless their face and anything else that could identify them can&rsquo;t be seen.</li>
+            <li><strong>You looked after the place.</strong>{" "}You followed the Subsurface deploy guidelines, kept disturbance to the water and wildlife to a minimum and took all your kit away afterwards, and you won&rsquo;t upload anything from a deployment that damaged a habitat or harmed wildlife.</li>
+            <li><strong>It&rsquo;s accurate.</strong>{" "}The location and the observation are as accurate as you can make them, and you won&rsquo;t upload anything deliberately false or misleading.</li>
+          </ul>
+        </Sec>
+
+        <Sec n="4" title="How your upload is used">
+          <p>Once we&rsquo;ve approved an upload, it&rsquo;s published on the public Subsurface map and may be used for:</p>
+          <ul className="g-list">
+            <li>showing on the map as a public observation</li>
+            <li>environmental research, education and raising awareness</li>
+            <li>looking at conditions across the UK&rsquo;s waterways as a whole</li>
+          </ul>
+          <p>We won&rsquo;t use your upload for advertising and we won&rsquo;t sell it to anyone. The Subsurface team reviews every upload before it goes live, and we can reject or remove anything that doesn&rsquo;t meet these terms.</p>
+        </Sec>
+
+        <Sec n="5" title="Location">
+          <p>When you upload an observation you give an approximate location by clicking on the map, and that location is stored in our database and shown publicly on the map. Please don&rsquo;t upload observations at your home address or anywhere else private that you don&rsquo;t want people to see.</p>
+          <p>We&rsquo;d suggest giving a rough location, like the nearest named river or lake, rather than an exact GPS position.</p>
+        </Sec>
+
+        <Sec n="6" title="Privacy">
+          <p>When you upload an observation we collect:</p>
+          <ul className="g-list">
+            <li>an approximate location, as the latitude and longitude you picked on the map</li>
+            <li>the tags, time of day and weather you chose</li>
+            <li>the notes you wrote</li>
+            <li>any photos or video you uploaded</li>
+            <li>the date you uploaded it</li>
+          </ul>
+          <p>We don&rsquo;t collect your name, your email address or any account details, so uploads are anonymous unless you put something that identifies you in your notes, which we&rsquo;d advise against.</p>
+          <p>Your data is stored securely with Supabase, a GDPR-compliant data provider, and uploaded files are kept in Supabase&rsquo;s file storage. We don&rsquo;t share your data with anyone else unless the law requires us to.</p>
+          <p>Under UK GDPR you can ask us to delete your upload at any time, by emailing <a className="g-link" href="mailto:hello@subsurface.org.uk">hello@subsurface.org.uk</a>.</p>
+        </Sec>
+
+        <Sec n="7" title="Cookies and tracking">
+          <p>Subsurface doesn&rsquo;t use advertising cookies or third-party tracking. The map runs on Mapbox, which may set the cookies it needs to draw the map, and we don&rsquo;t pass anything personal to Mapbox beyond what it needs to do that.</p>
+        </Sec>
+
+        <Sec n="8" title="Moderation">
+          <p>The Subsurface team reviews every upload before it appears on the public map, and we can reject anything that:</p>
+          <ul className="g-list">
+            <li>doesn&rsquo;t meet the terms above</li>
+            <li>contains offensive, harmful or inappropriate content</li>
+            <li>is clearly made up or misleading</li>
+            <li>could identify private individuals without their consent</li>
+          </ul>
+          <p>Rejected uploads aren&rsquo;t published and are deleted from our database.</p>
+        </Sec>
+
+        <Sec n="9" title="If these terms change">
+          <p>We may update these terms now and then, and the date at the top of the page shows when they last changed. If you keep using the upload form after a change, you&rsquo;re agreeing to the updated terms.</p>
+        </Sec>
+
+        <Sec n="10" title="Get in touch">
+          <p>If you have any questions about these terms, or you&rsquo;d like your data deleted, email <a className="g-link" href="mailto:hello@subsurface.org.uk">hello@subsurface.org.uk</a>.</p>
+        </Sec>
+
+        <div style={{ paddingTop: "3rem" }}>
+          <a href="/map" className="btn btn-skip">&larr; Back to the map</a>
         </div>
-      </nav>
-
-      <div style={styles.content}>
-
-        <div style={styles.header}>
-          <p style={styles.eyebrow}>Legal</p>
-          <h1 style={styles.title}>Terms of Submission & Privacy Policy</h1>
-          <p style={styles.updated}>Last updated: April 2026</p>
-        </div>
-
-        <Section title="1. About Subsurface">
-          <p>Subsurface is a participatory environmental observation framework that enables members of the public to build low-cost underwater cameras, deploy them responsibly, and contribute observations to a shared map. It is a citizen science project intended for non-commercial environmental research and education.</p>
-        </Section>
-
-        <Section title="2. Who can submit observations">
-          <p>Anyone may submit an observation via the Subsurface map. By submitting, you confirm that you are over 13 years of age. If you are under 18, you should have the permission of a parent or guardian before submitting footage or location data.</p>
-        </Section>
-
-        <Section title="3. Terms of submission">
-          <p>By submitting an observation to Subsurface, you agree to the following:</p>
-          <ul style={styles.list}>
-            <li style={styles.li}><strong>Ownership of content.</strong> You confirm that all footage, images, and notes you submit were created by you, or that you have the explicit right to submit them. You must not submit footage that belongs to another person without their permission.</li>
-            <li style={styles.li}><strong>Lawful access.</strong> You confirm that you recorded the footage from a publicly accessible location, or from private land with the landowner's permission. You must not trespass to obtain footage.</li>
-            <li style={styles.li}><strong>No identifiable individuals.</strong> You confirm that your footage does not contain images of identifiable people without their consent. If a person appears incidentally in background footage, you should not submit that footage unless their face and other identifying features are not visible.</li>
-            <li style={styles.li}><strong>Environmental responsibility.</strong> You confirm that you followed the Subsurface deploy guidelines, minimised disturbance to the aquatic environment, and removed all equipment after deployment. You must not submit observations from deployments that caused damage to habitats or wildlife.</li>
-            <li style={styles.li}><strong>Accuracy.</strong> You confirm that the location data and observations you submit are accurate to the best of your knowledge. Deliberately false or misleading submissions are not permitted.</li>
-          </ul>
-        </Section>
-
-        <Section title="4. How your submission is used">
-          <p>Approved submissions are published on the Subsurface public map and may be used for:</p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Display on the Subsurface map as a public observation</li>
-            <li style={styles.li}>Environmental research, education, and awareness purposes</li>
-            <li style={styles.li}>Aggregated analysis of aquatic conditions across the UK</li>
-          </ul>
-          <p style={{ marginTop: "1rem" }}>Your submission will not be used for commercial advertising or sold to third parties. All submissions are reviewed by the Subsurface team before publication. We reserve the right to reject or remove any submission that does not meet these terms.</p>
-        </Section>
-
-        <Section title="5. Location data">
-          <p>When you submit an observation, you provide an approximate location by clicking on a map. This location is stored in our database and published publicly on the Subsurface map. You should not submit observations at your home address or any other private location you do not wish to be publicly visible.</p>
-          <p style={{ marginTop: "1rem" }}>We recommend using only approximate locations — for example, the nearest publicly named body of water — rather than precise GPS coordinates.</p>
-        </Section>
-
-        <Section title="6. Privacy policy">
-          <p>Subsurface collects the following data when you submit an observation:</p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Approximate location (latitude and longitude as selected on the map)</li>
-            <li style={styles.li}>Observation tags, time of day, and weather conditions</li>
-            <li style={styles.li}>Written notes describing the observation</li>
-            <li style={styles.li}>Any uploaded images or video footage</li>
-            <li style={styles.li}>Submission date</li>
-          </ul>
-          <p style={{ marginTop: "1rem" }}>We do not collect your name, email address, or any account information. Submissions are anonymous unless you choose to include identifying information in your notes (which we advise against).</p>
-          <p style={{ marginTop: "1rem" }}>Your data is stored securely using Supabase (a GDPR-compliant data infrastructure provider based in the EU). Uploaded files are stored in Supabase object storage. We do not share your data with third parties except where required by law.</p>
-          <p style={{ marginTop: "1rem" }}>Under UK GDPR, you have the right to request deletion of your submission at any time. To request removal, contact us at <a href="mailto:hello@subsurface.org.uk" style={styles.link}>hello@subsurface.org.uk</a>.</p>
-        </Section>
-
-        <Section title="7. Cookies and tracking">
-          <p>Subsurface does not use advertising cookies or third-party tracking. The map is powered by Mapbox, which may set functional cookies necessary for map rendering. No personal data is passed to Mapbox beyond what is necessary to display the map.</p>
-        </Section>
-
-        <Section title="8. Content moderation">
-          <p>All submissions are reviewed by the Subsurface team before being published on the public map. We reserve the right to reject submissions that:</p>
-          <ul style={styles.list}>
-            <li style={styles.li}>Do not meet the terms of submission above</li>
-            <li style={styles.li}>Contain offensive, harmful, or inappropriate content</li>
-            <li style={styles.li}>Are clearly fabricated or misleading</li>
-            <li style={styles.li}>Could identify private individuals without their consent</li>
-          </ul>
-          <p style={{ marginTop: "1rem" }}>Rejected submissions are not published and are deleted from our database.</p>
-        </Section>
-
-        <Section title="9. Changes to these terms">
-          <p>We may update these terms from time to time. The date at the top of this page reflects when they were last revised. Continued use of the submission form after changes constitutes acceptance of the updated terms.</p>
-        </Section>
-
-        <Section title="10. Contact">
-          <p>If you have any questions about these terms or wish to request deletion of your data, please contact us at <a href="mailto:hello@subsurface.org.uk" style={styles.link}>hello@subsurface.org.uk</a>.</p>
-        </Section>
-
-        <div style={styles.backWrap}>
-          <a href="/map" style={styles.back}>← Back to the map</a>
-        </div>
-
       </div>
     </main>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Sec({ n, title, children }: { n: string; title: string; children: ReactNode }) {
   return (
-    <div style={styles.section}>
-      <h2 style={styles.sectionTitle}>{title}</h2>
-      <div style={styles.sectionBody}>{children}</div>
-    </div>
+    <section className="t-sec g-body">
+      <h2><span aria-hidden="true">{n}</span>{title}</h2>
+      {children}
+    </section>
   );
 }
-
-const styles: Record<string, CSSProperties> = {
-  main: {
-    minHeight: "100vh", background: DARK, color: LIGHT,
-    fontFamily: "adobe-jenson-pro-caption, serif",
-  },
-  nav: {
-    display: "flex", alignItems: "center", justifyContent: "space-between",
-    padding: "1.25rem 2.5rem", position: "fixed", top: 0, left: 0, right: 0,
-    zIndex: 100, background: DARK,
-    borderBottom: "1px solid rgba(220,255,199,0.08)",
-  },
-  navLinks: { display: "flex", gap: "2.5rem" },
-  navLink: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.85rem",
-    letterSpacing: "0.08em", textTransform: "uppercase" as const,
-    textDecoration: "none", color: LIGHT, opacity: 0.7,
-  },
-  content: {
-    maxWidth: "740px", margin: "0 auto", padding: "8rem 2.5rem 6rem",
-  },
-  header: {
-    marginBottom: "4rem",
-    paddingBottom: "3rem",
-    borderBottom: "1px solid rgba(220,255,199,0.1)",
-  },
-  eyebrow: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.15em", textTransform: "uppercase" as const,
-    color: ACCENT, marginBottom: "1rem",
-  },
-  title: {
-    fontFamily: "adobe-jenson-pro-display, serif", fontWeight: 700,
-    fontSize: "2.5rem", color: LIGHT, margin: "0 0 1rem", lineHeight: 1.15,
-  },
-  updated: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.85rem", color: LIGHT, opacity: 0.4, margin: 0,
-  },
-  section: {
-    display: "flex", gap: "3rem", padding: "2.5rem 0",
-    borderBottom: "1px solid rgba(220,255,199,0.06)",
-    alignItems: "flex-start",
-  },
-  sectionTitle: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.7rem",
-    letterSpacing: "0.12em", textTransform: "uppercase" as const,
-    color: ACCENT, minWidth: "160px", paddingTop: "0.2rem", margin: 0,
-  },
-  sectionBody: {
-    fontFamily: "adobe-jenson-pro-caption, serif", fontStyle: "italic",
-    fontSize: "0.95rem", lineHeight: 1.8, color: LIGHT, opacity: 0.8, flex: 1,
-  },
-  list: {
-    paddingLeft: "1.25rem", margin: 0, display: "flex",
-    flexDirection: "column" as const, gap: "0.5rem",
-  },
-  li: { lineHeight: 1.7 },
-  link: {
-    color: ACCENT, textDecoration: "underline",
-    textDecorationColor: "rgba(153,197,85,0.4)",
-  },
-  backWrap: { paddingTop: "3rem" },
-  back: {
-    fontFamily: '"clother", sans-serif', fontWeight: 700, fontSize: "0.75rem",
-    letterSpacing: "0.1em", textTransform: "uppercase" as const,
-    color: LIGHT, opacity: 0.4, textDecoration: "none",
-  },
-};
