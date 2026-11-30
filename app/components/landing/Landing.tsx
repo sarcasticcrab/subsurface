@@ -328,13 +328,13 @@ export default function Landing() {
 
           {/* ===== slide 5: frog friends ===== */}
           {friendsVis && (
-            <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Take photos and videos of your favourite frog friends">
+            <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Film what's really going on under the surface">
               <Frame name="friends" />
               {/* the line runs behind the camera */}
               <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 162 24 186" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 186, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
-              <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.5vw, 110px)" }}>
-                Take photos<br />and videos<br />of your<br /><i className="nowrap">favourite frog friends</i>
+              <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>
+                Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i>
               </Headline>
             </Layer>
           )}
@@ -448,10 +448,10 @@ function StillLanding() {
         <p className="ss-board__row" style={{ justifyContent: "center" }}><span><FrogFace /> Build from as little as 15 quid</span></p>
         <p className="ss-board__row ss-board__row--outline" style={{ justifyContent: "center" }}><span>Suitable from ages 10+ <FrogFace /></span></p>
       </section>
-      {slide("friends", "Take photos and videos of your favourite frog friends", (
+      {slide("friends", "Film what's really going on under the surface", (
         <>
           <Frame name="friends_cam" />
-          <Headline style={{ top: "9%", left: "5%", width: "46%" }}>Take photos and videos of your <i>favourite frog friends</i></Headline>
+          <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i></Headline>
         </>
       ))}
       {slide("desk", "Upload and map what you find", (
