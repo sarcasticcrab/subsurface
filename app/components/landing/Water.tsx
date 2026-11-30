@@ -171,26 +171,63 @@ const BUBBLES: Bubble[] = (() => {
   });
 })();
 
-/** Rising bubbles once the camera is under. `ms` is time since we went under. */
-export function Bubbles({ ms }: { ms: number }) {
+/** The bubbles themselves, as an SVG group in the 320×200 drawing space. */
+function BubbleField({ ms }: { ms: number }) {
   const s = ms / 1000;
   return (
+    <g filter="url(#crayon3)">
+      <rect width="320" height="200" fill="none" />
+      {BUBBLES.map((b, i) => {
+        const travel = 240;
+        const y = 215 - ((b.off + s * b.speed) % travel);
+        const x = b.x0 + b.amp * Math.sin(s * b.freq + b.phase) + 0.15 * (215 - y) * Math.sin(b.phase);
+        // big bubbles flatten and wobble as they rise
+        const wob = b.r > 2.4 ? 1 + 0.08 * Math.sin(s * 9 + b.phase) : 1;
+        return (
+          <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${wob} ${2 - wob})`}>
+            <circle r={b.r} fill={LIGHT} fillOpacity=".05" stroke={LIGHT} strokeOpacity={b.r < 1 ? 0.55 : 0.75} strokeWidth={Math.max(0.3, b.r * 0.16)} />
+            {b.r > 1.2 && <path d={`M ${-b.r * 0.55} ${-b.r * 0.2} A ${b.r * 0.6} ${b.r * 0.6} 0 0 1 ${-b.r * 0.1} ${-b.r * 0.62}`} stroke="#fff" strokeOpacity=".85" strokeWidth={Math.max(0.25, b.r * 0.12)} fill="none" strokeLinecap="round" />}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * Going under: a wavy waterline rises up the screen, wiping the drops off the lens.
+ * Below the line it's the river, with bubbles; above it, whatever was there before.
+ * `rise` goes 0 (line below the screen) → 1 (line above it); `ms` drives the waves and bubbles.
+ */
+export function Underwater({ rise, ms }: { rise: number; ms: number }) {
+  const s = ms / 1000;
+  const level = 214 - rise * 236;
+  const pts: [number, number][] = [];
+  for (let x = -30; x <= 350; x += 6) {
+    pts.push([x, level + 2.4 * Math.sin(x * 0.045 + s * 2.1) + 1.1 * Math.sin(x * 0.12 - s * 3.3)]);
+  }
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y.toFixed(2)}`).join(" ");
+  return (
     <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
+      <defs>
+        <clipPath id="uw-clip">
+          <path d={`${line} L350 260 L-30 260 Z`} />
+        </clipPath>
+        <linearGradient id="uw-sheen" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#bfe9e2" stopOpacity=".28" />
+          <stop offset="1" stopColor="#bfe9e2" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g clipPath="url(#uw-clip)">
+        <rect x="-40" y="-60" width="400" height="320" fill="#1f3b35" />
+        {/* light coming down through the surface, just under the line */}
+        <rect x="-40" y={level - 4} width="400" height="34" fill="url(#uw-sheen)" />
+        <BubbleField ms={ms} />
+      </g>
       <g filter="url(#crayon3)">
         <rect width="320" height="200" fill="none" />
-        {BUBBLES.map((b, i) => {
-          const travel = 240;
-          const y = 215 - ((b.off + s * b.speed) % travel);
-          const x = b.x0 + b.amp * Math.sin(s * b.freq + b.phase) + 0.15 * (215 - y) * Math.sin(b.phase);
-          // big bubbles flatten and wobble as they rise
-          const wob = b.r > 2.4 ? 1 + 0.08 * Math.sin(s * 9 + b.phase) : 1;
-          return (
-            <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${wob} ${2 - wob})`}>
-              <circle r={b.r} fill={LIGHT} fillOpacity=".05" stroke={LIGHT} strokeOpacity={b.r < 1 ? 0.55 : 0.75} strokeWidth={Math.max(0.3, b.r * 0.16)} />
-              {b.r > 1.2 && <path d={`M ${-b.r * 0.55} ${-b.r * 0.2} A ${b.r * 0.6} ${b.r * 0.6} 0 0 1 ${-b.r * 0.1} ${-b.r * 0.62}`} stroke="#fff" strokeOpacity=".85" strokeWidth={Math.max(0.25, b.r * 0.12)} fill="none" strokeLinecap="round" />}
-            </g>
-          );
-        })}
+        <path d={line} stroke="#bfe9e2" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <path d={line} stroke={LIGHT} strokeOpacity=".5" strokeWidth="1" fill="none" transform="translate(0 3.5)" strokeDasharray="10 7" />
       </g>
     </svg>
   );

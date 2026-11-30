@@ -9,10 +9,25 @@ type FrameProps = {
   noBg?: boolean;
   /** "slice" fills the screen like the storyboard; "meet" keeps the whole drawing visible. */
   fit?: "slice" | "meet";
+  /** Frogs breathe by default: if the drawing has a "_b" breath pose, the two alternate forever. */
+  breathe?: boolean;
 };
 
+/** The crayon foreground, with the breath pose stacked on top when there is one. */
+function Fg({ name, breathe = true }: { name: string; breathe?: boolean }) {
+  const f = FRAMES[name];
+  const b = breathe ? FRAMES[`${name}_b`] : undefined;
+  if (!b) return <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />;
+  return (
+    <>
+      <g filter="url(#crayon3)" className="ss-breath-a" dangerouslySetInnerHTML={{ __html: f.fg }} />
+      <g filter="url(#crayon3)" className="ss-breath-b" dangerouslySetInnerHTML={{ __html: b.fg }} />
+    </>
+  );
+}
+
 /** One storyboard drawing: flat background, crayon foreground, then crisp top details (labels, paper). */
-export function Frame({ name, className, style, noBg, fit = "slice" }: FrameProps) {
+export function Frame({ name, className, style, noBg, fit = "slice", breathe = true }: FrameProps) {
   const f = FRAMES[name];
   if (!f) return null;
   return (
@@ -25,7 +40,7 @@ export function Frame({ name, className, style, noBg, fit = "slice" }: FrameProp
     >
       {f.bg && !noBg && <rect width="320" height="200" fill={f.bg} />}
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
-      <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />
+      <Fg name={name} breathe={breathe} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </svg>
   );
@@ -45,13 +60,13 @@ export function CrayonDefs() {
 }
 
 /** A small, standalone crayon drawing (used on the build, deploy and map pages). */
-export function FrameInline({ name, viewBox, style, className, title }: { name: string; viewBox: string; style?: CSSProperties; className?: string; title?: string }) {
+export function FrameInline({ name, viewBox, style, className, title, breathe = true }: { name: string; viewBox: string; style?: CSSProperties; className?: string; title?: string; breathe?: boolean }) {
   const f = FRAMES[name];
   if (!f) return null;
   return (
     <svg viewBox={viewBox} style={style} className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
-      <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />
+      <Fg name={name} breathe={breathe} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </svg>
   );

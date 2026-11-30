@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SiteNav from "../SiteNav";
 import { CrayonDefs, Frame } from "./Frame";
-import { Bubbles, LensWater, useClock } from "./Water";
+import { LensWater, Underwater, useClock } from "./Water";
 
 /*
   Scroll-led landing page, built from the storyboard (v3).
@@ -16,8 +16,8 @@ import { Bubbles, LensWater, useClock } from "./Water";
 
 // ---- timeline, in screen heights ----
 const T = {
-  splash: 0.46, under: 0.8, introEnd: 1.5,
-  camIn: 1.2, camHold: 1.5, camOut: 3.0,
+  splash: 0.46, under: 0.75, surfaced: 1.2, introEnd: 1.5,
+  camIn: 1.2, sceneIn: 1.5, camDropEnd: 1.8, textIn: 1.75, camHold: 2.05, camOut: 3.0,
   partsIn: 3.0, partsHold: 3.6, partsOut: 4.9,
   guideIn: 4.9, guideHold: 5.6, leap: 6.5, guideOut: 6.9,
   bandIn: 6.9, bandHold: 7.3, bandOut: 8.0,
@@ -153,22 +153,27 @@ export default function Landing() {
   const splashing = !reduced && u >= T.splash && u < T.introEnd + 0.2;
   const splashMs = useClock(splashing);
   const lensMs = Math.max(0, splashMs - 250);
-  const goneUnder = u >= T.under && splashMs >= SPLASH_MIN;
-  const underMs = useClock(splashing && goneUnder);
+  // once the water has had its moment, scrolling raises a waterline up the screen
+  const rise = splashing && splashMs >= SPLASH_MIN ? ramp(u, T.under, T.surfaced) : 0;
+  const underMs = useClock(rise > 0);
 
   if (reduced) return <StillLanding />;
 
   const skipIntro = () => window.scrollTo({ top: T.camHold * window.innerHeight, behavior: "auto" });
 
   // ---------- intro ----------
-  const iframe = !splashing ? pick(INTRO, u) : goneUnder ? "i_sink" : pick(SPLASH, splashMs);
+  const iframe = !splashing ? pick(INTRO, u) : pick(SPLASH, splashMs);
   const zoom = 1 + 0.25 * ease(ramp(u, 0.27, T.splash));
-  const introOpacity = 1 - ramp(u, T.camIn, T.camHold);
+  const introVis = u < T.sceneIn + 0.01; // stays put until the camera scene has scrolled over it
   const headFade = 1 - ramp(u, 0.2, 0.28);
 
   // ---------- camera slide ----------
   const camVis = u > T.camIn - 0.01 && u < T.partsHold + 0.01;
   const camX = -100 * ease(ramp(u, T.partsIn, T.partsHold));
+  // the scene scrolls up with the frog already sat there, then the camera drops in, then the words slide in
+  const sceneY = 100 * (1 - ease(ramp(u, T.camIn, T.sceneIn)));
+  const camDropY = -110 * (1 - ease(ramp(u, T.sceneIn, T.camDropEnd)));
+  const camTextX = -130 * (1 - ease(ramp(u, T.textIn, T.camHold)));
   const camLine = ramp(u, T.camHold, T.camHold + 0.55);
 
   // ---------- parts & guide share a background that fades pink → brown ----------
@@ -184,11 +189,12 @@ export default function Landing() {
   // ---------- train board ----------
   const bandVis = u > T.bandIn && u < T.friendsHold + 0.01;
   const bandY = 100 * (1 - ease(ramp(u, T.bandIn, T.bandHold)));
-  const bandShift = ramp(u, T.bandIn, T.bandOut);
+  const toFriends = ramp(u, T.friendsIn, T.friendsHold); // banner scrolls up, friends scroll in under it
 
   // ---------- frog friends ----------
-  const friendsOpacity = ramp(u, T.friendsIn, T.friendsHold) * (1 - ramp(u, T.mapIn, T.mapHold));
-  const camDrop = ease(ramp(u, T.friendsIn, T.friendsIn + 0.9));
+  const friendsVis = u > T.friendsIn && u < T.mapHold;
+  const friendsOpacity = 1 - ramp(u, T.mapIn, T.mapHold);
+  const camDrop = ease(ramp(u, T.friendsHold, T.friendsHold + 0.45));
 
   // ---------- map ----------
   const mapOpacity = ramp(u, T.mapIn, T.mapHold);
@@ -209,13 +215,13 @@ export default function Landing() {
       <div style={{ height: `${TOTAL * 100}vh`, position: "relative" }}>
         <div className="ss-stage">
           {/* ===== intro: stop-motion hop, leap, splash, sink ===== */}
-          {introOpacity > 0 && (
-            <Layer style={{ opacity: introOpacity }} label="What's in our rivers?">
+          {introVis && (
+            <Layer label="What's in our rivers?">
               <div className="ss-fill" style={{ transform: `scale(${zoom})`, transformOrigin: "58% 80%" }}>
                 <Frame name={iframe} />
               </div>
-              {iframe === "i_bang3" && <LensWater ms={lensMs} />}
-              {iframe === "i_sink" && <Bubbles ms={underMs} />}
+              {iframe === "i_bang3" && rise < 1 && <LensWater ms={lensMs} />}
+              {rise > 0 && <Underwater rise={rise} ms={underMs} />}
               {headFade > 0 && (
                 <Headline style={{ top: "17%", left: 0, right: 0, textAlign: "center", opacity: headFade }}>
                   What&apos;s in our <i>rivers?</i>
@@ -230,11 +236,13 @@ export default function Landing() {
 
           {/* ===== slide 1: build your own underwater camera ===== */}
           {camVis && (
-            <Layer style={{ opacity: ramp(u, T.camIn, T.camHold), transform: `translateX(${camX}%)` }} label="Build your own underwater camera">
+            <Layer style={{ transform: `translate(${camX}%, ${sceneY}%)` }} label="Build your own underwater camera">
               <Frame name="cam_scene" />
               <div className="ss-fill ss-blink" key={k("cam") + "b"}><Frame name="cam_scene_blink" /></div>
-              <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
-              <Headline style={{ top: "13%", left: "5%" }}>
+              <div className="ss-fill" style={{ transform: `translateY(${camDropY}%)` }}>
+                <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
+              </div>
+              <Headline style={{ top: "13%", left: "5%", transform: `translateX(${camTextX}%)` }}>
                 Build<br />your own<br /><i className="nowrap">underwater camera</i>
               </Headline>
               <DrawLine id="cam" d="M16 112 C50 109 90 114 120 112" t={camLine} color={PINK_LINE} arrow={[120, 112, -3]} />
@@ -280,13 +288,13 @@ export default function Landing() {
 
           {/* ===== train board ===== */}
           {bandVis && (
-            <Layer style={{ transform: `translateY(${bandY}%)`, background: "linear-gradient(#2b1b12 0 20%, #efb0ca 20% 80%, #24443d 80%)", opacity: 1 - ramp(u, T.friendsIn, T.friendsHold) }} label="Build from as little as 15 quid. Suitable from ages 10 and up.">
+            <Layer style={{ transform: `translateY(${bandY - 100 * toFriends}%)`, background: "linear-gradient(#2b1b12 0 20%, #efb0ca 20% 80%, #24443d 80%)" }} label="Build from as little as 15 quid. Suitable from ages 10 and up.">
               <div className="ss-board" aria-hidden="true">
-                <div className="ss-board__row" style={{ transform: `translateX(${-10 - bandShift * 30}%)` }}>
-                  {Array.from({ length: 4 }).map((_, i) => (<span key={i}><FrogFace /> Build from as little as 15 quid</span>))}
+                <div className="ss-board__row ss-marquee">
+                  {Array.from({ length: 6 }).map((_, i) => (<span key={i}><FrogFace /> Build from as little as 15 quid</span>))}
                 </div>
-                <div className="ss-board__row ss-board__row--outline" style={{ transform: `translateX(${-50 + bandShift * 30}%)` }}>
-                  {Array.from({ length: 5 }).map((_, i) => (<span key={i}>Suitable from ages 10+ <FrogFace /></span>))}
+                <div className="ss-board__row ss-board__row--outline ss-marquee ss-marquee--rev">
+                  {Array.from({ length: 8 }).map((_, i) => (<span key={i}>Suitable from ages 10+ <FrogFace /></span>))}
                 </div>
               </div>
               <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
@@ -299,10 +307,10 @@ export default function Landing() {
           )}
 
           {/* ===== slide 5: frog friends ===== */}
-          {friendsOpacity > 0 && (
-            <Layer style={{ opacity: friendsOpacity }} label="Take photos and videos of your favourite frog friends">
+          {friendsVis && (
+            <Layer style={{ opacity: friendsOpacity, transform: `translateY(${100 * (1 - toFriends)}%)` }} label="Take photos and videos of your favourite frog friends">
               <Frame name="friends" />
-              <div className="ss-fill" style={{ transform: `translateY(${-45 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
+              <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.5vw, 110px)" }}>
                 Take photos<br />and videos<br />of your<br /><i className="nowrap">favourite frog friends</i>
               </Headline>
