@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SiteNav from "../SiteNav";
 import { CrayonDefs, Frame } from "./Frame";
+import { Bubbles, LensWater, useClock } from "./Water";
 
 /*
   Scroll-led landing page, built from the storyboard (v3).
@@ -15,14 +16,14 @@ import { CrayonDefs, Frame } from "./Frame";
 
 // ---- timeline, in screen heights ----
 const T = {
-  introEnd: 5.2,
-  camIn: 5.0, camHold: 5.3, camOut: 7.6,
-  partsIn: 7.6, partsHold: 8.4, partsOut: 10.2,
-  guideIn: 10.2, guideHold: 11.1, leap: 12.4, guideOut: 12.9,
-  bandIn: 12.9, bandHold: 13.4, bandOut: 14.2,
-  friendsIn: 14.2, friendsHold: 14.6, friendsOut: 15.8,
-  mapIn: 15.8, mapHold: 16.2,
-  end: 17.2,
+  splash: 0.46, under: 0.8, introEnd: 1.5,
+  camIn: 1.2, camHold: 1.5, camOut: 3.0,
+  partsIn: 3.0, partsHold: 3.6, partsOut: 4.9,
+  guideIn: 4.9, guideHold: 5.6, leap: 6.5, guideOut: 6.9,
+  bandIn: 6.9, bandHold: 7.3, bandOut: 8.0,
+  friendsIn: 8.0, friendsHold: 8.35, friendsOut: 9.3,
+  mapIn: 9.3, mapHold: 9.65,
+  end: 10.5,
 };
 const TOTAL = T.end + 1; // container height in screens (stage is one screen)
 
@@ -42,15 +43,17 @@ const CORAL = "#d9604f";
 const PARTS_BG = "#efb0ca";
 const GUIDE_BG = "#2b1b12";
 
-// stop-motion intro: frame name by intro progress q (0..1)
+// stop-motion intro, by scroll position (screens), up to the moment it hits the water
 const INTRO: [number, string][] = [
-  [0, "i_sit"], [0.08, "i_crouch"], [0.11, "i_hop"], [0.17, "i_land"], [0.24, "i_crouch"],
-  [0.28, "i_leap1"], [0.36, "i_leap2"], [0.46, "i_bang0"], [0.5, "i_bang1"], [0.56, "i_bang2"],
-  [0.62, "i_bang3"], [0.76, "i_sink"],
+  [0, "i_sit"], [0.06, "i_crouch"], [0.1, "i_hop"], [0.16, "i_land"], [0.22, "i_crouch"],
+  [0.27, "i_leap1"], [0.36, "i_leap2"],
 ];
-function introFrame(q: number) {
-  let name = INTRO[0][1];
-  for (const [at, n] of INTRO) if (q >= at) name = n;
+// the splash itself plays on the clock once it starts, so it always lands in one go
+const SPLASH: [number, string][] = [[0, "i_bang0"], [70, "i_bang1"], [150, "i_bang2"], [250, "i_bang3"]];
+const SPLASH_MIN = 900; // ms of water-on-the-lens before we can go under
+function pick(table: [number, string][], v: number) {
+  let name = table[0][1];
+  for (const [at, n] of table) if (v >= at) name = n;
   return name;
 }
 
@@ -146,33 +149,37 @@ export default function Landing() {
   }
   const k = (name: string) => `${name}-${visits.current[name] || 0}`;
 
+  // clocks for the splash and for the bubbles, which run in real time
+  const splashing = !reduced && u >= T.splash && u < T.introEnd + 0.2;
+  const splashMs = useClock(splashing);
+  const lensMs = Math.max(0, splashMs - 250);
+  const goneUnder = u >= T.under && splashMs >= SPLASH_MIN;
+  const underMs = useClock(splashing && goneUnder);
+
   if (reduced) return <StillLanding />;
 
   const skipIntro = () => window.scrollTo({ top: T.camHold * window.innerHeight, behavior: "auto" });
 
   // ---------- intro ----------
-  const q = clamp(u / T.introEnd);
-  const iframe = introFrame(q);
-  const zoom = 1 + 0.25 * ease(ramp(q, 0.28, 0.46));
+  const iframe = !splashing ? pick(INTRO, u) : goneUnder ? "i_sink" : pick(SPLASH, splashMs);
+  const zoom = 1 + 0.25 * ease(ramp(u, 0.27, T.splash));
   const introOpacity = 1 - ramp(u, T.camIn, T.camHold);
-  const headFade = 1 - ramp(q, 0.24, 0.3);
-  const dripY = ramp(q, 0.62, 0.76) * 22; // % of screen the rolling drip travels
-  const sinkT = ramp(q, 0.76, 1);
+  const headFade = 1 - ramp(u, 0.2, 0.28);
 
   // ---------- camera slide ----------
   const camVis = u > T.camIn - 0.01 && u < T.partsHold + 0.01;
   const camX = -100 * ease(ramp(u, T.partsIn, T.partsHold));
-  const camLine = ramp(u, T.camHold, 6.1);
+  const camLine = ramp(u, T.camHold, T.camHold + 0.55);
 
   // ---------- parts & guide share a background that fades pink → brown ----------
   const pgVis = u > T.partsIn && u < T.bandHold + 0.01;
   const partsX = 100 * (1 - ease(ramp(u, T.partsIn, T.partsHold))) - 100 * ease(ramp(u, T.partsOut, T.guideHold));
   const guideX = 100 * (1 - ease(ramp(u, T.guideIn, T.guideHold)));
   const pgBg = mix(PARTS_BG, GUIDE_BG, ramp(u, T.partsOut, T.guideHold));
-  const partsLine = ramp(u, T.partsHold, 9.0);
-  const guideLine = ramp(u, T.guideHold, 11.8);
-  const guideDown = ramp(u, 12.5, T.guideOut);
-  const mini = u < T.leap ? "mf_sit" : u < T.leap + 0.2 ? "mf_jump1" : u < T.leap + 0.4 ? "mf_jump2" : null;
+  const partsLine = ramp(u, T.partsHold, T.partsHold + 0.55);
+  const guideLine = ramp(u, T.guideHold, T.guideHold + 0.6);
+  const guideDown = ramp(u, T.guideOut - 0.4, T.guideOut);
+  const mini = u < T.leap ? "mf_sit" : u < T.leap + 0.12 ? "mf_jump1" : u < T.leap + 0.24 ? "mf_jump2" : null;
 
   // ---------- train board ----------
   const bandVis = u > T.bandIn && u < T.friendsHold + 0.01;
@@ -181,11 +188,11 @@ export default function Landing() {
 
   // ---------- frog friends ----------
   const friendsOpacity = ramp(u, T.friendsIn, T.friendsHold) * (1 - ramp(u, T.mapIn, T.mapHold));
-  const camDrop = ease(ramp(u, T.friendsIn, 15.3));
+  const camDrop = ease(ramp(u, T.friendsIn, T.friendsIn + 0.9));
 
   // ---------- map ----------
   const mapOpacity = ramp(u, T.mapIn, T.mapHold);
-  const mapLine = ramp(u, T.mapHold, 16.8);
+  const mapLine = ramp(u, T.mapHold, T.mapHold + 0.55);
 
   const navDark = u > T.partsIn + 0.4 && u < T.partsOut + 0.4;
   const recOn = active === "intro" || active === "cam" || active === "friends";
@@ -207,21 +214,14 @@ export default function Landing() {
               <div className="ss-fill" style={{ transform: `scale(${zoom})`, transformOrigin: "58% 80%" }}>
                 <Frame name={iframe} />
               </div>
-              {iframe === "i_bang3" && (
-                <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
-                  <g filter="url(#crayon3)" style={{ transform: `translateY(${dripY}%)` }}>
-                    <path d="M140 0 Q143 70 139 140" stroke="#bfe9e2" strokeOpacity=".55" strokeWidth="5" fill="none" strokeLinecap="round" />
-                    <circle cx="139" cy="140" r="4" fill="#bfe9e2" fillOpacity=".6" />
-                  </g>
-                </svg>
-              )}
-              {iframe === "i_sink" && <Bubbles t={sinkT} />}
+              {iframe === "i_bang3" && <LensWater ms={lensMs} />}
+              {iframe === "i_sink" && <Bubbles ms={underMs} />}
               {headFade > 0 && (
                 <Headline style={{ top: "17%", left: 0, right: 0, textAlign: "center", opacity: headFade }}>
                   What&apos;s in our <i>rivers?</i>
                 </Headline>
               )}
-              <div className="ss-intro-actions" style={{ opacity: 1 - ramp(q, 0, 0.06), pointerEvents: q > 0.05 ? "none" : "auto" }}>
+              <div className="ss-intro-actions" style={{ opacity: 1 - ramp(u, 0, 0.06), pointerEvents: u > 0.05 ? "none" : "auto" }}>
                 <span className="btn btn-primary" aria-hidden="true">scroll ↓</span>
                 <button type="button" className="btn btn-skip" onClick={skipIntro}>skip intro</button>
               </div>
@@ -234,11 +234,11 @@ export default function Landing() {
               <Frame name="cam_scene" />
               <div className="ss-fill ss-blink" key={k("cam") + "b"}><Frame name="cam_scene_blink" /></div>
               <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
-              <Headline style={{ top: "21%", left: "5%", width: "46%" }}>
-                Build your own <i>underwater camera</i>
+              <Headline style={{ top: "13%", left: "5%" }}>
+                Build<br />your own<br /><i className="nowrap">underwater camera</i>
               </Headline>
-              <DrawLine id="cam" d="M16 108 C50 105 90 110 128 108" t={camLine} color={PINK_LINE} arrow={[128, 108, -3]} />
-              <span className="btn btn-text" style={{ position: "absolute", left: "5%", top: "57%", opacity: camLine }}>keep scrolling ↓</span>
+              <DrawLine id="cam" d="M16 112 C50 109 90 114 120 112" t={camLine} color={PINK_LINE} arrow={[120, 112, -3]} />
+              <span className="btn btn-text" style={{ position: "absolute", left: "5%", top: "61%", opacity: camLine }}>keep scrolling ↓</span>
             </Layer>
           )}
 
@@ -262,13 +262,15 @@ export default function Landing() {
               )}
               {guideX < 100 && (
                 <div className="ss-fill" style={{ transform: `translateX(${guideX}%)` }}>
-                  <Frame name="guide" noBg />
-                  <div className="ss-fill ss-blink" key={k("guide")}><Frame name="guide_blink" noBg /></div>
-                  {mini && <Frame name={mini} />}
-                  <Headline tone="cream" style={{ top: "9%", left: "5%", width: "42%" }}>
-                    Follow the <i>step-by-step guide</i>
+                  <div className="ss-fill" style={{ transform: "translateX(7%)" }}>
+                    <Frame name="guide" noBg />
+                    <div className="ss-fill ss-blink" key={k("guide")}><Frame name="guide_blink" noBg /></div>
+                    {mini && <Frame name={mini} />}
+                  </div>
+                  <Headline tone="cream" style={{ top: "11%", left: "5%", fontSize: "clamp(44px, 5.6vw, 130px)" }}>
+                    <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
-                  <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "44%" }}>skip to the build →</a>
+                  <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
                   <DrawLine id="guide" d="M-4 186 L286 186" t={guideLine} color={PINK_LINE} />
                   <DrawLine id="guide-down" d="M286 186 C302 186 312 194 316 212" t={guideDown} color={PINK_LINE} arrow={[316, 206, 82]} />
                 </div>
@@ -301,10 +303,10 @@ export default function Landing() {
             <Layer style={{ opacity: friendsOpacity }} label="Take photos and videos of your favourite frog friends">
               <Frame name="friends" />
               <div className="ss-fill" style={{ transform: `translateY(${-45 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
-              <Headline style={{ top: "9%", left: "5%", width: "46%", fontSize: "clamp(30px, 3.4vw, 56px)" }}>
-                Take photos and videos of your <i>favourite frog friends</i>
+              <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.5vw, 110px)" }}>
+                Take photos<br />and videos<br />of your<br /><i className="nowrap">favourite frog friends</i>
               </Headline>
-              <DrawLine id="friends" d="M314 -4 C316 70 316 150 312 196" t={ramp(u, T.friendsHold, 15.4)} color={PINK_LINE} arrow={[312, 192, 96]} />
+              <DrawLine id="friends" d="M314 -4 C316 70 316 150 312 196" t={ramp(u, T.friendsHold, T.friendsHold + 0.75)} color={PINK_LINE} arrow={[312, 192, 96]} />
             </Layer>
           )}
 
@@ -313,7 +315,7 @@ export default function Landing() {
             <Layer style={{ opacity: mapOpacity }} label="Upload and map what you find">
               <Frame name="desk" />
               <div className="ss-fill ss-flash" key={k("map")}><Frame name="desk_flash" /></div>
-              <Headline tone="cream" style={{ top: "8%", left: "5%", right: "12%" }}>
+              <Headline tone="cream" style={{ top: "12%", left: "5%", right: "12%" }}>
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
               <DrawLine id="map" d="M314 -4 C318 56 300 96 256 100" t={mapLine} color={PINK_LINE} arrow={[256, 100, 178]} />
@@ -332,27 +334,6 @@ export default function Landing() {
         <a href="/terms">Terms</a>
       </footer>
     </main>
-  );
-}
-
-/** Rising bubbles while we sink into the river. */
-function Bubbles({ t }: { t: number }) {
-  const bubbles = Array.from({ length: 60 }, (_, i) => {
-    const x = (i * 53.7) % 316 + 2;
-    const y0 = (i * 37.3) % 200;
-    const r = [0.8, 1, 1.3, 1.6, 2, 2.6, 3.4, 4.4][i % 8];
-    const speed = 0.6 + (i % 5) * 0.25;
-    const y = ((y0 - t * 260 * speed) % 220 + 220) % 220 - 10;
-    return { x, y, r };
-  });
-  return (
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
-      <g filter="url(#crayon3)">
-        {bubbles.map((b, i) => (
-          <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="#bfe9e2" fillOpacity=".12" stroke={LIGHT} strokeOpacity=".75" strokeWidth={b.r > 2.5 ? 1.2 : 0.9} />
-        ))}
-      </g>
-    </svg>
   );
 }
 

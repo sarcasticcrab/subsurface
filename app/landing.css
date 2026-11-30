@@ -54,7 +54,7 @@
   letter-spacing: 0;
   font-size: 1.12em;
 }
-.ss-head { position: absolute; font-size: clamp(36px, 4.4vw, 72px); color: #DCFFC7; }
+.ss-head { position: absolute; margin: 0; font-size: clamp(44px, 6.4vw, 150px); color: #DCFFC7; }
 .ss-head i { color: #f2a7c3; }
 .ss-head--dark { color: #1b1f1a; }
 .ss-head--dark i { color: #1b1f1a; }
@@ -117,8 +117,8 @@
   position: absolute; left: 0; right: 0;
   display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
 }
-.ss-center-head .ss-serif { font-size: clamp(26px, 2.6vw, 42px); }
-.ss-center-head .ss-head { font-size: clamp(36px, 3.6vw, 60px); }
+.ss-center-head .ss-serif { font-size: clamp(30px, 3.6vw, 80px); }
+.ss-center-head .ss-head { font-size: clamp(54px, 8vw, 180px); }
 
 /* Train board */
 .ss-board { position: absolute; left: 0; right: 0; top: 20%; bottom: 20%; display: flex; flex-direction: column; justify-content: space-evenly; overflow: hidden; }
@@ -268,3 +268,5 @@
 .t-sec h2 { display: flex; gap: 0.9rem; align-items: baseline; font-weight: 800; font-size: 1.35rem; line-height: 1.25; margin: 0 0 1rem; color: #DCFFC7; }
 .t-sec h2 span { font-family: var(--font-hand), cursive; font-weight: 400; font-size: 1.8rem; color: #f2a7c3; min-width: 2rem; }
 .g-step-body > * + * { margin-top: 0 !important; }
+
+.nowrap { white-space: nowrap; }
