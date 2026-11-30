@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SiteNav from "../SiteNav";
 import { CrayonDefs, Frame } from "./Frame";
-import { LensWater, Underwater, useClock } from "./Water";
+import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
+import { FRAMES } from "./frames";
 
 /*
   Scroll-led landing page, built from the storyboard (v3).
@@ -16,10 +17,10 @@ import { LensWater, Underwater, useClock } from "./Water";
 
 // ---- timeline, in screen heights ----
 const T = {
-  splash: 0.46, under: 0.75, surfaced: 1.2, introEnd: 1.5,
-  camIn: 1.2, sceneIn: 1.5, camDropEnd: 1.8, textIn: 1.75, camHold: 2.05, camOut: 3.0,
+  splash: 0.46, under: 0.75, surfaced: 1.25, introEnd: 1.25,
+  camIn: 1.25, camDropEnd: 1.55, textIn: 1.5, camHold: 1.8, camOut: 3.0,
   partsIn: 3.0, partsHold: 3.6, partsOut: 4.9,
-  guideIn: 4.9, guideHold: 5.6, leap: 6.5, guideOut: 6.9,
+  guideIn: 4.9, guideHold: 5.6, guideOut: 6.9,
   bandIn: 6.9, bandHold: 7.3, bandOut: 8.0,
   friendsIn: 8.0, friendsHold: 8.35, friendsOut: 9.3,
   mapIn: 9.3, mapHold: 9.65,
@@ -120,13 +121,17 @@ function Layer({ children, style, label }: { children: ReactNode; style?: CSSPro
 export default function Landing() {
   const reduced = useReducedMotion();
   const [u, setU] = useState(0);
+  const [vp, setVp] = useState({ w: 1440, h: 900 });
   const raf = useRef(0);
 
   useEffect(() => {
     if (reduced) return;
     const onScroll = () => {
       cancelAnimationFrame(raf.current);
-      raf.current = requestAnimationFrame(() => setU(window.scrollY / window.innerHeight));
+      raf.current = requestAnimationFrame(() => {
+        setU(window.scrollY / window.innerHeight);
+        setVp((v) => (v.w === window.innerWidth && v.h === window.innerHeight ? v : { w: window.innerWidth, h: window.innerHeight }));
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -153,9 +158,11 @@ export default function Landing() {
   const splashing = !reduced && u >= T.splash && u < T.introEnd + 0.2;
   const splashMs = useClock(splashing);
   const lensMs = Math.max(0, splashMs - 250);
-  // once the water has had its moment, scrolling raises a waterline up the screen
-  const rise = splashing && splashMs >= SPLASH_MIN ? ramp(u, T.under, T.surfaced) : 0;
-  const underMs = useClock(rise > 0);
+  // once the water has had its moment, scrolling raises a waterline up the screen,
+  // and the river with our frog in it is what's underneath
+  const rise = u >= T.surfaced ? 1 : splashing && splashMs >= SPLASH_MIN ? ramp(u, T.under, T.surfaced) : 0;
+  const riverOn = rise > 0 && u < T.partsHold;
+  const underMs = useClock(riverOn);
 
   if (reduced) return <StillLanding />;
 
@@ -164,27 +171,29 @@ export default function Landing() {
   // ---------- intro ----------
   const iframe = !splashing ? pick(INTRO, u) : pick(SPLASH, splashMs);
   const zoom = 1 + 0.25 * ease(ramp(u, 0.27, T.splash));
-  const introVis = u < T.sceneIn + 0.01; // stays put until the camera scene has scrolled over it
+  const introVis = rise < 1;
+  const wave = rise > 0 && rise < 1 ? wavePoints(rise, underMs, vp.w, vp.h) : null;
   const headFade = 1 - ramp(u, 0.2, 0.28);
 
   // ---------- camera slide ----------
-  const camVis = u > T.camIn - 0.01 && u < T.partsHold + 0.01;
+  const camVis = riverOn;
   const camX = -100 * ease(ramp(u, T.partsIn, T.partsHold));
-  // the scene scrolls up with the frog already sat there, then the camera drops in, then the words slide in
-  const sceneY = 100 * (1 - ease(ramp(u, T.camIn, T.sceneIn)));
-  const camDropY = -110 * (1 - ease(ramp(u, T.sceneIn, T.camDropEnd)));
+  // the frog's already sat there under the water, then the camera drops in, then the words slide in
+  const camDropY = -110 * (1 - ease(ramp(u, T.camIn, T.camDropEnd)));
   const camTextX = -130 * (1 - ease(ramp(u, T.textIn, T.camHold)));
   const camLine = ramp(u, T.camHold, T.camHold + 0.55);
 
   // ---------- parts & guide share a background that fades pink → brown ----------
   const pgVis = u > T.partsIn && u < T.bandHold + 0.01;
-  const partsX = 100 * (1 - ease(ramp(u, T.partsIn, T.partsHold))) - 100 * ease(ramp(u, T.partsOut, T.guideHold));
+  // the whole pink slide, background and all, swipes in from the right as the camera slide leaves left
+  const pgInX = 100 * (1 - ease(ramp(u, T.partsIn, T.partsHold)));
+  const partsX = -100 * ease(ramp(u, T.partsOut, T.guideHold));
   const guideX = 100 * (1 - ease(ramp(u, T.guideIn, T.guideHold)));
-  const pgBg = mix(PARTS_BG, GUIDE_BG, ramp(u, T.partsOut, T.guideHold));
+  const pgBg = PARTS_BG; // the guide brings its own brown background in with it
   const partsLine = ramp(u, T.partsHold, T.partsHold + 0.55);
   const guideLine = ramp(u, T.guideHold, T.guideHold + 0.6);
   const guideDown = ramp(u, T.guideOut - 0.4, T.guideOut);
-  const mini = u < T.leap ? "mf_sit" : u < T.leap + 0.12 ? "mf_jump1" : u < T.leap + 0.24 ? "mf_jump2" : null;
+  const hopP = ramp(u, T.guideHold - 0.25, T.guideOut - 0.05); // little frog hops left → right across the floor
 
   // ---------- train board ----------
   const bandVis = u > T.bandIn && u < T.friendsHold + 0.01;
@@ -192,13 +201,13 @@ export default function Landing() {
   const toFriends = ramp(u, T.friendsIn, T.friendsHold); // banner scrolls up, friends scroll in under it
 
   // ---------- frog friends ----------
-  const friendsVis = u > T.friendsIn && u < T.mapHold;
-  const friendsOpacity = 1 - ramp(u, T.mapIn, T.mapHold);
+  const friendsVis = u > T.friendsIn && u < T.mapHold + 0.01;
+  const toMap = ramp(u, T.mapIn, T.mapHold); // friends scroll up and away, the desk scrolls in under them
   const camDrop = ease(ramp(u, T.friendsHold, T.friendsHold + 0.45));
 
   // ---------- map ----------
-  const mapOpacity = ramp(u, T.mapIn, T.mapHold);
-  const mapLine = ramp(u, T.mapHold, T.mapHold + 0.55);
+  const mapVis = u > T.mapIn;
+  const mapLine = ramp(u, T.mapIn + 0.15, T.mapHold + 0.5);
 
   const navDark = u > T.partsIn + 0.4 && u < T.partsOut + 0.4;
   const recOn = active === "intro" || active === "cam" || active === "friends";
@@ -210,7 +219,7 @@ export default function Landing() {
       <div className="ss-progress" aria-hidden="true">
         <span style={{ width: `${clamp(u / T.end) * 100}%`, background: navDark ? "rgba(27,31,26,.55)" : "rgba(220,255,199,.6)" }} />
       </div>
-      <div className="ss-rec" style={{ opacity: recOn ? 1 : 0 }} aria-hidden="true">● REC</div>
+      <div className="ss-rec" style={{ opacity: recOn ? 1 : 0 }} aria-hidden="true"><span className="ss-rec__blink">● REC</span></div>
 
       <div style={{ height: `${TOTAL * 100}vh`, position: "relative" }}>
         <div className="ss-stage">
@@ -221,24 +230,24 @@ export default function Landing() {
                 <Frame name={iframe} />
               </div>
               {iframe === "i_bang3" && rise < 1 && <LensWater ms={lensMs} />}
-              {rise > 0 && <Underwater rise={rise} ms={underMs} />}
               {headFade > 0 && (
                 <Headline style={{ top: "17%", left: 0, right: 0, textAlign: "center", opacity: headFade }}>
                   What&apos;s in our <i>rivers?</i>
                 </Headline>
               )}
+              {headFade > 0 && <p className="ss-scroll-hint" style={{ top: "33%", opacity: 0.75 * headFade }}>Scroll to find out</p>}
               <div className="ss-intro-actions" style={{ opacity: 1 - ramp(u, 0, 0.06), pointerEvents: u > 0.05 ? "none" : "auto" }}>
-                <span className="btn btn-primary" aria-hidden="true">scroll ↓</span>
-                <button type="button" className="btn btn-skip" onClick={skipIntro}>skip intro</button>
+                <button type="button" className="btn btn-skip" onClick={skipIntro} style={{ marginLeft: "auto" }}>skip intro</button>
               </div>
             </Layer>
           )}
 
           {/* ===== slide 1: build your own underwater camera ===== */}
           {camVis && (
-            <Layer style={{ transform: `translate(${camX}%, ${sceneY}%)` }} label="Build your own underwater camera">
+            <Layer style={{ transform: `translateX(${camX}%)`, clipPath: wave ? waveClip(wave, vp.w, vp.h) : undefined }} label="Build your own underwater camera">
               <Frame name="cam_scene" />
               <div className="ss-fill ss-blink" key={k("cam") + "b"}><Frame name="cam_scene_blink" /></div>
+              <RiverBubbles ms={underMs} />
               <div className="ss-fill" style={{ transform: `translateY(${camDropY}%)` }}>
                 <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
               </div>
@@ -250,9 +259,12 @@ export default function Landing() {
             </Layer>
           )}
 
+          {/* the waterline itself, riding up over everything */}
+          {wave && <Waterline pts={wave} w={vp.w} h={vp.h} />}
+
           {/* ===== slides 2 and 3: four parts, then the build guide ===== */}
           {pgVis && (
-            <Layer style={{ background: pgBg, transform: `translateY(${-100 * ease(ramp(u, T.bandIn, T.bandHold))}%)` }} label="Build it using just four parts">
+            <Layer style={{ background: pgBg, transform: `translate(${pgInX}%, ${-100 * ease(ramp(u, T.bandIn, T.bandHold))}%)` }} label="Build it using just four parts">
               {partsX > -100 && (
                 <div className="ss-fill" style={{ transform: `translateX(${partsX}%)` }}>
                   <Frame name="parts" noBg className="ss-parts" />
@@ -269,18 +281,18 @@ export default function Landing() {
                 </div>
               )}
               {guideX < 100 && (
-                <div className="ss-fill" style={{ transform: `translateX(${guideX}%)` }}>
+                <div className="ss-fill" style={{ transform: `translateX(${guideX}%)`, background: GUIDE_BG }}>
                   <div className="ss-fill" style={{ transform: "translateX(7%)" }}>
                     <Frame name="guide" noBg />
                     <div className="ss-fill ss-blink" key={k("guide")}><Frame name="guide_blink" noBg /></div>
-                    {mini && <Frame name={mini} />}
+                    <MiniHop p={hopP} />
                   </div>
                   <Headline tone="cream" style={{ top: "11%", left: "5%", fontSize: "clamp(44px, 5.6vw, 130px)" }}>
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 186 L286 186" t={guideLine} color={PINK_LINE} />
-                  <DrawLine id="guide-down" d="M286 186 C302 186 312 194 316 212" t={guideDown} color={PINK_LINE} arrow={[316, 206, 82]} />
+                  <DrawLine id="guide" d="M-4 186 L226 186" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide-down" d="M226 186 C236 186 240 194 240 212" t={guideDown} color={PINK_LINE} />
                 </div>
               )}
             </Layer>
@@ -299,34 +311,44 @@ export default function Landing() {
               </div>
               <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
               <svg viewBox="0 0 320 200" preserveAspectRatio="none" className="ss-fill" aria-hidden="true">
-                <path d="M306 -4 L306 40" stroke={PINK_LINE} strokeWidth="2.2" strokeDasharray="7 6" fill="none" vectorEffect="non-scaling-stroke" />
-                <path d="M306 40 L306 160" stroke={GUIDE_BG} strokeWidth="2.2" strokeDasharray="7 6" fill="none" vectorEffect="non-scaling-stroke" />
-                <path d="M306 160 L306 200" stroke={PINK_LINE} strokeWidth="2.2" strokeDasharray="7 6" fill="none" vectorEffect="non-scaling-stroke" />
+                <defs>
+                  {/* pink over the dark bands, dark over the pink, same as the line it carries on from */}
+                  <linearGradient id="band-line" x1="0" x2="0" y1="0" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset=".2" stopColor={PINK_LINE} /><stop offset=".2" stopColor={GUIDE_BG} />
+                    <stop offset=".8" stopColor={GUIDE_BG} /><stop offset=".8" stopColor={PINK_LINE} />
+                  </linearGradient>
+                </defs>
+                <g filter="url(#crayon3)">
+                  <rect width="320" height="200" fill="none" />
+                  <path d="M240 -4 L240 204" stroke="url(#band-line)" strokeWidth="2.2" strokeDasharray="7 6" fill="none" strokeLinecap="round" />
+                </g>
               </svg>
             </Layer>
           )}
 
           {/* ===== slide 5: frog friends ===== */}
           {friendsVis && (
-            <Layer style={{ opacity: friendsOpacity, transform: `translateY(${100 * (1 - toFriends)}%)` }} label="Take photos and videos of your favourite frog friends">
+            <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Take photos and videos of your favourite frog friends">
               <Frame name="friends" />
+              {/* the line runs behind the camera */}
+              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 162 24 186" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 186, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.5vw, 110px)" }}>
                 Take photos<br />and videos<br />of your<br /><i className="nowrap">favourite frog friends</i>
               </Headline>
-              <DrawLine id="friends" d="M314 -4 C316 70 316 150 312 196" t={ramp(u, T.friendsHold, T.friendsHold + 0.75)} color={PINK_LINE} arrow={[312, 192, 96]} />
             </Layer>
           )}
 
           {/* ===== slide 6: upload and map ===== */}
-          {mapOpacity > 0 && (
-            <Layer style={{ opacity: mapOpacity }} label="Upload and map what you find">
+          {mapVis && (
+            <Layer style={{ transform: `translateY(${100 * (1 - toMap)}%)` }} label="Upload and map what you find">
               <Frame name="desk" />
               <div className="ss-fill ss-flash" key={k("map")}><Frame name="desk_flash" /></div>
-              <Headline tone="cream" style={{ top: "12%", left: "5%", right: "12%" }}>
+              <Headline tone="cream" style={{ top: "12%", left: "11%", right: "10%" }}>
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
-              <DrawLine id="map" d="M314 -4 C318 56 300 96 256 100" t={mapLine} color={PINK_LINE} arrow={[256, 100, 178]} />
+              {/* carries on down the left from the slide above, then along the floor to the button */}
+              <DrawLine id="map" d="M24 26 L24 150 C24 172 36 183 60 183 L164 183" t={mapLine} color={PINK_LINE} arrow={[164, 183, 0]} />
               <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "63.75%", bottom: "7%", transform: "translateX(-50%)" }}>
                 Let&apos;s hop to it →
               </a>
@@ -342,6 +364,46 @@ export default function Landing() {
         <a href="/terms">Terms</a>
       </footer>
     </main>
+  );
+}
+
+/**
+ * The little frog on the build guide slide, hopping left to right across the floor as you scroll.
+ * Between hops it sits (and breathes); in the air it tilts up on the way up and down on the way down.
+ */
+// where it lands, in screen units (the guide drawing is nudged right by 7%, so 22.4 units)
+// gaps between the parts on the floor, with a big leap over the jar and battery
+const HOP_SPOTS = [-24, 22, 66, 106, 186, 238, 296, 350].map((x) => x - 22.4);
+function MiniHop({ p }: { p: number }) {
+  const n = HOP_SPOTS.length - 1;
+  const k = Math.min(p * n, n - 0.0001);
+  const i = Math.floor(k);
+  const t = k - i;
+  const xa = HOP_SPOTS[i];
+  const xb = HOP_SPOTS[i + 1];
+  const air = t > 0.22 && t < 0.88;
+  const sit = (x: number) => (
+    <g transform={`translate(${x - 296} 0)`}>
+      <g className="ss-breath-a" dangerouslySetInnerHTML={{ __html: FRAMES.mf_sit.fg }} />
+      <g className="ss-breath-b" dangerouslySetInnerHTML={{ __html: FRAMES.mf_sit_b.fg }} />
+    </g>
+  );
+  let body: ReactNode;
+  if (p >= 1) body = null;
+  else if (!air) body = sit(t <= 0.22 ? xa : xb);
+  else {
+    const a = (t - 0.22) / 0.66;
+    const x = xa + (xb - xa) * a;
+    const y = 176 - Math.sin(Math.PI * a) * (12 + (xb - xa) * 0.3); // longer hops go a bit higher
+    const tilt = -30 + 60 * a; // nose up, then nose down
+    body = (
+      <g transform={`translate(${x - 300} ${y - 132}) rotate(${tilt + 30} 300 132)`} dangerouslySetInnerHTML={{ __html: FRAMES.mf_jump1.fg }} />
+    );
+  }
+  return (
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
+      <g filter="url(#crayon3)">{body}</g>
+    </svg>
   );
 }
 

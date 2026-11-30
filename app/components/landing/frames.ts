@@ -57,8 +57,8 @@ export const FRAMES: Record<string, FrameLayers> = {
 "top": ""
 },
 "i_bang3": {
-"bg": "#24443d",
-"back": "<rect x=\"0\" y=\"0\" width=\"320\" height=\"200\" fill=\"#bfe9e2\" fill-opacity=\".22\"></rect>",
+"bg": "#2C3328",
+"back": "",
 "fg": "",
 "top": ""
 },
