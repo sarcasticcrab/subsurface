@@ -41,43 +41,45 @@ function smooth(pts: Pt[]) {
   return d + " Z";
 }
 
-// the bag at rest: opening and handles at the top, bottom seam at the bottom
-const BODY: Pt[] = [
-  [-9, -11], [-11, -4], [-11.5, 3], [-10, 9], [-5, 12.5], [1, 13], [6.5, 12], [10.5, 8], [11.5, 1], [10.5, -5], [9, -11],
-  [5, -8.5], [0, -11.5], [-5, -8.5],
-];
+// the bag at rest, side on like it's caught in a current: body billowing down and to the right,
+// one handle stretched out to the left, the other standing up
+const BODY: Pt[] = ([
+  [-5, -7], [1, -9], [6, -11], [11, -7.5], [15, -2], [16.5, 5], [15, 11], [11.5, 15], [6, 14.5], [1, 16],
+  [-3.5, 18.5], [-8, 15], [-10.5, 8], [-11, 1.5], [-9, -3],
+] as Pt[]).map(([x, y]) => [x * 1.25, y * 1.2] as Pt);
 
-type Pose = { body: string; handles: string[]; crinkles: string[]; fold: string };
+type Pose = { body: string; handles: string[]; folds: string[]; shines: string[] };
 
 const SHAPES: Pose[] = (() => {
   const r = rng(11);
-  const wob = BODY.map(() => ({ ax: 0.8 + r() * 1.8, ay: 0.8 + r() * 1.8, px: r() * 6.28, py: r() * 6.28 }));
+  const wob = BODY.map(() => ({ ax: 0.5 + r() * 1.1, ay: 0.5 + r() * 1.1, px: r() * 6.28, py: r() * 6.28 }));
   return Array.from({ length: POSES }, (_, i) => {
     const ph = (i / POSES) * Math.PI * 2;
     // it fills with water and empties again
-    const sx = 1 + 0.13 * Math.sin(ph);
-    const sy = 1 - 0.09 * Math.sin(ph);
-    const body: Pt[] = BODY.map(([x, y], j) => [
+    const sx = 1 + 0.1 * Math.sin(ph);
+    const sy = 1 - 0.07 * Math.sin(ph);
+    const b: Pt[] = BODY.map(([x, y], j) => [
       x * sx + wob[j].ax * Math.sin(ph + wob[j].px),
       y * sy + wob[j].ay * Math.cos(ph + wob[j].py),
     ]);
-    const [tl, tr] = [body[0], body[10]];
-    const f = (k: number) => Math.sin(ph + k);
+    const f = (k: number, a = 1) => (a * Math.sin(ph + k)).toFixed(2);
+    const n = (v: number) => v.toFixed(2);
+    // handles are flat bands of plastic, drawn as wide see-through loops
     const handles = [
-      // left handle loop, flapping
-      `M${tl[0].toFixed(2)} ${tl[1].toFixed(2)} C${(tl[0] - 4 + 2 * f(1)).toFixed(2)} ${(tl[1] - 12 + 2 * f(2)).toFixed(2)} ${(tl[0] + 6 + 2 * f(3)).toFixed(2)} ${(tl[1] - 13 + 1.5 * f(4)).toFixed(2)} ${(tl[0] + 5).toFixed(2)} ${(tl[1] + 1.5).toFixed(2)}`,
-      // right handle loop, a beat behind
-      `M${(tr[0] - 5).toFixed(2)} ${(tr[1] + 1.5).toFixed(2)} C${(tr[0] - 6 + 2 * f(2.5)).toFixed(2)} ${(tr[1] - 11 + 2 * f(1.5)).toFixed(2)} ${(tr[0] + 5 + 2 * f(0.5)).toFixed(2)} ${(tr[1] - 12 + 2 * f(3.5)).toFixed(2)} ${tr[0].toFixed(2)} ${tr[1].toFixed(2)}`,
+      `M${n(b[13][0] + 1)} ${n(b[13][1])} C${n(-17 + +f(1, 1.5))} ${n(-0.5 + +f(2))} ${n(-26 + +f(3, 2))} ${n(-4 + +f(4, 1.5))} ${n(-27 + +f(2, 2))} ${n(-8 + +f(5))} C${n(-28 + +f(1, 2))} ${n(-11.5 + +f(3))} ${n(-21 + +f(4))} ${n(-11 + +f(0))} ${n(-15)} ${n(-8 + +f(2, 0.6))} C${n(-11)} ${n(-6.5)} ${n(b[0][0] - 2)} ${n(b[0][1])} ${n(b[0][0])} ${n(b[0][1])}`,
+      `M${n(b[1][0])} ${n(b[1][1])} C${n(0 + +f(2))} ${n(-16 + +f(1))} ${n(2 + +f(3, 1.5))} ${n(-23 + +f(0, 1.5))} ${n(6.5 + +f(4))} ${n(-24 + +f(5))} C${n(11 + +f(1, 1.5))} ${n(-25 + +f(2))} ${n(12.5 + +f(3))} ${n(-18 + +f(4))} ${n(b[3][0] - 1)} ${n(b[3][1] - 1)}`,
     ];
-    // creases in the plastic shift as it moves
-    const crinkles = [
-      `M${-6 + f(0)} ${-2 + f(1)} q${3 + f(2)} ${2 + f(3)} ${5} ${0.5 + f(4)}`,
-      `M${1 + f(2)} ${3 + f(0)} q${2 + f(1)} ${-2 + f(4)} ${5 + f(3)} ${-1}`,
-      `M${-3 + f(5)} ${8 + f(2)} q${3} ${1.5 + f(1)} ${6 + f(0)} ${-0.5}`,
-      `M${-8 + f(3)} ${5 + f(5)} l${2 + f(2)} ${3}`,
+    // grey creases where the plastic folds, and white edges where it catches the light
+    const folds = [
+      `M${n(b[1][0])} ${n(b[1][1] + 2)} C${n(3 + +f(1))} ${n(-1)} ${n(6 + +f(2))} ${n(6 + +f(0))} ${n(b[7][0] - 1)} ${n(b[7][1] - 2)}`,
+      `M${n(b[14][0] + 2)} ${n(b[14][1] + 1)} C${n(-4 + +f(3))} ${n(4 + +f(1))} ${n(-3 + +f(5))} ${n(11)} ${n(b[10][0] + 1)} ${n(b[10][1] - 3)}`,
+      `M${n(b[4][0] - 2)} ${n(b[4][1])} Q${n(9 + +f(2))} ${n(5 + +f(4))} ${n(b[6][0] - 2)} ${n(b[6][1])}`,
     ];
-    const fold = `M${(body[2][0] + 2).toFixed(2)} ${body[2][1].toFixed(2)} Q${(body[3][0] + 5).toFixed(2)} ${(body[3][1] + 1).toFixed(2)} ${(body[4][0] + 3).toFixed(2)} ${(body[4][1] - 2).toFixed(2)}`;
-    return { body: smooth(body), handles, crinkles, fold };
+    const shines = [
+      `M${n(b[2][0] - 1)} ${n(b[2][1] + 2)} C${n(9 + +f(0))} ${n(-4)} ${n(12 + +f(2))} ${n(2 + +f(1))} ${n(b[5][0] - 2)} ${n(b[5][1])}`,
+      `M${n(b[12][0] + 2)} ${n(b[12][1])} Q${n(-6 + +f(3))} ${n(12 + +f(2))} ${n(b[9][0] - 1)} ${n(b[9][1] - 2)}`,
+    ];
+    return { body: smooth(b), handles, folds, shines };
   });
 })();
 
@@ -91,20 +93,24 @@ export function CarrierBag() {
   const x = 352 - ((t * 13 + 70) % 500);
   const y = 103 + 6 * Math.sin(t * 0.33) + 2.5 * Math.sin(t * 1.15);
   // slow tumble, handles trailing behind
-  const rot = -18 + 16 * Math.sin(t * 0.42) + 4 * Math.sin((beat % POSES) * 1.05);
+  const rot = -6 + 12 * Math.sin(t * 0.42) + 4 * Math.sin((beat % POSES) * 1.05);
   if (x < -30) return null;
   return (
-    <g filter="url(#crayon3)" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(0.95)`} aria-hidden="true">
-      {/* see-through white plastic */}
-      <path d={pose.body} fill="#eef3ee" fillOpacity=".38" stroke="#f4f8f4" strokeOpacity=".8" strokeWidth=".8" strokeLinejoin="round" />
-      {/* a faded shop logo printed on the side */}
-      <ellipse cx="0.5" cy="2" rx="4.2" ry="3" fill="#e8434f" fillOpacity=".22" />
-      <path d={pose.fold} stroke="#8fa79e" strokeOpacity=".55" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-      {pose.crinkles.map((c, i) => (
-        <path key={i} d={c} stroke="#ffffff" strokeOpacity=".55" strokeWidth=".6" fill="none" strokeLinecap="round" />
-      ))}
+    <g filter="url(#crayon3)" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(0.85)`} aria-hidden="true">
+      {/* handles first, so the body sits over where they join */}
       {pose.handles.map((h, i) => (
-        <path key={i} d={h} stroke="#f4f8f4" strokeOpacity=".8" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <g key={i}>
+          <path d={h} stroke="#eef3ef" strokeOpacity=".55" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={h} stroke="#ffffff" strokeOpacity=".7" strokeWidth=".7" fill="none" strokeLinecap="round" />
+        </g>
+      ))}
+      {/* see-through white plastic */}
+      <path d={pose.body} fill="#eef3ef" fillOpacity=".6" stroke="#ffffff" strokeOpacity=".65" strokeWidth=".7" strokeLinejoin="round" />
+      {pose.folds.map((c, i) => (
+        <path key={i} d={c} stroke="#8ea59d" strokeOpacity=".7" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      ))}
+      {pose.shines.map((c, i) => (
+        <path key={i} d={c} stroke="#ffffff" strokeOpacity=".75" strokeWidth="1.3" fill="none" strokeLinecap="round" />
       ))}
     </g>
   );
