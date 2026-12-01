@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CRAYON_DEFS, FRAMES } from "./frames";
 
 type FrameProps = {
@@ -11,6 +11,8 @@ type FrameProps = {
   fit?: "slice" | "meet";
   /** Frogs breathe by default: if the drawing has a "_b" breath pose, the two alternate forever. */
   breathe?: boolean;
+  /** Extra drawing slotted in behind the foreground (frogs etc.) but in front of the background. */
+  under?: ReactNode;
 };
 
 /** The crayon foreground, with the breath pose stacked on top when there is one. */
@@ -27,7 +29,7 @@ function Fg({ name, breathe = true }: { name: string; breathe?: boolean }) {
 }
 
 /** One storyboard drawing: flat background, crayon foreground, then crisp top details (labels, paper). */
-export function Frame({ name, className, style, noBg, fit = "slice", breathe = true }: FrameProps) {
+export function Frame({ name, className, style, noBg, fit = "slice", breathe = true, under }: FrameProps) {
   const f = FRAMES[name];
   if (!f) return null;
   return (
@@ -40,6 +42,7 @@ export function Frame({ name, className, style, noBg, fit = "slice", breathe = t
     >
       {f.bg && !noBg && <rect width="320" height="200" fill={f.bg} />}
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
+      {under}
       <Fg name={name} breathe={breathe} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </svg>

@@ -5,6 +5,7 @@ import SiteNav from "../SiteNav";
 import { CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
 import { FRAMES } from "./frames";
+import { CarrierBag } from "./Bag";
 
 /*
   Scroll-led landing page, built from the storyboard (v3).
@@ -329,7 +330,8 @@ export default function Landing() {
           {/* ===== slide 5: frog friends ===== */}
           {friendsVis && (
             <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Film what's really going on under the surface">
-              <Frame name="friends" />
+              {/* a carrier bag drifts through the water behind the frogs */}
+              <Frame name="friends" under={<CarrierBag />} />
               {/* the line runs behind the camera */}
               <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 162 24 186" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 186, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
