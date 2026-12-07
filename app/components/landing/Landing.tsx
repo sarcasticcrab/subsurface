@@ -266,7 +266,7 @@ export default function Landing() {
                     <h2 className="ss-head ss-head--dark" style={{ position: "static" }}>Four parts</h2>
                     <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
                   </div>
-                  <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 177 L298 177" t={partsLine} color={CORAL} arrow={[298, 177, 0]} />
+                  <DrawLine id="parts" d="M-4 120 C20 150 40 178 84 178 L298 178" t={partsLine} color={CORAL} arrow={[298, 178, 0]} />
                 </div>
               )}
               {guideX < 100 && (
@@ -279,8 +279,8 @@ export default function Landing() {
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 177 C14 177 22 186 40 186 L226 186" t={guideLine} color={PINK_LINE} />
-                  <DrawLine id="guide-down" d="M226 186 C236 186 240 194 240 212" t={guideDown} color={PINK_LINE} />
+                  <DrawLine id="guide" d="M-4 178 L226 178" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide-down" d="M226 178 C236 178 240 186 240 212" t={guideDown} color={PINK_LINE} />
                 </div>
               )}
             </Layer>
@@ -337,9 +337,9 @@ export default function Landing() {
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
               {/* carries on down the left from the slide above, then along the floor to the button */}
-              <DrawLine id="map" d="M24 26 L24 150 C24 172 36 183 60 183 L142 183" t={mapLine} color={PINK_LINE} arrow={[142, 183, 0]} />
+              <DrawLine id="map" d="M24 26 L24 140 C24 162 36 172 60 172 L142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
               {/* centred between the table legs: the desk drawing is centred on x 178 of the 320-wide frame */}
-              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 83 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
+              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
                 Let&apos;s hop to it →
               </a>
             </Layer>
@@ -373,14 +373,14 @@ function MiniHop({ p }: { p: number }) {
   const xb = HOP_SPOTS[i + 1];
   const air = t > 0.22 && t < 0.88;
   // the realistic frog from the intro, side on and facing right
-  const sit = (x: number) => <ArtImage p={{ art: "frog-side-sit", cx: x, by: 187, h: 13, flip: true, breathe: "b" }} />;
+  const sit = (x: number) => <ArtImage p={{ art: "frog-side-sit", cx: x, by: 179, h: 13, flip: true, breathe: "b" }} />;
   let body: ReactNode;
   if (p >= 1) body = null;
   else if (!air) body = sit(t <= 0.22 ? xa : xb);
   else {
     const a = (t - 0.22) / 0.66;
     const x = xa + (xb - xa) * a;
-    const y = 176 - Math.sin(Math.PI * a) * (12 + (xb - xa) * 0.3); // longer hops go a bit higher
+    const y = 168 - Math.sin(Math.PI * a) * (12 + (xb - xa) * 0.3); // longer hops go a bit higher
     const tilt = -22 + 44 * a; // nose up into the jump, nose down to land
     // stretched out in the air, using the intro's leaping frog
     body = <ArtImage p={{ art: "frog-leap", cx: x, by: y + 5, h: 10, rot: tilt }} breathe={false} />;
@@ -444,7 +444,7 @@ function StillLanding() {
         <>
           <Frame name="desk_flash" />
           <Headline tone="cream" style={{ top: "8%", left: "5%", right: "12%" }}>Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></Headline>
-          <a href="/build" className="btn btn-cta" style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 83 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>Let&apos;s hop to it →</a>
+          <a href="/build" className="btn btn-cta" style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>Let&apos;s hop to it →</a>
         </>
       ))}
     </main>

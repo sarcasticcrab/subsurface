@@ -76,14 +76,15 @@ export const ART: Record<string, Placement[]> = {
   mini_hold: [{ art: "tall-frog-hold", cx: 287, by: 96, h: 42, breathe: "a" }],
   mini_lift: [{ art: "tall-frog-lift", cx: 289.5, by: 96, h: 42, breathe: "a" }],
   // build guide slide: the frog with its glasses and guide, and the parts on the floor
+  // the floor sits at y 178 so wide screens, which trim the bottom of the picture, still show it whole
   guide: [
-    { art: "part-jar", cx: 118, by: 182, h: 21 },
-    { art: "part-battery", cx: 146, by: 186, h: 25 },
-    { art: "part-esp32", cx: 234, by: 186, h: 19 },
-    { art: "part-cord", cx: 256, by: 190, h: 17 },
-    { art: "guide-frog", cx: 201.5, by: 187, h: 134, breathe: "a" },
+    { art: "part-jar", cx: 118, by: 174, h: 21 },
+    { art: "part-battery", cx: 146, by: 178, h: 25 },
+    { art: "part-esp32", cx: 234, by: 178, h: 19 },
+    { art: "part-cord", cx: 256, by: 182, h: 17 },
+    { art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" },
   ],
-  mf_sit: [{ art: "frog-side-sit", cx: 296, by: 187, h: 13, flip: true, breathe: "b" }],
+  mf_sit: [{ art: "frog-side-sit", cx: 296, by: 179, h: 13, flip: true, breathe: "b" }],
   // film what's really going on: one real-looking frog on the riverbed under the camera, among the rubbish
   friends: [{ art: "frog-front-sit", cx: 158, by: 175, h: 44, breathe: "a" }],
   // the map slide: the frog at its desk, breathing behind the furniture
