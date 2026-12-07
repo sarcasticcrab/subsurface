@@ -168,7 +168,7 @@
 .ss-still--band { height: 60vh; background: #efb0ca; display: flex; flex-direction: column; justify-content: space-evenly; overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss-blink, .ss-bob, .ss-alt-a, .ss-alt-b, .ss-flash, .ss-hop, .hop-frog *, .ss-breath-a, .ss-breath-b, .ss-marquee, .ss-rec__blink { animation: none !important; }
+  .ss-blink, .ss-bob, .ss-alt-a, .ss-alt-b, .ss-flash, .ss-hop, .hop-frog *, .ss-breath-a, .ss-breath-b, .ss-marquee, .ss-rec__blink, .ss-img-breathe { animation: none !important; }
   .ss-breath-b { visibility: hidden; }
   .ss-alt-b { opacity: 0; }
 }
@@ -291,3 +291,8 @@
 .ss-marquee { gap: 0 !important; width: max-content; animation: ss-marquee 38s linear infinite; }
 .ss-marquee--rev { animation-direction: reverse; animation-duration: 32s; }
 .ss-marquee > span { padding-right: 0.6em; }
+
+/* Hand-drawn frogs breathe: a slight in-breath from the feet up, swapped on and off like two drawings */
+@keyframes ss-img-breathe { 0%, 49.9% { transform: none; } 50%, 100% { transform: scale(1.035, 0.972); } }
+.ss-img-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: ss-img-breathe 1.5s steps(1, end) infinite; }
+.ss-img-breathe--b { animation-delay: -0.75s; }

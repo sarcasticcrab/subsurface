@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CRAYON_DEFS, FRAMES } from "./frames";
+import { ART, artSrc, box, type Placement } from "./art";
 
 type FrameProps = {
   name: string;
@@ -9,23 +10,46 @@ type FrameProps = {
   noBg?: boolean;
   /** "slice" fills the screen like the storyboard; "meet" keeps the whole drawing visible. */
   fit?: "slice" | "meet";
-  /** Frogs breathe by default: if the drawing has a "_b" breath pose, the two alternate forever. */
+  /** Frogs breathe by default: their drawings swap between two poses forever. */
   breathe?: boolean;
   /** Extra drawing slotted in behind the foreground (frogs etc.) but in front of the background. */
   under?: ReactNode;
 };
 
-/** The crayon foreground, with the breath pose stacked on top when there is one. */
-function Fg({ name, breathe = true }: { name: string; breathe?: boolean }) {
+/** The crayon foreground (water, ground, plants, rubbish and so on). */
+function Fg({ name }: { name: string }) {
   const f = FRAMES[name];
-  const b = breathe ? FRAMES[`${name}_b`] : undefined;
-  if (!b) return <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />;
-  return (
-    <>
-      <g filter="url(#crayon3)" className="ss-breath-a" dangerouslySetInnerHTML={{ __html: f.fg }} />
-      <g filter="url(#crayon3)" className="ss-breath-b" dangerouslySetInnerHTML={{ __html: b.fg }} />
-    </>
+  if (!f.fg) return null;
+  return <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />;
+}
+
+/** One hand-drawn image, placed in frame units. Breathing swaps between two poses (a slight in-breath) forever. */
+export function ArtImage({ p, breathe = true }: { p: Placement; breathe?: boolean }) {
+  const b = box(p);
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h / 2;
+  const t = [
+    p.rot ? `rotate(${p.rot} ${cx} ${cy})` : "",
+    p.flip ? `translate(${cx * 2} 0) scale(-1 1)` : "",
+  ].filter(Boolean).join(" ");
+  const img = (
+    <image
+      href={artSrc(p.art)}
+      x={b.x}
+      y={b.y}
+      width={b.w}
+      height={b.h}
+      preserveAspectRatio="xMidYMax meet"
+      className={breathe && p.breathe ? `ss-img-breathe ss-img-breathe--${p.breathe}` : undefined}
+    />
   );
+  return <g transform={t || undefined} className={p.part ? "ss-part" : undefined}>{img}</g>;
+}
+
+function ArtLayer({ name, breathe }: { name: string; breathe: boolean }) {
+  const list = ART[name];
+  if (!list) return null;
+  return <>{list.map((p, i) => <ArtImage key={i} p={p} breathe={breathe} />)}</>;
 }
 
 /** One storyboard drawing: flat background, crayon foreground, then crisp top details (labels, paper). */
@@ -43,7 +67,8 @@ export function Frame({ name, className, style, noBg, fit = "slice", breathe = t
       {f.bg && !noBg && <rect width="320" height="200" fill={f.bg} />}
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
       {under}
-      <Fg name={name} breathe={breathe} />
+      <Fg name={name} />
+      <ArtLayer name={name} breathe={breathe} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </svg>
   );
@@ -69,7 +94,8 @@ export function FrameInline({ name, viewBox, style, className, title, breathe = 
   return (
     <svg viewBox={viewBox} style={style} className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
-      <Fg name={name} breathe={breathe} />
+      <Fg name={name} />
+      <ArtLayer name={name} breathe={breathe} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </svg>
   );

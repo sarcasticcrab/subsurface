@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SiteNav from "../SiteNav";
-import { CrayonDefs, Frame } from "./Frame";
+import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
-import { FRAMES } from "./frames";
+import { artSrc } from "./art";
 import { CarrierBag } from "./Bag";
 
 /*
@@ -93,18 +93,7 @@ function DrawLine({ id, d, t, color, arrow }: { id: string; d: string; t: number
 }
 
 function FrogFace({ size = 0.9 }: { size?: number }) {
-  return (
-    <svg width={`${size * 1.33}em`} height={`${size}em`} viewBox="0 0 40 30" aria-hidden="true" style={{ flex: "none" }}>
-      <ellipse cx="20" cy="19" rx="17" ry="10" fill="#99C555" />
-      <circle cx="10" cy="9" r="7" fill="#99C555" />
-      <circle cx="30" cy="9" r="7" fill="#99C555" />
-      <circle cx="10" cy="9" r="4" fill="#e8a04a" />
-      <circle cx="30" cy="9" r="4" fill="#e8a04a" />
-      <circle cx="10" cy="9" r="2" fill={INK} />
-      <circle cx="30" cy="9" r="2" fill={INK} />
-      <path d="M12 21 Q20 25 28 21" stroke={INK} strokeWidth="1.6" fill="none" />
-    </svg>
-  );
+  return <img src={artSrc("frog-head")} alt="" aria-hidden="true" style={{ height: `${size * 1.1}em`, width: "auto", flex: "none" }} />;
 }
 
 function Headline({ children, style, tone = "light" }: { children: ReactNode; style?: CSSProperties; tone?: "light" | "dark" | "cream" }) {
@@ -199,11 +188,11 @@ export default function Landing() {
   // ---------- train board ----------
   const bandVis = u > T.bandIn && u < T.friendsHold + 0.01;
   const bandY = 100 * (1 - ease(ramp(u, T.bandIn, T.bandHold)));
-  const toFriends = ramp(u, T.friendsIn, T.friendsHold); // banner scrolls up, friends scroll in under it
+  const toFriends = ramp(u, T.friendsIn, T.friendsHold); // banner scrolls up, the river scene scrolls in under it
 
-  // ---------- frog friends ----------
+  // ---------- film what's really going on ----------
   const friendsVis = u > T.friendsIn && u < T.mapHold + 0.01;
-  const toMap = ramp(u, T.mapIn, T.mapHold); // friends scroll up and away, the desk scrolls in under them
+  const toMap = ramp(u, T.mapIn, T.mapHold); // the river scene scrolls up and away, the desk scrolls in under it
   const camDrop = ease(ramp(u, T.friendsHold, T.friendsHold + 0.45));
 
   // ---------- map ----------
@@ -247,7 +236,6 @@ export default function Landing() {
           {camVis && (
             <Layer style={{ transform: `translateX(${camX}%)`, clipPath: wave ? waveClip(wave, vp.w, vp.h) : undefined }} label="Build your own underwater camera">
               <Frame name="cam_scene" />
-              <div className="ss-fill ss-blink" key={k("cam") + "b"}><Frame name="cam_scene_blink" /></div>
               <RiverBubbles ms={underMs} />
               <div className="ss-fill" style={{ transform: `translateY(${camDropY}%)` }}>
                 <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
@@ -285,7 +273,6 @@ export default function Landing() {
                 <div className="ss-fill" style={{ transform: `translateX(${guideX}%)`, background: GUIDE_BG }}>
                   <div className="ss-fill" style={{ transform: "translateX(7%)" }}>
                     <Frame name="guide" noBg />
-                    <div className="ss-fill ss-blink" key={k("guide")}><Frame name="guide_blink" noBg /></div>
                     <MiniHop p={hopP} />
                   </div>
                   <Headline tone="cream" style={{ top: "11%", left: "5%", fontSize: "clamp(44px, 5.6vw, 130px)" }}>
@@ -327,7 +314,7 @@ export default function Landing() {
             </Layer>
           )}
 
-          {/* ===== slide 5: frog friends ===== */}
+          {/* ===== slide 5: film what's really going on ===== */}
           {friendsVis && (
             <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Film what's really going on under the surface">
               {/* a carrier bag drifts through the water behind the frogs */}
@@ -350,8 +337,9 @@ export default function Landing() {
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
               {/* carries on down the left from the slide above, then along the floor to the button */}
-              <DrawLine id="map" d="M24 26 L24 150 C24 172 36 183 60 183 L164 183" t={mapLine} color={PINK_LINE} arrow={[164, 183, 0]} />
-              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "63.75%", bottom: "7%", transform: "translateX(-50%)" }}>
+              <DrawLine id="map" d="M24 26 L24 150 C24 172 36 183 60 183 L142 183" t={mapLine} color={PINK_LINE} arrow={[142, 183, 0]} />
+              {/* centred between the table legs: the desk drawing is centred on x 178 of the 320-wide frame */}
+              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 83 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
                 Let&apos;s hop to it →
               </a>
             </Layer>
@@ -375,7 +363,7 @@ export default function Landing() {
  */
 // where it lands, in screen units (the guide drawing is nudged right by 7%, so 22.4 units)
 // gaps between the parts on the floor, with a big leap over the jar and battery
-const HOP_SPOTS = [-24, 22, 66, 106, 186, 238, 296, 350].map((x) => x - 22.4);
+const HOP_SPOTS = [-24, 22, 66, 106, 186, 241, 296, 350].map((x) => x - 22.4);
 function MiniHop({ p }: { p: number }) {
   const n = HOP_SPOTS.length - 1;
   const k = Math.min(p * n, n - 0.0001);
@@ -384,12 +372,8 @@ function MiniHop({ p }: { p: number }) {
   const xa = HOP_SPOTS[i];
   const xb = HOP_SPOTS[i + 1];
   const air = t > 0.22 && t < 0.88;
-  const sit = (x: number) => (
-    <g transform={`translate(${x - 296} 0)`}>
-      <g className="ss-breath-a" dangerouslySetInnerHTML={{ __html: FRAMES.mf_sit.fg }} />
-      <g className="ss-breath-b" dangerouslySetInnerHTML={{ __html: FRAMES.mf_sit_b.fg }} />
-    </g>
-  );
+  // the realistic frog from the intro, side on and facing right
+  const sit = (x: number) => <ArtImage p={{ art: "frog-side-sit", cx: x, by: 187, h: 13, flip: true, breathe: "b" }} />;
   let body: ReactNode;
   if (p >= 1) body = null;
   else if (!air) body = sit(t <= 0.22 ? xa : xb);
@@ -397,14 +381,13 @@ function MiniHop({ p }: { p: number }) {
     const a = (t - 0.22) / 0.66;
     const x = xa + (xb - xa) * a;
     const y = 176 - Math.sin(Math.PI * a) * (12 + (xb - xa) * 0.3); // longer hops go a bit higher
-    const tilt = -30 + 60 * a; // nose up, then nose down
-    body = (
-      <g transform={`translate(${x - 300} ${y - 132}) rotate(${tilt + 30} 300 132)`} dangerouslySetInnerHTML={{ __html: FRAMES.mf_jump1.fg }} />
-    );
+    const tilt = -22 + 44 * a; // nose up into the jump, nose down to land
+    // stretched out in the air, using the intro's leaping frog
+    body = <ArtImage p={{ art: "frog-leap", cx: x, by: y + 5, h: 10, rot: tilt }} breathe={false} />;
   }
   return (
     <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
-      <g filter="url(#crayon3)">{body}</g>
+      {body}
     </svg>
   );
 }
@@ -460,7 +443,7 @@ function StillLanding() {
         <>
           <Frame name="desk_flash" />
           <Headline tone="cream" style={{ top: "8%", left: "5%", right: "12%" }}>Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></Headline>
-          <a href="/build" className="btn btn-cta" style={{ position: "absolute", left: "63.75%", bottom: "7%", transform: "translateX(-50%)" }}>Let&apos;s hop to it →</a>
+          <a href="/build" className="btn btn-cta" style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 83 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>Let&apos;s hop to it →</a>
         </>
       ))}
     </main>
