@@ -266,11 +266,11 @@ export default function Landing() {
                     <h2 className="ss-head ss-head--dark" style={{ position: "static" }}>Four parts</h2>
                     <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
                   </div>
-                  <DrawLine id="parts" d="M-4 120 C20 150 40 186 84 186 L322 186" t={partsLine} color={CORAL} arrow={[316, 186, 0]} />
+                  <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 177 L298 177" t={partsLine} color={CORAL} arrow={[298, 177, 0]} />
                 </div>
               )}
               {guideX < 100 && (
-                <div className="ss-fill" style={{ transform: `translateX(${guideX}%)`, background: GUIDE_BG }}>
+                <div className="ss-fill" style={{ transform: `translateX(${guideX}%)`, background: GUIDE_BG, overflow: "hidden" }}>
                   <div className="ss-fill" style={{ transform: "translateX(7%)" }}>
                     <Frame name="guide" noBg />
                     <MiniHop p={hopP} />
@@ -279,7 +279,7 @@ export default function Landing() {
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 186 L226 186" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide" d="M-4 177 C14 177 22 186 40 186 L226 186" t={guideLine} color={PINK_LINE} />
                   <DrawLine id="guide-down" d="M226 186 C236 186 240 194 240 212" t={guideDown} color={PINK_LINE} />
                 </div>
               )}
@@ -320,7 +320,7 @@ export default function Landing() {
               {/* a carrier bag drifts through the water behind the frogs */}
               <Frame name="friends" under={<CarrierBag />} />
               {/* the line runs behind the camera */}
-              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 162 24 186" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 186, 90]} />
+              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 178, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>
                 Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i>
@@ -386,7 +386,8 @@ function MiniHop({ p }: { p: number }) {
     body = <ArtImage p={{ art: "frog-leap", cx: x, by: y + 5, h: 10, rot: tilt }} breathe={false} />;
   }
   return (
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
+    // overflow visible: the svg sits 7% in from the left, and the frog hops in from past that edge
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true" style={{ overflow: "visible" }}>
       {body}
     </svg>
   );
