@@ -279,8 +279,8 @@ export default function Landing() {
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 178 L226 178" t={guideLine} color={PINK_LINE} />
-                  <DrawLine id="guide-down" d="M226 178 C236 178 240 186 240 212" t={guideDown} color={PINK_LINE} />
+                  <DrawLine id="guide" d="M-4 178 L230 178" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide-down" d="M230 178 C236 178 240 179 240 184 L240 214" t={guideDown} color={PINK_LINE} />
                 </div>
               )}
             </Layer>
