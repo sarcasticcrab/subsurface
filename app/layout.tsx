@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./landing.css";
 import "@fontsource-variable/archivo/wdth.css";
@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
+// the inner pages are laid out for a wide screen, so phones show them zoomed out to fit
+export const viewport: Viewport = { width: 1200, initialScale: undefined };
+
 export default function RootLayout({
   children,
 }: {
@@ -21,9 +24,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        <meta name="viewport" content="width=1200" />
-      </head>
       <body>{children}</body>
     </html>
   );
