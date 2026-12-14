@@ -321,7 +321,7 @@ html:has(.m-root) { min-width: 0; }
 .m-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .m-label { font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 7px; fill: #1b1f1a; }
 .m-wave { position: absolute; left: 0; right: 0; top: -23px; width: 100%; height: 24px; }
-.m-board { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6svh; overflow: hidden; }
+.m-board { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; overflow: hidden; padding-top: 72px; }
 .m-board__row { font-size: clamp(40px, 13vw, 80px); }
 
 /* objects softly swell and settle */
