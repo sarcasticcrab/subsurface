@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import SiteNav from "../SiteNav";
 import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
-import { artSrc } from "./art";
+import { DESK, artSrc } from "./art";
 import { CarrierBag } from "./Bag";
 
 /*
@@ -74,18 +74,12 @@ function useReducedMotion() {
 /** The guide floor bending down into the banner slide (frame units). The banner slide repeats it, moved up a screen. */
 const BEND = "M214 178 C232 178 240 186 240 206 L240 260";
 
-/** A soft orange glow over the frog on the iMac screen, gently brightening and dimming. */
+/** The frog on the iMac screen, softly pulsing orange: an orange copy of it fades in and out over the drawing. */
 function ScreenGlow({ still = false }: { still?: boolean }) {
+  if (still) return null;
   return (
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className={still ? "ss-fill" : "ss-fill ss-glow"} aria-hidden="true">
-      <defs>
-        <radialGradient id="screen-glow">
-          <stop offset="0" stopColor="#f0a24a" stopOpacity=".8" />
-          <stop offset=".35" stopColor="#f0a24a" stopOpacity=".5" />
-          <stop offset="1" stopColor="#f0a24a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="204.3" cy="120.9" r="13" fill="url(#screen-glow)" />
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill ss-glow" aria-hidden="true">
+      <ArtImage p={{ art: "screen-frog-glow", ...DESK }} breathe={false} />
     </svg>
   );
 }

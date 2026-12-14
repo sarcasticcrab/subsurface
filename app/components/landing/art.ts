@@ -8,7 +8,7 @@
 export type ArtName =
   | "frog-front-sit" | "frog-side-sit" | "frog-leap"
   | "tall-frog-hold" | "tall-frog-lift" | "guide-frog"
-  | "desk-frog" | "desk-furniture" | "guide-table" | "frog-head"
+  | "desk-frog" | "desk-furniture" | "guide-table" | "screen-frog-glow" | "frog-head"
   | "part-jar" | "part-battery" | "part-esp32" | "part-cord";
 
 /** Pixel size of each drawing, so its proportions are known before it loads. */
@@ -22,6 +22,8 @@ export const ART_SIZE: Record<ArtName, [number, number]> = {
   "desk-frog": [1360, 1195],
   "desk-furniture": [1360, 1195],
   "guide-table": [1360, 1195],
+  // the frog on the iMac screen, coloured orange, on the same canvas as desk-furniture so it lines up
+  "screen-frog-glow": [1360, 1195],
   "frog-head": [281, 225],
   "part-jar": [294, 217],
   "part-battery": [161, 274],
@@ -54,7 +56,7 @@ export function box(p: Placement) {
 }
 
 // the desk scene, kept below the map headline
-const DESK = { cx: 178, by: 212, h: 136 };
+export const DESK = { cx: 178, by: 212, h: 136 };
 
 export const ART: Record<string, Placement[]> = {
   // intro: the real-looking frog sits facing us, turns, hops, lands and leaps into the water
