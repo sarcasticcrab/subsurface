@@ -6,6 +6,7 @@ import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
 import { ART, DESK, artSrc, preloadIntro, type Placement } from "./art";
 import { RiceLine } from "./Lines";
+import { RiverBubbles } from "./Water";
 
 /*
   Phone version of the landing page (portrait screens).
@@ -41,7 +42,7 @@ export function useIsPhone() {
 
 // how tall each panel's scroll space is, in screen heights: the extra over 1 is how long it stays pinned
 const PANELS = [
-  { key: "intro", h: 2.0, tone: "light" },
+  { key: "intro", h: 1.6, tone: "light" },
   { key: "cam", h: 1.6, tone: "light" },
   { key: "parts", h: 1.6, tone: "dark" },
   { key: "guide", h: 1.6, tone: "light" },
@@ -108,11 +109,34 @@ function Art({ view, children, fade = false, over }: { view: string; children: R
   right-hand margin beside the words), so they join up as one panel pushes the next. It sits behind the drawings.
 */
 function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?: string; arrow?: [number, number, number] }) {
+  // the paths are written for a 0–100 by 0–200 panel; phones come in different shapes, so the path is stretched to
+  // this panel's real shape before it's cut into dashes. That keeps the dashes in shape and the joins in line.
+  const ref = useRef<SVGSVGElement>(null);
+  const [H, setH] = useState(200);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width) setH(Math.round((100 * r.height) / r.width));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const fit = (x: number, y: number) => [((x - 4) / 0.92).toFixed(2), ((y * H) / 200).toFixed(2)];
+  const nums = d.match(/-?\d*\.?\d+/g) ?? [];
+  let k = 0;
+  const shaped = d.replace(/-?\d*\.?\d+\s+-?\d*\.?\d+/g, () => {
+    const [x, y] = fit(parseFloat(nums[k]), parseFloat(nums[k + 1]));
+    k += 2;
+    return `${x} ${y}`;
+  });
+  const tip = arrow ? fit(arrow[0], arrow[1]) : null;
   return (
-    <svg className="m-line" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <RiceLine d={d} t={t} fill={color} />
-      {arrow && t > 0.97 && (
-        <g transform={`translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})`}>
+    <svg ref={ref} className="m-line" viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <RiceLine d={shaped} t={t} fill={color} />
+      {arrow && tip && t > 0.97 && (
+        <g transform={`translate(${tip[0]} ${tip[1]}) rotate(${arrow[2]})`}>
           <RiceLine d="M-4.5 -3.4 L0 0" fill={color} single />
           <RiceLine d="M-4.5 3.4 L0 0" fill={color} single />
         </g>
@@ -127,9 +151,11 @@ function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?
   scroll update. Only the words and the dashed lines change as you scroll. Pulsing is kept to the plain
   drawings (parts, table): the crayon-textured ones (water, cameras) are slow for a phone to redraw every frame.
 */
+// the river's bubbles, frozen in place (still pictures are cheap for a phone; moving ones weren't)
+const STILL_BUBBLES = <RiverBubbles ms={5200} />;
 const CAM_ART = (
   <Art view="90 0 230 200">
-    <Layers name="cam_scene" />
+    <Layers name="cam_scene" noBg />
     <Fg name="cam_only" />
   </Art>
 );
@@ -161,9 +187,13 @@ const GUIDE_DRAWING = (
     <ArtImage p={ART.guide[1]} />
   </>
 );
+// the rubbish on the riverbed, moved closer in on phones so the crisp packet and bottle are both in view and evenly spaced
+const FRIENDS_FG = FRAMES.friends.fg.replace("translate(198 180)", "translate(204 181)").replace("translate(272 182)", "translate(242 182)");
 const FRIENDS_ART = (
   <Art view="92 24 170 176">
-    <Layers name="friends" />
+    <g dangerouslySetInnerHTML={{ __html: FRAMES.friends.back }} />
+    <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: FRIENDS_FG }} />
+    <ArtLayer name="friends" breathe />
     <Fg name="friends_cam" />
   </Art>
 );
@@ -231,7 +261,10 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
   // after the top of the leap it tips nose-down and dives out of the bottom of the screen, just before the river rises
-  const dive = ease(ramp(iv, 0.68, 0.98));
+  // it dives while the river is rising up to meet it, and fades away as it goes in, so the two happen together
+  const camIn = reduced ? 1 : P("cam").arrive;
+  const dive = ease(ramp(iv, 0.75, 1) * 0.35 + ramp(camIn, 0, 0.45) * 0.65);
+  const diveFade = 1 - ramp(camIn, 0.2, 0.42);
   const headFade = 1 - ramp(iv, 0.1, 0.2);
   const skipIntro = () => {
     const el = wraps.current.cam;
@@ -259,7 +292,9 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
               {dive > 0 ? (
                 <>
                   <rect x="-200" y="-200" width="720" height="600" fill="#2C3328" />
-                  <ArtImage p={{ art: "frog-leap", cx: 170 + 8 * dive, by: 94 + 150 * dive * dive, h: 30, rot: -4 + 62 * dive }} breathe={false} />
+                  <g opacity={diveFade}>
+                    <ArtImage p={{ art: "frog-leap", cx: 170 + 8 * dive, by: 94 + 150 * dive * dive, h: 30, rot: -4 + 62 * dive }} breathe={false} />
+                  </g>
                 </>
               ) : (
                 <Layers name={iframe} />
@@ -282,11 +317,12 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <svg className="m-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 14 C40 4 60 22 100 12 C140 2 160 22 200 12 C240 2 260 22 300 12 C340 2 360 22 400 12 L400 24 L0 24 Z" fill={RIVER_BG} />
           </svg>
+          {STILL_BUBBLES}
           <div className="m-text" style={rise("cam")}>
             <h2 className="ss-head m-head">Build your own <i>underwater camera</i></h2>
           </div>
-          {CAM_ART}
           <Line d="M-4 98 C16 94 34 102 52 98 C68 93 84 92 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={draw("cam")} />
+          {CAM_ART}
         </>
       ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
 
@@ -342,8 +378,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head m-head">Film what&apos;s really going on <i>under the surface</i></h2>
           </div>
           {FRIENDS_ART}
-          {/* over the drawing here, because the river picture has its own background that would hide it */}
-          <Line d="M91 -4 C93 30 91 60 91 84 C93 110 80 124 66 134 C52 144 56 166 72 176 C84 184 92 192 91 204" t={flow("friends")} />
+          {/* over the river picture (it has its own water behind it), threading between the crisp packet and the bottle */}
+          <Line d="M91 -4 C93 40 90 80 91 108 C92 128 76 136 71 148 C67 158 70 170 74 180 C78 190 88 196 91 204" t={flow("friends")} />
         </>
       ), { background: RIVER_BG }, "Film what's really going on under the surface")}
 
