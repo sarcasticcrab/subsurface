@@ -6,7 +6,7 @@ type Props = {
   fixed?: boolean;
   /** Flat page-colour backing so scrolled text never runs under the nav. */
   solid?: boolean;
-  /** The landing page uses the logo without its tagline, since its first headline is the tagline. */
+  /** No longer used: every page shows the logo without its tagline. Kept so existing pages still compile. */
   noTagline?: boolean;
 };
 
@@ -16,11 +16,11 @@ const LINKS = [
   { href: "/map", label: "Map", key: "map" },
 ] as const;
 
-export default function SiteNav({ active, tone = "light", fixed = true, noTagline = false, solid = false }: Props) {
+export default function SiteNav({ active, tone = "light", fixed = true, solid = false }: Props) {
   return (
     <nav className={`site-nav${fixed ? " site-nav--fixed" : ""}${tone === "dark" ? " site-nav--dark" : ""}${solid ? " site-nav--solid" : ""}`} aria-label="Main">
       <a href="/" className="nav-logo" style={{ display: "block", lineHeight: 0 }}>
-        <img src={noTagline ? "/logo-notag.svg" : "/logo.svg"} alt="Subsurface home" style={{ height: "64px", width: "auto", display: "block" }} />
+        <img src="/logo-notag.svg" alt="Subsurface home" style={{ height: "64px", width: "auto", display: "block" }} />
       </a>
       <div className="site-nav__links">
         {LINKS.map((l) => (
