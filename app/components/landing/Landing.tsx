@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SiteNav from "../SiteNav";
 import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
@@ -84,23 +84,98 @@ function ScreenGlow({ still = false }: { still?: boolean }) {
   );
 }
 
-/** A hand-drawn dashed line that draws itself as `t` goes 0 → 1 (viewBox 0 0 320 200). */
-function DrawLine({ id, d, t, color, arrow }: { id: string; d: string; t: number; color: string; arrow?: [number, number, number] }) {
+type Pt = [number, number];
+
+/** Points along a path made of M, L and C commands, about every half a unit (frame units). */
+function samplePath(d: string): Pt[] {
+  const tok = d.match(/[MLC]|-?\d*\.?\d+/g) ?? [];
+  const pts: Pt[] = [];
+  let cmd = "M";
+  let cur: Pt = [0, 0];
+  let k = 0;
+  const num = () => parseFloat(tok[k++]);
+  while (k < tok.length) {
+    if (/[MLC]/.test(tok[k])) cmd = tok[k++];
+    if (cmd === "M") { cur = [num(), num()]; pts.push(cur); cmd = "L"; }
+    else if (cmd === "L") {
+      const p: Pt = [num(), num()];
+      const n = Math.max(1, Math.ceil(Math.hypot(p[0] - cur[0], p[1] - cur[1]) * 2));
+      for (let s = 1; s <= n; s++) pts.push([cur[0] + ((p[0] - cur[0]) * s) / n, cur[1] + ((p[1] - cur[1]) * s) / n]);
+      cur = p;
+    } else {
+      const a: Pt = [num(), num()], b: Pt = [num(), num()], p: Pt = [num(), num()];
+      const n = Math.max(4, Math.ceil((Math.hypot(a[0] - cur[0], a[1] - cur[1]) + Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(p[0] - b[0], p[1] - b[1])) * 2));
+      for (let s = 1; s <= n; s++) {
+        const u = s / n, v = 1 - u;
+        pts.push([v * v * v * cur[0] + 3 * v * v * u * a[0] + 3 * v * u * u * b[0] + u * u * u * p[0], v * v * v * cur[1] + 3 * v * v * u * a[1] + 3 * v * u * u * b[1] + u * u * u * p[1]]);
+      }
+      cur = p;
+    }
+  }
+  return pts;
+}
+
+/**
+ * Cuts a path into rice-shaped dashes, like a hand-drawn dotted line: thin, pointed at both ends,
+ * and each one a little different in length, thickness and where it's fattest. Same path, same dashes, every time.
+ */
+function riceDashes(d: string, single = false): string[] {
+  const pts = samplePath(d);
+  const acc = [0];
+  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = acc[acc.length - 1];
+  let seed = 0;
+  for (const c of d) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const at = (s: number): [Pt, Pt] => {
+    let i = 1;
+    while (i < acc.length - 1 && acc[i] < s) i++;
+    const f = (s - acc[i - 1]) / (acc[i] - acc[i - 1] || 1);
+    const p: Pt = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) || 1;
+    return [p, [-(pts[i][1] - pts[i - 1][1]) / L, (pts[i][0] - pts[i - 1][0]) / L]];
+  };
+  const out: string[] = [];
+  let s = 0.5;
+  while (s < total) {
+    const len = single ? total - 2 * s : Math.min(3.2 + rnd() * 1.6, total - s);
+    const w = 0.32 + rnd() * 0.16; // half the thickness at its fattest
+    const peak = 0.38 + rnd() * 0.24; // where along the dash it's fattest
+    const side: Pt[] = [], other: Pt[] = [];
+    const n = 8;
+    for (let j = 0; j <= n; j++) {
+      const q = j / n;
+      const shape = q < peak ? Math.sin((q / peak) * Math.PI / 2) : Math.cos(((q - peak) / (1 - peak)) * Math.PI / 2);
+      const [p, nr] = at(s + q * len);
+      const h = w * Math.pow(shape, 0.7);
+      side.push([p[0] + nr[0] * h, p[1] + nr[1] * h]);
+      other.unshift([p[0] - nr[0] * h, p[1] - nr[1] * h]);
+    }
+    out.push("M" + [...side, ...other].map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L") + " Z");
+    s += len + 2.2 + rnd() * 0.8;
+    if (single) break;
+  }
+  return out;
+}
+
+/** A dashed line of rice-shaped dashes. `t` (0 → 1) says how much of it is showing: whole dashes only, one after another. */
+function RiceLine({ d, t = 1, fill, single = false }: { d: string; t?: number; fill: string; single?: boolean }) {
+  const dashes = useMemo(() => riceDashes(d, single), [d, single]);
+  const shown = Math.floor(t * dashes.length + 1e-6);
+  return <path d={dashes.slice(0, shown).join(" ")} fill={fill} />;
+}
+
+/** A hand-drawn dashed line that draws itself, a dash at a time, as `t` goes 0 → 1 (viewBox 0 0 320 200). */
+function DrawLine({ d, t, color, arrow }: { id?: string; d: string; t: number; color: string; arrow?: [number, number, number] }) {
   return (
     <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
-      <defs>
-        <mask id={`m-${id}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="240">
-          <path d={d} pathLength={1} stroke="#fff" strokeWidth="8" fill="none" strokeDasharray="1" strokeDashoffset={1 - t} />
-        </mask>
-      </defs>
-      <g filter="url(#crayon3)">
-        {/* invisible box so a perfectly straight line still gets the crayon filter */}
-        <rect width="320" height="200" fill="none" />
-        <path d={d} mask={`url(#m-${id})`} stroke={color} strokeWidth="2.2" strokeDasharray="7 6 9 5 6 7 8 6 5 6 7 5" fill="none" strokeLinecap="round" />
-        {arrow && t > 0.97 && (
-          <path d="M-6 -5 L0 0 L-6 5" transform={`translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})`} stroke={color} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        )}
-      </g>
+      <RiceLine d={d} t={t} fill={color} />
+      {arrow && t > 0.97 && (
+        <g transform={`translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})`}>
+          <RiceLine d="M-5.5 -4.2 L0 0" fill={color} single />
+          <RiceLine d="M-5.5 4.2 L0 0" fill={color} single />
+        </g>
+      )}
     </svg>
   );
 }
@@ -328,10 +403,7 @@ export default function Landing() {
                     <stop offset=".8" stopColor={GUIDE_BG} /><stop offset=".8" stopColor={PINK_LINE} />
                   </linearGradient>
                 </defs>
-                <g filter="url(#crayon3)">
-                  <rect width="320" height="200" fill="none" />
-                  <path d={bandPath} stroke="url(#band-line)" strokeWidth="2.2" strokeDasharray="7 6 9 5 6 7 8 6 5 6 7 5" fill="none" strokeLinecap="round" />
-                </g>
+                <RiceLine d={bandPath} fill="url(#band-line)" />
               </svg>
             </Layer>
           )}
