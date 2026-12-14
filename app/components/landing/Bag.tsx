@@ -84,7 +84,7 @@ const SHAPES: Pose[] = (() => {
 })();
 
 export function CarrierBag() {
-  const ms = useClock(true);
+  const ms = Math.max(0, useClock(true)); // the first frame can land a moment before the clock starts
   // everything moves on the stop-motion beat
   const beat = Math.floor((ms / 1000) * FPS);
   const t = beat / FPS;

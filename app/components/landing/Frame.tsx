@@ -17,7 +17,7 @@ type FrameProps = {
 };
 
 /** The crayon foreground (water, ground, plants, rubbish and so on). */
-function Fg({ name }: { name: string }) {
+export function Fg({ name }: { name: string }) {
   const f = FRAMES[name];
   if (!f.fg) return null;
   return <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: f.fg }} />;
@@ -46,7 +46,7 @@ export function ArtImage({ p, breathe = true }: { p: Placement; breathe?: boolea
   return <g transform={t || undefined} className={p.part ? "ss-part" : undefined}>{img}</g>;
 }
 
-function ArtLayer({ name, breathe }: { name: string; breathe: boolean }) {
+export function ArtLayer({ name, breathe }: { name: string; breathe: boolean }) {
   const list = ART[name];
   if (!list) return null;
   return <>{list.map((p, i) => <ArtImage key={i} p={p} breathe={breathe} />)}</>;
