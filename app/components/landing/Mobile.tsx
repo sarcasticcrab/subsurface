@@ -1,0 +1,310 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import SiteNav from "../SiteNav";
+import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
+import { FRAMES } from "./frames";
+import { ART, DESK, artSrc, type Placement } from "./art";
+import { RiverBubbles, useClock } from "./Water";
+import { CarrierBag } from "./Bag";
+import { RiceLine } from "./Lines";
+
+/*
+  Phone version of the landing page (portrait screens).
+  Instead of one wide stage, the story is a stack of full-screen panels. Each one is pinned while you
+  read it, then the next pushes it up and away. Words sit at the top, the drawing fills the rest,
+  the objects softly pulse, and a dashed line draws itself a dash at a time while each panel is pinned.
+  The intro keeps its stop-motion hop into the river, played by scrolling.
+*/
+
+const INK = "#1b1f1a";
+const PINK_LINE = "#f2a7c3";
+const PARTS_BG = "#efb0ca";
+const GUIDE_BG = "#2b1b12";
+const RIVER_BG = "#24443d";
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ramp = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** True on phones and other portrait screens up to tablet width; null until we know. */
+export function useIsPhone() {
+  const [phone, setPhone] = useState<boolean | null>(null);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 900px) and (orientation: portrait)");
+    const on = () => setPhone(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return phone;
+}
+
+// how tall each panel's scroll space is, in screen heights: the extra over 1 is how long it stays pinned
+const PANELS = [
+  { key: "intro", h: 2.8, tone: "light" },
+  { key: "cam", h: 1.6, tone: "light" },
+  { key: "parts", h: 1.6, tone: "dark" },
+  { key: "guide", h: 1.6, tone: "light" },
+  { key: "band", h: 1.3, tone: "dark" },
+  { key: "friends", h: 1.6, tone: "light" },
+  { key: "map", h: 1.0, tone: "light" },
+] as const;
+type Key = (typeof PANELS)[number]["key"];
+// arrive: 0 → 1 as the panel slides up into place. stay: 0 → 1 while it's pinned.
+type Prog = { arrive: number; stay: number };
+
+// the stop-motion intro, by how far through the intro you've scrolled
+const HOP: [number, string][] = [
+  [0, "i_sit"], [0.08, "i_crouch"], [0.14, "i_hop"], [0.22, "i_land"], [0.3, "i_crouch"],
+  [0.37, "i_leap1"], [0.48, "i_leap2"], [0.62, "i_bang0"], [0.68, "i_bang1"], [0.75, "i_bang2"],
+];
+const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
+
+/** One frame's layers (background, crayon foreground, drawings), in frame units, for use inside an svg. */
+function Layers({ name, noBg, under }: { name: string; noBg?: boolean; under?: ReactNode }) {
+  const f = FRAMES[name];
+  if (!f) return null;
+  return (
+    <>
+      {f.bg && !noBg && <rect x="-200" y="-200" width="720" height="600" fill={f.bg} />}
+      {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
+      {under}
+      <Fg name={name} />
+      <ArtLayer name={name} breathe />
+      {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
+    </>
+  );
+}
+
+/** A drawing that softly swells and settles, like it's breathing. */
+function Pulse({ children, delay = 0, top = false }: { children: ReactNode; delay?: number; top?: boolean }) {
+  return (
+    <g className={top ? "m-pulse m-pulse--top" : "m-pulse"} style={{ animationDelay: `${-delay}s` }}>
+      {children}
+    </g>
+  );
+}
+
+/** The drawing under the words. Words and drawing sit together as one group in the middle of the screen. */
+function Art({ view, children, fade = false }: { view: string; children: ReactNode; fade?: boolean }) {
+  return (
+    <div className={fade ? "m-art m-art--fade" : "m-art"}>
+      <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {children}
+      </svg>
+    </div>
+  );
+}
+
+/** A dashed line over the panel (0–100 across, 0–200 down), drawn a dash at a time. */
+function Line({ d, t, color = PINK_LINE }: { d: string; t: number; color?: string }) {
+  return (
+    <svg className="m-line" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <RiceLine d={d} t={t} fill={color} />
+    </svg>
+  );
+}
+
+function FrogFace() {
+  return <img src={artSrc("frog-head")} alt="" aria-hidden="true" style={{ height: "1em", width: "auto", flex: "none" }} />;
+}
+
+export default function MobileLanding({ reduced }: { reduced: boolean }) {
+  const wraps = useRef<Partial<Record<Key, HTMLDivElement | null>>>({});
+  const [prog, setProg] = useState<Record<string, Prog>>({});
+  const raf = useRef(0);
+
+  useEffect(() => {
+    const measure = () => {
+      cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => {
+        const vh = window.innerHeight;
+        const next: Record<string, Prog> = {};
+        for (const p of PANELS) {
+          const el = wraps.current[p.key];
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          const pin = Math.max(1, r.height - vh);
+          next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - vh < 2 ? (r.top <= 0 ? 1 : 0) : clamp(-r.top / pin) };
+        }
+        setProg(next);
+      });
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(raf.current);
+    };
+  }, []);
+
+  const P = (k: Key): Prog => (reduced ? { arrive: 1, stay: 1 } : prog[k] ?? { arrive: k === "intro" ? 1 : 0, stay: 0 });
+  // words rise into place as the panel arrives
+  const rise = (k: Key, delay = 0): CSSProperties => {
+    const a = ease(ramp(P(k).arrive, 0.55 + delay, 1));
+    return { opacity: a, transform: `translateY(${(1 - a) * 28}px)` };
+  };
+  // each panel's dashed line draws while it's pinned
+  const draw = (k: Key) => ramp(P(k).arrive + P(k).stay, 0.85, 1.6);
+  // the nav goes dark over the pink panels
+  const current = [...PANELS].reverse().find((p) => P(p.key).arrive > 0.92)?.key ?? "intro";
+  const tone = PANELS.find((p) => p.key === current)?.tone ?? "light";
+
+  // ---------- intro ----------
+  const iv = reduced ? 0 : P("intro").stay;
+  const iframe = pick(iv);
+  // the phone shows a narrow slice of the picture, so the splash is drawn smaller to fit
+  const zoom = iframe.startsWith("i_bang") ? 0.5 : 0.85;
+  const headFade = 1 - ramp(iv, 0.1, 0.2);
+  const skipIntro = () => {
+    const el = wraps.current.cam;
+    if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });
+  };
+
+  const riverMs = useClock(!reduced && (current === "cam" || current === "intro"));
+
+  const wrap = (k: Key, h: number, children: ReactNode, style?: CSSProperties, label?: string) => (
+    <div ref={(el) => { wraps.current[k] = el; }} className="m-wrap" style={{ height: reduced ? "100svh" : `${h * 100}svh` }}>
+      <section className="m-panel" style={style} aria-label={label}>
+        {children}
+      </section>
+    </div>
+  );
+
+  return (
+    <main className="m-root">
+      <CrayonDefs />
+      <SiteNav tone={tone} />
+
+      {/* ===== intro: the frog hops, leaps and splashes into the river as you scroll ===== */}
+      {wrap("intro", PANELS[0].h, (
+        <>
+          <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g transform={`translate(186 160) scale(${zoom}) translate(-186 -160)`}>
+              <Layers name={iframe} />
+            </g>
+          </svg>
+          <div className="m-text m-text--center" style={{ opacity: headFade }}>
+            <h1 className="ss-head m-head">What&apos;s in our <i>rivers?</i></h1>
+            <p className="m-hint">Scroll to find out</p>
+          </div>
+          <div className="m-intro-actions" style={{ opacity: 1 - ramp(iv, 0, 0.08), pointerEvents: iv > 0.06 ? "none" : "auto" }}>
+            <button type="button" className="btn btn-skip" onClick={skipIntro}>skip intro</button>
+          </div>
+        </>
+      ), { background: "#2C3328", justifyContent: "flex-start", padding: 0 }, "What's in our rivers?")}
+
+      {/* ===== build your own underwater camera ===== */}
+      {wrap("cam", PANELS[1].h, (
+        <>
+          <svg className="m-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 14 C40 4 60 22 100 12 C140 2 160 22 200 12 C240 2 260 22 300 12 C340 2 360 22 400 12 L400 24 L0 24 Z" fill={RIVER_BG} />
+          </svg>
+          {!reduced && <RiverBubbles ms={riverMs} />}
+          <div className="m-text" style={rise("cam")}>
+            <h2 className="ss-head m-head">Build your own <i>underwater camera</i></h2>
+          </div>
+          <Line d="M-4 112 C18 108 34 116 52 112 C66 109 74 112 80 118" t={draw("cam")} />
+          <Art view="90 0 230 200">
+            <Layers name="cam_scene" />
+            <Pulse top delay={0.4}><Fg name="cam_only" /></Pulse>
+          </Art>
+        </>
+      ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
+
+      {/* ===== four parts ===== */}
+      {wrap("parts", PANELS[2].h, (
+        <>
+          <div className="m-text" style={rise("parts")}>
+            <i className="ss-serif m-serif" style={{ color: INK }}>build it using just</i>
+            <h2 className="ss-head ss-head--dark m-head">Four parts</h2>
+            <div className="m-actions"><a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a></div>
+          </div>
+          <Art view="6 -32 150 202">
+            <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 136, by: 12, h: 42, breathe: "a" }} /></g>
+            <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 138, by: 12, h: 42, breathe: "a" }} /></g>
+            {([
+              ["part-jar", 42, 74, 34, "Food jar"],
+              ["part-battery", 118, 74, 44, "LiPo battery"],
+              ["part-esp32", 42, 152, 38, "ESP32-CAM"],
+              ["part-cord", 118, 152, 36, "Paracord"],
+            ] as const).map(([art, cx, by, h, label], i) => (
+              <g key={art}>
+                <Pulse delay={i * 0.55}><ArtImage p={{ art, cx, by, h } as Placement} /></Pulse>
+                <text x={cx} y={by + 12} textAnchor="middle" className="m-label">{label}</text>
+              </g>
+            ))}
+          </Art>
+        </>
+      ), { background: PARTS_BG }, "Build it using just four parts")}
+
+      {/* ===== step-by-step guide ===== */}
+      {wrap("guide", PANELS[3].h, (
+        <>
+          <div className="m-text" style={rise("guide")}>
+            <h2 className="ss-head ss-head--cream m-head">Follow the <i>step-by-step guide</i></h2>
+            <div className="m-actions"><a className="btn btn-skip btn-skip--cream" href="/build">skip to the build →</a></div>
+          </div>
+          <Art view="74 40 168 146">
+            <Pulse delay={0.3}><ArtImage p={{ ...ART.guide[0], cx: 128 }} /></Pulse>
+            <ArtImage p={ART.guide[1]} />
+            {/* the floor they're standing on, drawn in the picture so it always sits under their feet */}
+            <RiceLine d="M70 179.5 C110 181.5 150 177.5 190 179.5 C215 181 232 178.5 250 179.5" t={draw("guide")} fill={PINK_LINE} />
+          </Art>
+        </>
+      ), { background: GUIDE_BG }, "Follow the step-by-step guide")}
+
+      {/* ===== price and age, on the train board ===== */}
+      {wrap("band", PANELS[4].h, (
+        <div className="m-board" aria-hidden="true">
+          {[0, 1, 2, 3].map((r) => (
+            <div key={r} className={`ss-board__row m-board__row ss-marquee${r % 2 ? " ss-board__row--outline ss-marquee--rev" : ""}`}>
+              {Array.from({ length: 6 }).map((_, i) =>
+                r % 2 ? <span key={i}>Suitable from ages 10+ <FrogFace /></span> : <span key={i}><FrogFace /> Build from as little as 15 quid</span>
+              )}
+            </div>
+          ))}
+          <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
+        </div>
+      ), { background: PARTS_BG, padding: 0 }, "Build from as little as 15 quid. Suitable from ages 10 and up.")}
+
+      {/* ===== film what's really going on ===== */}
+      {wrap("friends", PANELS[5].h, (
+        <>
+          <div className="m-text" style={rise("friends")}>
+            <h2 className="ss-head m-head">Film what&apos;s really going on <i>under the surface</i></h2>
+          </div>
+          <Art view="92 24 170 176">
+            <Layers name="friends" under={<CarrierBag />} />
+            <Pulse top delay={0.8}><Fg name="friends_cam" /></Pulse>
+          </Art>
+          <Line d="M104 128 C84 124 66 132 58 146 C52 158 54 170 48 182" t={draw("friends")} />
+        </>
+      ), { background: RIVER_BG }, "Film what's really going on under the surface")}
+
+      {/* ===== upload and map ===== */}
+      {wrap("map", PANELS[6].h, (
+        <>
+          <div className="m-text" style={rise("map")}>
+            <h2 className="ss-head ss-head--cream m-head">Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></h2>
+            <div className="m-actions"><a href="/build" className="btn btn-cta ss-hop">Let&apos;s hop to it →</a></div>
+          </div>
+          <Art view="84 50 188 162" fade>
+            <Layers name="desk" />
+            <g className="ss-glow"><ArtImage p={{ art: "screen-frog-glow", ...DESK }} breathe={false} /></g>
+          </Art>
+        </>
+      ), { background: "#2C3328" }, "Upload and map what you find")}
+
+      <footer className="ss-footer">
+        <a href="/build">Build</a>
+        <a href="/deploy">Deploy</a>
+        <a href="/map">Map</a>
+        <a href="/terms">Terms</a>
+      </footer>
+    </main>
+  );
+}
