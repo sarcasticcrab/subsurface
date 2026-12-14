@@ -230,6 +230,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   // ---------- intro ----------
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
+  // after the top of the leap it tips nose-down and dives out of the bottom of the screen, just before the river rises
+  const dive = ease(ramp(iv, 0.68, 0.98));
   const headFade = 1 - ramp(iv, 0.1, 0.2);
   const skipIntro = () => {
     const el = wraps.current.cam;
@@ -254,7 +256,14 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
         <>
           <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
-              <Layers name={iframe} />
+              {dive > 0 ? (
+                <>
+                  <rect x="-200" y="-200" width="720" height="600" fill="#2C3328" />
+                  <ArtImage p={{ art: "frog-leap", cx: 170 + 8 * dive, by: 94 + 150 * dive * dive, h: 30, rot: -4 + 62 * dive }} breathe={false} />
+                </>
+              ) : (
+                <Layers name={iframe} />
+              )}
             </g>
           </svg>
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
@@ -303,7 +312,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <div className="m-actions"><a className="btn btn-skip btn-skip--cream" href="/build">skip to the build →</a></div>
           </div>
           <Line d="M91 -4 C93 26 91 52 91 78 C93 106 90 134 91 162 C93 184 92 196 91 204" t={flow("guide")} />
-          <Art view="74 40 168 146" over={<RiceLine d="M70 179.5 C110 181.5 150 177.5 190 179.5 C215 181 232 178.5 250 179.5" t={draw("guide")} fill={PINK_LINE} />}>
+          <Art view="74 40 168 146">
             {GUIDE_DRAWING}
           </Art>
         </>
@@ -314,7 +323,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
         <>
         <Line d="M91 -4 C94 40 90 80 91 120 C94 160 91 188 91 204" t={flow("band")} color={INK} />
         <div className="m-board" aria-hidden="true">
-          {[0, 1, 2, 3].map((r) => (
+          {[0, 1, 2, 3, 4, 5].map((r) => (
             <div key={r} className={`ss-board__row m-board__row ss-marquee${r % 2 ? " ss-board__row--outline ss-marquee--rev" : ""}`}>
               {Array.from({ length: 6 }).map((_, i) =>
                 r % 2 ? <span key={i}>Suitable from ages 10+ <FrogFace /></span> : <span key={i}><FrogFace /> Build from as little as 15 quid</span>
