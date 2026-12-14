@@ -8,7 +8,7 @@
 export type ArtName =
   | "frog-front-sit" | "frog-side-sit" | "frog-leap"
   | "tall-frog-hold" | "tall-frog-lift" | "guide-frog"
-  | "desk-frog" | "desk-furniture" | "guide-table" | "frog-head"
+  | "desk-frog" | "desk-furniture" | "frog-head"
   | "part-jar" | "part-battery" | "part-esp32" | "part-cord";
 
 /** Pixel size of each drawing, so its proportions are known before it loads. */
@@ -21,7 +21,6 @@ export const ART_SIZE: Record<ArtName, [number, number]> = {
   "guide-frog": [557, 1089],
   "desk-frog": [1360, 1195],
   "desk-furniture": [1360, 1195],
-  "guide-table": [1360, 1195],
   "frog-head": [281, 225],
   "part-jar": [294, 217],
   "part-battery": [161, 274],
@@ -76,15 +75,13 @@ export const ART: Record<string, Placement[]> = {
   ],
   mini_hold: [{ art: "tall-frog-hold", cx: 287, by: 96, h: 42, breathe: "a" }],
   mini_lift: [{ art: "tall-frog-lift", cx: 289.5, by: 96, h: 42, breathe: "a" }],
-  // build guide slide: the frog with its glasses and guide, beside a table with the parts laid out on it
+  // build guide slide: the frog with its glasses and guide, and the parts on the floor
   // the floor sits at y 178 so wide screens, which trim the bottom of the picture, still show it whole
-  // the tabletop is 47% of the table drawing's height up from its feet, so it sits at y 135
   guide: [
-    { art: "guide-table", cx: 105, by: 179, h: 97 },
-    { art: "part-jar", cx: 99, by: 135, h: 14 },
-    { art: "part-battery", cx: 118, by: 135, h: 17 },
-    { art: "part-esp32", cx: 133, by: 135, h: 13 },
-    { art: "part-cord", cx: 146, by: 135, h: 12 },
+    { art: "part-jar", cx: 118, by: 174, h: 21 },
+    { art: "part-battery", cx: 146, by: 178, h: 25 },
+    { art: "part-esp32", cx: 234, by: 178, h: 19 },
+    { art: "part-cord", cx: 256, by: 182, h: 17 },
     { art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" },
   ],
   mf_sit: [{ art: "frog-side-sit", cx: 296, by: 179, h: 13, flip: true, breathe: "b" }],
