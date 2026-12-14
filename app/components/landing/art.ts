@@ -47,6 +47,8 @@ export type Placement = {
   breathe?: "a" | "b";
   /** a part on the parts slide: wiggles on hover */
   part?: boolean;
+  /** softly swells and settles forever; the number offsets its timing (seconds) so neighbours don't pulse together */
+  pulse?: number;
 };
 
 export function box(p: Placement) {
@@ -71,17 +73,17 @@ export const ART: Record<string, Placement[]> = {
   cam_scene: [{ art: "frog-front-sit", cx: 127, by: 196, h: 66, breathe: "a" }],
   // four parts slide: the parts, and the frog swinging a camera
   parts: [
-    { art: "part-jar", cx: 67, by: 146, h: 40, part: true },
-    { art: "part-battery", cx: 129, by: 147, h: 52, part: true },
-    { art: "part-esp32", cx: 191, by: 148, h: 38, part: true },
-    { art: "part-cord", cx: 253.5, by: 152, h: 36, part: true },
+    { art: "part-jar", cx: 67, by: 146, h: 40, part: true, pulse: 0 },
+    { art: "part-battery", cx: 129, by: 147, h: 52, part: true, pulse: 0.55 },
+    { art: "part-esp32", cx: 191, by: 148, h: 38, part: true, pulse: 1.1 },
+    { art: "part-cord", cx: 253.5, by: 152, h: 36, part: true, pulse: 1.65 },
   ],
   mini_hold: [{ art: "tall-frog-hold", cx: 287, by: 96, h: 42, breathe: "a" }],
   mini_lift: [{ art: "tall-frog-lift", cx: 289.5, by: 96, h: 42, breathe: "a" }],
   // build guide slide: the frog with its glasses and guide, beside a table with the parts drawn on it
   // the floor sits at y 178 so wide screens, which trim the bottom of the picture, still show it whole
   guide: [
-    { art: "guide-table", cx: 105, by: 179, h: 97 },
+    { art: "guide-table", cx: 105, by: 179, h: 97, pulse: 0.3 },
     { art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" },
   ],
   // the same frog on its own, for the "Next up" box on the build page

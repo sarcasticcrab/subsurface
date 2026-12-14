@@ -43,7 +43,8 @@ export function ArtImage({ p, breathe = true }: { p: Placement; breathe?: boolea
       className={breathe && p.breathe ? `ss-img-breathe ss-img-breathe--${p.breathe}` : undefined}
     />
   );
-  return <g transform={t || undefined} className={p.part ? "ss-part" : undefined}>{img}</g>;
+  const body = p.pulse === undefined ? img : <g className="m-pulse" style={{ animationDelay: `${-p.pulse}s` }}>{img}</g>;
+  return <g transform={t || undefined} className={p.part ? "ss-part" : undefined}>{body}</g>;
 }
 
 export function ArtLayer({ name, breathe }: { name: string; breathe: boolean }) {

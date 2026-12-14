@@ -122,9 +122,7 @@ const CAM_ART = (
   </Art>
 );
 const PARTS_ART = (
-  <Art view="6 -32 150 202">
-    <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 136, by: 12, h: 42, breathe: "a" }} /></g>
-    <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 138, by: 12, h: 42, breathe: "a" }} /></g>
+  <Art view="6 34 150 136">
     {([
       ["part-jar", 42, 74, 34, "Food jar"],
       ["part-battery", 118, 74, 44, "LiPo battery"],
@@ -138,9 +136,16 @@ const PARTS_ART = (
     ))}
   </Art>
 );
+// the little frog swinging a camera, tucked into the bottom corner of the parts panel
+const PARTS_FROG = (
+  <svg className="m-corner-frog" viewBox="0 0 30 46" aria-hidden="true">
+    <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 14, by: 45, h: 42, breathe: "a" }} /></g>
+    <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 16.5, by: 45, h: 42, breathe: "a" }} /></g>
+  </svg>
+);
 const GUIDE_DRAWING = (
   <>
-    <Pulse delay={0.3}><ArtImage p={{ ...ART.guide[0], cx: 128 }} /></Pulse>
+    <ArtImage p={{ ...ART.guide[0], cx: 128 }} />
     <ArtImage p={ART.guide[1]} />
   </>
 );
@@ -269,6 +274,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <div className="m-actions"><a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a></div>
           </div>
           {PARTS_ART}
+          {PARTS_FROG}
         </>
       ), { background: PARTS_BG }, "Build it using just four parts")}
 
