@@ -158,6 +158,8 @@
 .ss-alt-a { animation: ss-alt-a 1.6s steps(1, end) infinite; }
 .ss-alt-b { opacity: 0; animation: ss-alt-b 1.6s steps(1, end) infinite; }
 .ss-flash { animation: ss-flash 1.2s steps(1, end) 3; }
+@keyframes ss-glow { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
+.ss-glow { opacity: 0; animation: ss-glow 4s ease-in-out infinite; }
 .ss-hop { animation: ss-hop 2.6s ease-out 3; }
 .ss-parts .ss-part { transform-box: fill-box; transform-origin: center; cursor: default; }
 .ss-parts { pointer-events: auto; }
@@ -168,7 +170,7 @@
 .ss-still--band { height: 60vh; background: #efb0ca; display: flex; flex-direction: column; justify-content: space-evenly; overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss-blink, .ss-bob, .ss-alt-a, .ss-alt-b, .ss-flash, .ss-hop, .hop-frog *, .ss-breath-a, .ss-breath-b, .ss-marquee, .ss-rec__blink, .ss-img-breathe { animation: none !important; }
+  .ss-blink, .ss-bob, .ss-alt-a, .ss-alt-b, .ss-flash, .ss-glow, .ss-hop, .hop-frog *, .ss-breath-a, .ss-breath-b, .ss-marquee, .ss-rec__blink, .ss-img-breathe { animation: none !important; }
   .ss-breath-b { visibility: hidden; }
   .ss-alt-b { opacity: 0; }
 }
