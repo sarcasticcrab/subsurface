@@ -304,7 +304,7 @@
 html:has(.m-root) { min-width: 0; }
 .m-root { background: #2C3328; color: #DCFFC7; }
 .m-wrap { position: relative; }
-.m-panel { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 72px 0 2svh; }
+.m-panel { contain: paint; position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 72px 0 2svh; }
 .m-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-text { position: relative; z-index: 2; padding: 0 24px; }
 .m-text--center { text-align: center; padding-top: 22svh; }
@@ -313,8 +313,9 @@ html:has(.m-root) { min-width: 0; }
 .m-hint { margin: 18px 0 0; font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.75; }
 .m-actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
 .m-intro-actions { position: absolute; left: 0; right: 0; bottom: 6svh; display: flex; justify-content: center; z-index: 3; }
-.m-art { position: relative; flex: none; margin-top: 4svh; z-index: 1; }
+.m-art { will-change: transform; position: relative; flex: none; margin-top: 4svh; z-index: 1; }
 .m-art--fade { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.m-art__over { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-art > svg { display: block; width: 100%; height: auto; max-height: 64svh; }
 .m-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .m-label { font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 7px; fill: #1b1f1a; }
