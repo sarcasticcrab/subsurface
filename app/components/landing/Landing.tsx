@@ -74,6 +74,22 @@ function useReducedMotion() {
 /** The guide floor bending down into the banner slide (frame units). The banner slide repeats it, moved up a screen. */
 const BEND = "M214 178 C232 178 240 186 240 206 L240 260";
 
+/** A soft orange glow over the frog on the iMac screen, gently brightening and dimming. */
+function ScreenGlow({ still = false }: { still?: boolean }) {
+  return (
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className={still ? "ss-fill" : "ss-fill ss-glow"} aria-hidden="true">
+      <defs>
+        <radialGradient id="screen-glow">
+          <stop offset="0" stopColor="#f0a24a" stopOpacity=".8" />
+          <stop offset=".35" stopColor="#f0a24a" stopOpacity=".5" />
+          <stop offset="1" stopColor="#f0a24a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="204.3" cy="120.9" r="13" fill="url(#screen-glow)" />
+    </svg>
+  );
+}
+
 /** A hand-drawn dashed line that draws itself as `t` goes 0 → 1 (viewBox 0 0 320 200). */
 function DrawLine({ id, d, t, color, arrow }: { id: string; d: string; t: number; color: string; arrow?: [number, number, number] }) {
   return (
@@ -344,7 +360,7 @@ export default function Landing() {
           {mapVis && (
             <Layer style={{ transform: `translateY(${100 * (1 - toMap)}%)` }} label="Upload and map what you find">
               <Frame name="desk" />
-              <div className="ss-fill ss-flash" key={k("map")}><Frame name="desk_flash" /></div>
+              <ScreenGlow />
               <Headline tone="cream" style={{ top: "12%", left: "11%", right: "10%" }}>
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
@@ -454,7 +470,7 @@ function StillLanding() {
       ))}
       {slide("desk", "Upload and map what you find", (
         <>
-          <Frame name="desk_flash" />
+          <ScreenGlow still />
           <Headline tone="cream" style={{ top: "8%", left: "5%", right: "12%" }}>Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></Headline>
           <a href="/build" className="btn btn-cta" style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>Let&apos;s hop to it →</a>
         </>
