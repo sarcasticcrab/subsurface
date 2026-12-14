@@ -33,6 +33,14 @@ export const ART_SIZE: Record<ArtName, [number, number]> = {
 
 export const artSrc = (n: ArtName) => `/art/${n}.webp`;
 
+/** Loads the intro frog drawings up front, so the stop-motion never waits on a picture mid-hop. */
+export function preloadIntro() {
+  for (const n of ["frog-front-sit", "frog-side-sit", "frog-leap"] as ArtName[]) {
+    const img = new Image();
+    img.src = artSrc(n);
+  }
+}
+
 export type Placement = {
   art: ArtName;
   /** bottom-centre of the drawing, in frame units */

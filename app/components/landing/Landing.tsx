@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import SiteNav from "../SiteNav";
 import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
-import { DESK, artSrc } from "./art";
+import { DESK, artSrc, preloadIntro } from "./art";
 import { CarrierBag } from "./Bag";
 import { RiceLine } from "./Lines";
 import MobileLanding, { useIsPhone } from "./Mobile";
@@ -119,6 +119,7 @@ function Layer({ children, style, label }: { children: ReactNode; style?: CSSPro
 
 export default function Landing() {
   const reduced = useReducedMotion();
+  useEffect(preloadIntro, []);
   const phone = useIsPhone();
   const [u, setU] = useState(0);
   const [vp, setVp] = useState({ w: 1440, h: 900 });

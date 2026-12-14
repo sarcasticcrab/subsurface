@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import SiteNav from "../SiteNav";
 import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
-import { ART, DESK, artSrc, type Placement } from "./art";
+import { ART, DESK, artSrc, preloadIntro, type Placement } from "./art";
 import { RiceLine } from "./Lines";
 
 /*
@@ -17,6 +17,7 @@ import { RiceLine } from "./Lines";
 
 const INK = "#1b1f1a";
 const PINK_LINE = "#f2a7c3";
+const CORAL = "#d9604f";
 const PARTS_BG = "#efb0ca";
 const GUIDE_BG = "#2b1b12";
 const RIVER_BG = "#24443d";
@@ -101,14 +102,25 @@ function Art({ view, children, fade = false, over }: { view: string; children: R
   );
 }
 
-/** A dashed line over the panel (0–100 across, 0–200 down), drawn a dash at a time. */
-function Line({ d, t, color = PINK_LINE }: { d: string; t: number; color?: string }) {
+/**
+  The dashed line, in panel units (0–100 across, 0–200 down), drawn a dash at a time. It's one line down the whole
+  page: each panel's part leaves through the bottom where the next panel's part comes in at the top (x 91, in the
+  right-hand margin beside the words), so they join up as one panel pushes the next. It sits behind the drawings.
+*/
+function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?: string; arrow?: [number, number, number] }) {
   return (
     <svg className="m-line" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <RiceLine d={d} t={t} fill={color} />
+      {arrow && t > 0.97 && (
+        <g transform={`translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})`}>
+          <RiceLine d="M-4.5 -3.4 L0 0" fill={color} single />
+          <RiceLine d="M-4.5 3.4 L0 0" fill={color} single />
+        </g>
+      )}
     </svg>
   );
 }
+
 
 /*
   The drawings never change while you scroll, so each one is built once, here, and React can skip it on every
@@ -167,6 +179,7 @@ function FrogFace() {
 }
 
 export default function MobileLanding({ reduced }: { reduced: boolean }) {
+  useEffect(preloadIntro, []);
   const wraps = useRef<Partial<Record<Key, HTMLDivElement | null>>>({});
   const [prog, setProg] = useState<Record<string, Prog>>({});
   const raf = useRef(0);
@@ -207,6 +220,9 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   };
   // each panel's dashed line draws while it's pinned
   const draw = (k: Key) => ramp(P(k).arrive + P(k).stay, 0.85, 1.6);
+  // the lines that come in from the panel above draw from the top down, keeping just ahead of the bottom of the screen,
+  // so the line is always joined up across the seam between two panels. `end` is how far down the panel the line goes.
+  const flow = (k: Key, end = 204) => clamp(((P(k).arrive - 0.12) * 200 + P(k).stay * 40 + 4) / (end + 4));
   // the nav goes dark over the pink panels
   const current = [...PANELS].reverse().find((p) => P(p.key).arrive > 0.92)?.key ?? "intro";
   const tone = PANELS.find((p) => p.key === current)?.tone ?? "light";
@@ -260,8 +276,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <div className="m-text" style={rise("cam")}>
             <h2 className="ss-head m-head">Build your own <i>underwater camera</i></h2>
           </div>
-          <Line d="M-4 112 C18 108 34 116 52 112 C66 109 74 112 80 118" t={draw("cam")} />
           {CAM_ART}
+          <Line d="M-4 98 C16 94 34 102 52 98 C68 93 84 92 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={draw("cam")} />
         </>
       ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
 
@@ -273,6 +289,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--dark m-head">Four parts</h2>
             <div className="m-actions"><a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a></div>
           </div>
+          <Line d="M91 -4 C93 24 91 50 91 72 C93 98 90 124 91 150 C93 174 92 192 91 204" t={flow("parts")} color={CORAL} />
           {PARTS_ART}
           {PARTS_FROG}
         </>
@@ -285,6 +302,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--cream m-head">Follow the <i>step-by-step guide</i></h2>
             <div className="m-actions"><a className="btn btn-skip btn-skip--cream" href="/build">skip to the build →</a></div>
           </div>
+          <Line d="M91 -4 C93 26 91 52 91 78 C93 106 90 134 91 162 C93 184 92 196 91 204" t={flow("guide")} />
           <Art view="74 40 168 146" over={<RiceLine d="M70 179.5 C110 181.5 150 177.5 190 179.5 C215 181 232 178.5 250 179.5" t={draw("guide")} fill={PINK_LINE} />}>
             {GUIDE_DRAWING}
           </Art>
@@ -293,6 +311,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
 
       {/* ===== price and age, on the train board ===== */}
       {wrap("band", PANELS[4].h, (
+        <>
+        <Line d="M91 -4 C94 40 90 80 91 120 C94 160 91 188 91 204" t={flow("band")} color={INK} />
         <div className="m-board" aria-hidden="true">
           {[0, 1, 2, 3].map((r) => (
             <div key={r} className={`ss-board__row m-board__row ss-marquee${r % 2 ? " ss-board__row--outline ss-marquee--rev" : ""}`}>
@@ -303,6 +323,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           ))}
           <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
         </div>
+        </>
       ), { background: PARTS_BG, padding: 0 }, "Build from as little as 15 quid. Suitable from ages 10 and up.")}
 
       {/* ===== film what's really going on ===== */}
@@ -312,7 +333,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head m-head">Film what&apos;s really going on <i>under the surface</i></h2>
           </div>
           {FRIENDS_ART}
-          <Line d="M104 128 C84 124 66 132 58 146 C52 158 54 170 48 182" t={draw("friends")} />
+          {/* over the drawing here, because the river picture has its own background that would hide it */}
+          <Line d="M91 -4 C93 30 91 60 91 84 C93 110 80 124 66 134 C52 144 56 166 72 176 C84 184 92 192 91 204" t={flow("friends")} />
         </>
       ), { background: RIVER_BG }, "Film what's really going on under the surface")}
 
@@ -323,6 +345,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--cream m-head">Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></h2>
             <div className="m-actions"><a href="/build" className="btn btn-cta ss-hop">Let&apos;s hop to it →</a></div>
           </div>
+          {/* the line's last stretch comes in from the top and points at the button */}
+          <Line d="M91 -4 C93 16 92 36 88 48 C84 58 78 64 70 66" t={flow("map", 66)} arrow={[70, 66, 180]} />
           {MAP_ART}
         </>
       ), { background: "#2C3328" }, "Upload and map what you find")}

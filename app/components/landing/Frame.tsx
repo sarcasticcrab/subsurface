@@ -50,7 +50,9 @@ export function ArtImage({ p, breathe = true }: { p: Placement; breathe?: boolea
 export function ArtLayer({ name, breathe }: { name: string; breathe: boolean }) {
   const list = ART[name];
   if (!list) return null;
-  return <>{list.map((p, i) => <ArtImage key={i} p={p} breathe={breathe} />)}</>;
+  // keyed by drawing and direction, so swapping frames makes a fresh image rather than changing the old one's
+  // picture and flip separately (which could show the old frog flipped the wrong way for a moment)
+  return <>{list.map((p, i) => <ArtImage key={`${i}-${p.art}-${p.flip ? "f" : ""}`} p={p} breathe={breathe} />)}</>;
 }
 
 /** One storyboard drawing: flat background, crayon foreground, then crisp top details (labels, paper). */
