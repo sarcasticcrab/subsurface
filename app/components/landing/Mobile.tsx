@@ -40,7 +40,7 @@ export function useIsPhone() {
 
 // how tall each panel's scroll space is, in screen heights: the extra over 1 is how long it stays pinned
 const PANELS = [
-  { key: "intro", h: 2.8, tone: "light" },
+  { key: "intro", h: 2.0, tone: "light" },
   { key: "cam", h: 1.6, tone: "light" },
   { key: "parts", h: 1.6, tone: "dark" },
   { key: "guide", h: 1.6, tone: "light" },
@@ -53,9 +53,10 @@ type Key = (typeof PANELS)[number]["key"];
 type Prog = { arrive: number; stay: number };
 
 // the stop-motion intro, by how far through the intro you've scrolled
+// (no splash on phones: it's a big textured drawing and too slow to redraw while scrolling)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.08, "i_crouch"], [0.14, "i_hop"], [0.22, "i_land"], [0.3, "i_crouch"],
-  [0.37, "i_leap1"], [0.48, "i_leap2"], [0.62, "i_bang0"], [0.68, "i_bang1"], [0.75, "i_bang2"],
+  [0, "i_sit"], [0.1, "i_crouch"], [0.18, "i_hop"], [0.28, "i_land"], [0.38, "i_crouch"],
+  [0.48, "i_leap1"], [0.62, "i_leap2"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -208,8 +209,6 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   // ---------- intro ----------
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
-  // the phone shows a narrow slice of the picture, so the splash is drawn smaller to fit
-  const zoom = iframe.startsWith("i_bang") ? 0.5 : 0.85;
   const headFade = 1 - ramp(iv, 0.1, 0.2);
   const skipIntro = () => {
     const el = wraps.current.cam;
@@ -233,7 +232,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {wrap("intro", PANELS[0].h, (
         <>
           <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g transform={`translate(186 160) scale(${zoom}) translate(-186 -160)`}>
+            <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
               <Layers name={iframe} />
             </g>
           </svg>
