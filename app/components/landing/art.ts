@@ -84,6 +84,8 @@ export const ART: Record<string, Placement[]> = {
     { art: "guide-table", cx: 105, by: 179, h: 97 },
     { art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" },
   ],
+  // the same frog on its own, for the "Next up" box on the build page
+  guide_frog: [{ art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" }],
   mf_sit: [{ art: "frog-side-sit", cx: 296, by: 179, h: 13, flip: true, breathe: "b" }],
   // film what's really going on: one real-looking frog on the riverbed under the camera, among the rubbish
   friends: [{ art: "frog-front-sit", cx: 158, by: 175, h: 44, breathe: "a" }],

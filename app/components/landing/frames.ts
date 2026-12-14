@@ -98,6 +98,12 @@ export const FRAMES: Record<string, FrameLayers> = {
 "fg": "",
 "top": ""
 },
+"guide_frog": {
+"bg": null,
+"back": "",
+"fg": "",
+"top": ""
+},
 "mf_sit": {
 "bg": null,
 "back": "",
