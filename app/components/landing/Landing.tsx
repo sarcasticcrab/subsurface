@@ -71,6 +71,9 @@ function useReducedMotion() {
   return reduced;
 }
 
+/** The guide floor bending down into the banner slide (frame units). The banner slide repeats it, moved up a screen. */
+const BEND = "M214 178 C232 178 240 186 240 206 L240 260";
+
 /** A hand-drawn dashed line that draws itself as `t` goes 0 → 1 (viewBox 0 0 320 200). */
 function DrawLine({ id, d, t, color, arrow }: { id: string; d: string; t: number; color: string; arrow?: [number, number, number] }) {
   return (
@@ -83,7 +86,7 @@ function DrawLine({ id, d, t, color, arrow }: { id: string; d: string; t: number
       <g filter="url(#crayon3)">
         {/* invisible box so a perfectly straight line still gets the crayon filter */}
         <rect width="320" height="200" fill="none" />
-        <path d={d} mask={`url(#m-${id})`} stroke={color} strokeWidth="2.2" strokeDasharray="7 6" fill="none" strokeLinecap="round" />
+        <path d={d} mask={`url(#m-${id})`} stroke={color} strokeWidth="2.2" strokeDasharray="7 6 9 5 6 7 8 6 5 6 7 5" fill="none" strokeLinecap="round" />
         {arrow && t > 0.97 && (
           <path d="M-6 -5 L0 0 L-6 5" transform={`translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})`} stroke={color} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         )}
@@ -199,6 +202,15 @@ export default function Landing() {
   const mapVis = u > T.mapIn;
   const mapLine = ramp(u, T.mapIn + 0.15, T.mapHold + 0.5);
 
+  // each slide shows the middle of the 320x200 picture, trimmed to fit the screen: halfH is half the height you can see.
+  // the bend from the guide floor runs off the bottom of that slide, and the banner slide below starts with the same
+  // curve moved up by one screen height, so the two halves meet exactly at the join whatever shape the screen is
+  const halfH = Math.min(100, (160 * vp.h) / vp.w);
+  const shift = 2 * halfH;
+  const a = 192 - shift; // where the shared bend finishes turning, on the banner slide
+  const bot = 100 + halfH + 6;
+  const bandPath = `M214 ${a - 14} C232 ${a - 14} 240 ${a - 6} 240 ${a + 14} C240 ${a + 14 + (bot - a) * 0.3} 244 ${a + (bot - a) * 0.45} 241 ${a + (bot - a) * 0.6} C238 ${a + (bot - a) * 0.75} 240 ${bot - 12} 240 ${bot}`;
+
   const navDark = u > T.partsIn + 0.4 && u < T.partsOut + 0.4;
   const recOn = active === "intro" || active === "cam" || active === "friends";
 
@@ -266,7 +278,7 @@ export default function Landing() {
                     <h2 className="ss-head ss-head--dark" style={{ position: "static" }}>Four parts</h2>
                     <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
                   </div>
-                  <DrawLine id="parts" d="M-4 120 C20 150 40 178 84 178 L298 178" t={partsLine} color={CORAL} arrow={[298, 178, 0]} />
+                  <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 178 C140 180 200 175 250 178 C270 179 286 177 298 178" t={partsLine} color={CORAL} arrow={[298, 178, 0]} />
                 </div>
               )}
               {guideX < 100 && (
@@ -279,8 +291,8 @@ export default function Landing() {
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 178 L230 178" t={guideLine} color={PINK_LINE} />
-                  <DrawLine id="guide-down" d="M230 178 C236 178 240 179 240 184 L240 214" t={guideDown} color={PINK_LINE} />
+                  <DrawLine id="guide" d="M-4 177 C40 180 90 175 140 178 C170 180 194 176 214 178" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide-down" d={BEND} t={guideDown} color={PINK_LINE} />
                 </div>
               )}
             </Layer>
@@ -298,17 +310,17 @@ export default function Landing() {
                 </div>
               </div>
               <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
-              <svg viewBox="0 0 320 200" preserveAspectRatio="none" className="ss-fill" aria-hidden="true">
+              <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className="ss-fill" aria-hidden="true">
                 <defs>
                   {/* pink over the dark bands, dark over the pink, same as the line it carries on from */}
-                  <linearGradient id="band-line" x1="0" x2="0" y1="0" y2="200" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="band-line" x1="0" x2="0" y1={100 - halfH} y2={100 + halfH} gradientUnits="userSpaceOnUse">
                     <stop offset=".2" stopColor={PINK_LINE} /><stop offset=".2" stopColor={GUIDE_BG} />
                     <stop offset=".8" stopColor={GUIDE_BG} /><stop offset=".8" stopColor={PINK_LINE} />
                   </linearGradient>
                 </defs>
                 <g filter="url(#crayon3)">
                   <rect width="320" height="200" fill="none" />
-                  <path d="M240 -4 L240 204" stroke="url(#band-line)" strokeWidth="2.2" strokeDasharray="7 6" fill="none" strokeLinecap="round" />
+                  <path d={bandPath} stroke="url(#band-line)" strokeWidth="2.2" strokeDasharray="7 6 9 5 6 7 8 6 5 6 7 5" fill="none" strokeLinecap="round" />
                 </g>
               </svg>
             </Layer>
@@ -320,7 +332,7 @@ export default function Landing() {
               {/* a carrier bag drifts through the water behind the frogs */}
               <Frame name="friends" under={<CarrierBag />} />
               {/* the line runs behind the camera */}
-              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 L154 93 L88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 178, 90]} />
+              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 178, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>
                 Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i>
@@ -337,7 +349,7 @@ export default function Landing() {
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
               {/* carries on down the left from the slide above, then along the floor to the button */}
-              <DrawLine id="map" d="M24 26 L24 140 C24 162 36 172 60 172 L142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
+              <DrawLine id="map" d="M24 26 C21 60 27 100 24 140 C22 164 38 173 62 171 C90 169 115 174 142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
               {/* centred between the table legs: the desk drawing is centred on x 178 of the 320-wide frame */}
               <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
                 Let&apos;s hop to it →
