@@ -5,8 +5,6 @@ import SiteNav from "../SiteNav";
 import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
 import { ART, DESK, artSrc, type Placement } from "./art";
-import { RiverBubbles, useClock } from "./Water";
-import { CarrierBag } from "./Bag";
 import { RiceLine } from "./Lines";
 
 /*
@@ -87,12 +85,17 @@ function Pulse({ children, delay = 0, top = false }: { children: ReactNode; dela
 }
 
 /** The drawing under the words. Words and drawing sit together as one group in the middle of the screen. */
-function Art({ view, children, fade = false }: { view: string; children: ReactNode; fade?: boolean }) {
+function Art({ view, children, fade = false, over }: { view: string; children: ReactNode; fade?: boolean; over?: ReactNode }) {
   return (
     <div className={fade ? "m-art m-art--fade" : "m-art"}>
       <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {children}
       </svg>
+      {over && (
+        <svg className="m-art__over" viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {over}
+        </svg>
+      )}
     </div>
   );
 }
@@ -105,6 +108,53 @@ function Line({ d, t, color = PINK_LINE }: { d: string; t: number; color?: strin
     </svg>
   );
 }
+
+/*
+  The drawings never change while you scroll, so each one is built once, here, and React can skip it on every
+  scroll update. Only the words and the dashed lines change as you scroll. Pulsing is kept to the plain
+  drawings (parts, table): the crayon-textured ones (water, cameras) are slow for a phone to redraw every frame.
+*/
+const CAM_ART = (
+  <Art view="90 0 230 200">
+    <Layers name="cam_scene" />
+    <Fg name="cam_only" />
+  </Art>
+);
+const PARTS_ART = (
+  <Art view="6 -32 150 202">
+    <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 136, by: 12, h: 42, breathe: "a" }} /></g>
+    <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 138, by: 12, h: 42, breathe: "a" }} /></g>
+    {([
+      ["part-jar", 42, 74, 34, "Food jar"],
+      ["part-battery", 118, 74, 44, "LiPo battery"],
+      ["part-esp32", 42, 152, 38, "ESP32-CAM"],
+      ["part-cord", 118, 152, 36, "Paracord"],
+    ] as const).map(([art, cx, by, h, label], i) => (
+      <g key={art}>
+        <Pulse delay={i * 0.55}><ArtImage p={{ art, cx, by, h } as Placement} /></Pulse>
+        <text x={cx} y={by + 12} textAnchor="middle" className="m-label">{label}</text>
+      </g>
+    ))}
+  </Art>
+);
+const GUIDE_DRAWING = (
+  <>
+    <Pulse delay={0.3}><ArtImage p={{ ...ART.guide[0], cx: 128 }} /></Pulse>
+    <ArtImage p={ART.guide[1]} />
+  </>
+);
+const FRIENDS_ART = (
+  <Art view="92 24 170 176">
+    <Layers name="friends" />
+    <Fg name="friends_cam" />
+  </Art>
+);
+const MAP_ART = (
+  <Art view="84 50 188 162" fade>
+    <Layers name="desk" />
+    <g className="ss-glow"><ArtImage p={{ art: "screen-frog-glow", ...DESK }} breathe={false} /></g>
+  </Art>
+);
 
 function FrogFace() {
   return <img src={artSrc("frog-head")} alt="" aria-hidden="true" style={{ height: "1em", width: "auto", flex: "none" }} />;
@@ -128,7 +178,9 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           const pin = Math.max(1, r.height - vh);
           next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - vh < 2 ? (r.top <= 0 ? 1 : 0) : clamp(-r.top / pin) };
         }
-        setProg(next);
+        // only re-render when something has moved by a visible amount
+        for (const k in next) next[k] = { arrive: Math.round(next[k].arrive * 200) / 200, stay: Math.round(next[k].stay * 200) / 200 };
+        setProg((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
       });
     };
     measure();
@@ -163,8 +215,6 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
     const el = wraps.current.cam;
     if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });
   };
-
-  const riverMs = useClock(!reduced && (current === "cam" || current === "intro"));
 
   const wrap = (k: Key, h: number, children: ReactNode, style?: CSSProperties, label?: string) => (
     <div ref={(el) => { wraps.current[k] = el; }} className="m-wrap" style={{ height: reduced ? "100svh" : `${h * 100}svh` }}>
@@ -203,15 +253,11 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <svg className="m-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 14 C40 4 60 22 100 12 C140 2 160 22 200 12 C240 2 260 22 300 12 C340 2 360 22 400 12 L400 24 L0 24 Z" fill={RIVER_BG} />
           </svg>
-          {!reduced && <RiverBubbles ms={riverMs} />}
           <div className="m-text" style={rise("cam")}>
             <h2 className="ss-head m-head">Build your own <i>underwater camera</i></h2>
           </div>
           <Line d="M-4 112 C18 108 34 116 52 112 C66 109 74 112 80 118" t={draw("cam")} />
-          <Art view="90 0 230 200">
-            <Layers name="cam_scene" />
-            <Pulse top delay={0.4}><Fg name="cam_only" /></Pulse>
-          </Art>
+          {CAM_ART}
         </>
       ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
 
@@ -223,21 +269,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--dark m-head">Four parts</h2>
             <div className="m-actions"><a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a></div>
           </div>
-          <Art view="6 -32 150 202">
-            <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 136, by: 12, h: 42, breathe: "a" }} /></g>
-            <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 138, by: 12, h: 42, breathe: "a" }} /></g>
-            {([
-              ["part-jar", 42, 74, 34, "Food jar"],
-              ["part-battery", 118, 74, 44, "LiPo battery"],
-              ["part-esp32", 42, 152, 38, "ESP32-CAM"],
-              ["part-cord", 118, 152, 36, "Paracord"],
-            ] as const).map(([art, cx, by, h, label], i) => (
-              <g key={art}>
-                <Pulse delay={i * 0.55}><ArtImage p={{ art, cx, by, h } as Placement} /></Pulse>
-                <text x={cx} y={by + 12} textAnchor="middle" className="m-label">{label}</text>
-              </g>
-            ))}
-          </Art>
+          {PARTS_ART}
         </>
       ), { background: PARTS_BG }, "Build it using just four parts")}
 
@@ -248,11 +280,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--cream m-head">Follow the <i>step-by-step guide</i></h2>
             <div className="m-actions"><a className="btn btn-skip btn-skip--cream" href="/build">skip to the build →</a></div>
           </div>
-          <Art view="74 40 168 146">
-            <Pulse delay={0.3}><ArtImage p={{ ...ART.guide[0], cx: 128 }} /></Pulse>
-            <ArtImage p={ART.guide[1]} />
-            {/* the floor they're standing on, drawn in the picture so it always sits under their feet */}
-            <RiceLine d="M70 179.5 C110 181.5 150 177.5 190 179.5 C215 181 232 178.5 250 179.5" t={draw("guide")} fill={PINK_LINE} />
+          <Art view="74 40 168 146" over={<RiceLine d="M70 179.5 C110 181.5 150 177.5 190 179.5 C215 181 232 178.5 250 179.5" t={draw("guide")} fill={PINK_LINE} />}>
+            {GUIDE_DRAWING}
           </Art>
         </>
       ), { background: GUIDE_BG }, "Follow the step-by-step guide")}
@@ -277,10 +306,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <div className="m-text" style={rise("friends")}>
             <h2 className="ss-head m-head">Film what&apos;s really going on <i>under the surface</i></h2>
           </div>
-          <Art view="92 24 170 176">
-            <Layers name="friends" under={<CarrierBag />} />
-            <Pulse top delay={0.8}><Fg name="friends_cam" /></Pulse>
-          </Art>
+          {FRIENDS_ART}
           <Line d="M104 128 C84 124 66 132 58 146 C52 158 54 170 48 182" t={draw("friends")} />
         </>
       ), { background: RIVER_BG }, "Film what's really going on under the surface")}
@@ -292,10 +318,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             <h2 className="ss-head ss-head--cream m-head">Upload and map <i style={{ color: "#e8a04a" }}>what you find</i></h2>
             <div className="m-actions"><a href="/build" className="btn btn-cta ss-hop">Let&apos;s hop to it →</a></div>
           </div>
-          <Art view="84 50 188 162" fade>
-            <Layers name="desk" />
-            <g className="ss-glow"><ArtImage p={{ art: "screen-frog-glow", ...DESK }} breathe={false} /></g>
-          </Art>
+          {MAP_ART}
         </>
       ), { background: "#2C3328" }, "Upload and map what you find")}
 
