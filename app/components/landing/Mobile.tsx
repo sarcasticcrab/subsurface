@@ -308,7 +308,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           </svg>
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
             <h1 className="ss-head m-head">What&apos;s in our <i>rivers?</i></h1>
-            <p className="m-hint">Scroll to find out<ScrollCue height={70} /></p>
+            <p className="m-hint">Scroll to find out<ScrollCue height={80} /></p>
           </div>
           <div className="m-intro-actions" style={{ opacity: 1 - ramp(iv, 0, 0.08), pointerEvents: iv > 0.06 ? "none" : "auto" }}>
             <button type="button" className="btn btn-skip" onClick={skipIntro}>skip intro</button>
