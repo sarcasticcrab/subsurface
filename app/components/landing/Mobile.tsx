@@ -232,8 +232,11 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           const el = wraps.current[p.key];
           if (!el) continue;
           const r = el.getBoundingClientRect();
-          const pin = Math.max(1, r.height - vh);
-          next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - vh < 2 ? clamp(-r.top / vh) : clamp(-r.top / pin) };
+          // a panel is 100lvh tall: on iPhones that is taller than the window while the toolbar shows, so it is measured,
+          // not taken from the window height, or a panel that never pins would race through its stay in a few pixels
+          const ph = (el.firstElementChild as HTMLElement | null)?.offsetHeight || vh;
+          const pin = Math.max(1, r.height - ph);
+          next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - ph < 2 ? clamp(-r.top / ph) : clamp(-r.top / pin) };
         }
         // only re-render when something has moved by a visible amount
         for (const k in next) next[k] = { arrive: Math.round(next[k].arrive * 200) / 200, stay: Math.round(next[k].stay * 200) / 200 };
