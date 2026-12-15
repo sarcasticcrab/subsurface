@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import SiteNav from "../SiteNav";
 import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
-import { ART, DESK, artSrc, preloadIntro, type Placement } from "./art";
+import { ART, artSrc, preloadIntro, type Placement } from "./art";
 import { ArrowLine, RiceLine, ScrollCue } from "./Lines";
 import { RiverBubbles } from "./Water";
 
@@ -73,7 +73,7 @@ function Layers({ name, noBg, under }: { name: string; noBg?: boolean; under?: R
       {f.back && <g dangerouslySetInnerHTML={{ __html: f.back }} />}
       {under}
       <Fg name={name} />
-      <ArtLayer name={name} breathe />
+      <ArtLayer name={name} breathe={false} />
       {f.top && <g dangerouslySetInnerHTML={{ __html: f.top }} />}
     </>
   );
@@ -89,9 +89,11 @@ function Pulse({ children, delay = 0, top = false }: { children: ReactNode; dela
 }
 
 /** The drawing under the words. Words and drawing sit together as one group in the middle of the screen. */
-function Art({ view, children, fade = false, over }: { view: string; children: ReactNode; fade?: boolean; over?: ReactNode }) {
+function Art({ view, children, fade = false, over, bleed = false }: { view: string; children: ReactNode; fade?: boolean; over?: ReactNode; bleed?: boolean }) {
+  // bleed: the drawing carries on past the top of its frame, up behind the words to the top of the panel, so a rope
+  // or a beam of light runs off the screen the way it does on desktop instead of stopping in a line
   return (
-    <div className={fade ? "m-art m-art--fade" : "m-art"}>
+    <div className={`m-art${fade ? " m-art--fade" : ""}${bleed ? " m-art--bleed" : ""}`}>
       <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {children}
       </svg>
@@ -148,13 +150,14 @@ function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?
 // the river's bubbles, frozen in place (still pictures are cheap for a phone; moving ones weren't)
 const STILL_BUBBLES = <RiverBubbles ms={5200} />;
 const CAM_ART = (
-  <Art view="90 0 230 200">
+  <Art view="90 0 230 200" bleed>
     {/* the frog moved in from the edge on phones, so he sits inside the picture rather than against its frame */}
     <g dangerouslySetInnerHTML={{ __html: FRAMES.cam_scene.back }} />
+    <polygon points="70,0 100,0 40,-200" fill="#DCFFC7" opacity=".06" />
     <Fg name="cam_scene" />
-    <ArtImage p={{ ...ART.cam_scene[0], cx: 150 }} />
+    <ArtImage p={{ ...ART.cam_scene[0], cx: 150 }} breathe={false} />
     <Fg name="cam_only" />
-    <ArtLayer name="cam_only" breathe />
+    <ArtLayer name="cam_only" breathe={false} />
   </Art>
 );
 const PARTS_ART = (
@@ -172,17 +175,10 @@ const PARTS_ART = (
     ))}
   </Art>
 );
-// the little frog swinging a camera, tucked into the bottom corner of the parts panel
-const PARTS_FROG = (
-  <svg className="m-corner-frog" viewBox="0 0 30 46" aria-hidden="true">
-    <g className="ss-alt-a"><ArtImage p={{ art: "tall-frog-hold", cx: 14, by: 45, h: 42, breathe: "a" }} /></g>
-    <g className="ss-alt-b"><ArtImage p={{ art: "tall-frog-lift", cx: 16.5, by: 45, h: 42, breathe: "a" }} /></g>
-  </svg>
-);
 const GUIDE_DRAWING = (
   <>
-    <ArtImage p={{ ...ART.guide[0], cx: 128 }} />
-    <ArtImage p={ART.guide[1]} />
+    <ArtImage p={{ ...ART.guide[0], cx: 128 }} breathe={false} />
+    <ArtImage p={ART.guide[1]} breathe={false} />
   </>
 );
 // laid out like a photograph: the trolley further back on the left, the frog in the middle, the crisp packet in front
@@ -192,18 +188,19 @@ const FRIENDS_FG = FRAMES.friends.fg
   .replace("translate(198 180)", "translate(198 184)")
   .replace("translate(258 168) rotate(-8) scale(0.85)", "translate(238 170) rotate(-8) scale(0.72)");
 const FRIENDS_ART = (
-  <Art view="92 24 170 176">
+  <Art view="92 24 170 176" bleed>
     <g dangerouslySetInnerHTML={{ __html: FRAMES.friends.back }} />
+    {/* the beam of light carries on up past the frame, narrowing towards the surface */}
+    <polygon points="150,0 176,0 144,-118" fill="#DCFFC7" opacity=".06" />
     <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: FRIENDS_FG }} />
-    <ArtImage p={{ ...ART.friends[0], cx: 164 }} />
+    <ArtImage p={{ ...ART.friends[0], cx: 164 }} breathe={false} />
     <Fg name="friends_cam" />
-    <ArtLayer name="friends_cam" breathe />
+    <ArtLayer name="friends_cam" breathe={false} />
   </Art>
 );
 const MAP_ART = (
   <Art view="84 50 188 162" fade>
     <Layers name="desk" />
-    <g className="ss-glow"><ArtImage p={{ art: "screen-frog-glow", ...DESK }} breathe={false} /></g>
   </Art>
 );
 
@@ -317,7 +314,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           </svg>
           {STILL_BUBBLES}
           <div className="m-text" style={rise("cam")}>
-            <h2 className="ss-head m-head">Build your own <i>underwater camera</i></h2>
+            <h2 className="ss-head m-head m-head--halo">Build your own <i>underwater camera</i></h2>
           </div>
           <Line d="M-4 98 C16 94 34 102 52 98 C68 93 84 92 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={draw("cam")} />
           {CAM_ART}
@@ -334,7 +331,6 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           </div>
           <Line d="M91 -4 C93 24 91 50 91 72 C93 98 90 124 91 150 C93 174 92 192 91 204" t={flow("parts")} color={CORAL} />
           {PARTS_ART}
-          {PARTS_FROG}
         </>
       ), { background: PARTS_BG }, "Build it using just four parts")}
 
@@ -373,7 +369,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {wrap("friends", PANELS[5].h, (
         <>
           <div className="m-text" style={rise("friends")}>
-            <h2 className="ss-head m-head">Film what&apos;s really going on <i>under the surface</i></h2>
+            <h2 className="ss-head m-head m-head--halo">Film what&apos;s really going on <i>under the surface</i></h2>
           </div>
           {FRIENDS_ART}
           {/* over the river picture (it has its own water behind it), threading between the crisp packet and the bottle */}
