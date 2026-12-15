@@ -5,7 +5,7 @@ import SiteNav from "../SiteNav";
 import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
 import { ART, artSrc, preloadIntro, type Placement } from "./art";
-import { ArrowLine, RiceLine, ScrollCue } from "./Lines";
+import { ArrowLine, CUE_TIP, RiceLine, ScrollCue } from "./Lines";
 import { RiverBubbles } from "./Water";
 
 /*
@@ -57,9 +57,10 @@ type Key = (typeof PANELS)[number]["key"];
 type Prog = { arrive: number; stay: number };
 
 // the stop-motion intro, by how far through the intro you've scrolled
-// (on phones the page never stops: the frog sits, crouches and leaps off to the right while the page scrolls on)
+// (on phones the page never stops. The frog holds his place on the screen while the water of the next screen rises
+// towards him, then crouches and leaps off to the right, out of its way)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.07, "i_crouch"], [0.16, "i_leap1"],
+  [0, "i_sit"], [0.15, "i_crouch"], [0.26, "i_leap1"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -196,6 +197,11 @@ const FRIENDS_ART = (
     <polygon points="150,0 176,0 144,-118" fill="#DCFFC7" opacity=".06" />
     <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: FRIENDS_FG }} />
     <ArtImage p={{ ...ART.friends[0], cx: 164 }} breathe={false} />
+    {/* the ropes carry on straight up to the top of the screen, so they hang from the surface on any phone */}
+    <g transform="translate(176 92) scale(0.7)" fill="none" strokeWidth="4">
+      <path d="M-2 -900 L-2 -219" stroke="#2f6fd6" />
+      <path d="M2 -900 L2 -219" stroke="#e8434f" />
+    </g>
     <Fg name="friends_cam" />
     <ArtLayer name="friends_cam" breathe={false} />
   </Art>
@@ -263,7 +269,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
   // then one leap off to the right, in a low arc, clean off the side of the screen
-  const away = ease(ramp(iv, 0.18, 0.5));
+  const away = ease(ramp(iv, 0.26, 0.5));
   const headFade = 1; // the question stays and scrolls away with its screen, so there is never an empty screen
   // the river panel comes straight in as the frog jumps. While it slides up, its top edge is a long soft fade, so the
   // dark opening screen melts into the water colour (and the rope fades out) instead of meeting it in a hard line
@@ -272,6 +278,41 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const camEdge: CSSProperties = edge
     ? { WebkitMaskImage: `linear-gradient(to bottom, transparent 0, #000 ${edge.toFixed(1)}svh)`, maskImage: `linear-gradient(to bottom, transparent 0, #000 ${edge.toFixed(1)}svh)` }
     : {};
+  // the intro line starts exactly where the "scroll to find out" arrow ends, measured on this phone
+  const panelRef = useRef<HTMLElement | null>(null);
+  const cueRef = useRef<SVGSVGElement>(null);
+  const [cueAt, setCueAt] = useState<[number, number]>([50, 97]);
+  useEffect(() => {
+    const place = () => {
+      const c = cueRef.current, p = panelRef.current;
+      if (!c || !p) return;
+      const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (!pr.width || !pr.height) return;
+      const s = cr.height / 25; // the cue's viewBox is 6 by 25, starting at x -1
+      const tx = cr.left + (CUE_TIP[0] + 1) * s - pr.left;
+      const ty = cr.top + (CUE_TIP[1] + 0.1) * s - pr.top + 5; // a dash-gap below the arrow's point
+      setCueAt([4 + (92 * tx) / pr.width, (200 * ty) / pr.height]);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    if (panelRef.current) ro.observe(panelRef.current);
+    if (cueRef.current) ro.observe(cueRef.current);
+    return () => ro.disconnect();
+  }, []);
+  const [cx0, cy0] = cueAt;
+  const introLine = `M${cx0.toFixed(2)} ${cy0.toFixed(2)} C${cx0.toFixed(2)} ${(cy0 + 11).toFixed(2)} ${(cx0 + 6).toFixed(2)} ${(cy0 + 19).toFixed(2)} ${(cx0 + 14).toFixed(2)} ${(cy0 + 29).toFixed(2)} C${(cx0 + 28).toFixed(2)} ${(cy0 + 47).toFixed(2)} 91 ${Math.max(cy0 + 60, 168).toFixed(2)} 91 204`;
+  const moving = iv > 0.004;
+  const frog = (fixed: boolean) => (
+    <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
+        {away > 0 ? (
+          <ArtImage p={{ art: "frog-leap", cx: 173 + 115 * away, by: 129 - 34 * Math.sin(Math.PI * Math.min(1, away * 1.1)), h: 23, rot: -14 + 10 * away }} breathe={false} />
+        ) : (
+          <Layers name={iframe} noBg={fixed} />
+        )}
+      </g>
+    </svg>
+  );
   const skipIntro = () => {
     const el = wraps.current.cam;
     if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });
@@ -279,7 +320,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
 
   const wrap = (k: Key, h: number, children: ReactNode, style?: CSSProperties, label?: string) => (
     <div ref={(el) => { wraps.current[k] = el; }} className="m-wrap" style={{ height: reduced ? "100lvh" : `${h * 100}lvh` }}>
-      <section className="m-panel" style={style} aria-label={label}>
+      <section ref={k === "intro" ? (el) => { panelRef.current = el; } : undefined} className="m-panel" style={style} aria-label={label}>
         {children}
       </section>
     </div>
@@ -293,26 +334,21 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {/* ===== intro: the frog hops, then leaps off the top of the screen as you scroll ===== */}
       {wrap("intro", PANELS[0].h, (
         <>
-          <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
-              {away > 0 ? (
-                <ArtImage p={{ art: "frog-leap", cx: 173 + 115 * away, by: 129 - 34 * Math.sin(Math.PI * Math.min(1, away * 1.1)), h: 23, rot: -14 + 10 * away }} breathe={false} />
-              ) : (
-                <Layers name={iframe} />
-              )}
-            </g>
-          </svg>
+          {/* the frog: here when still; while scrolling he's drawn in place on the screen (below), so the water can come to him */}
+          {reduced || !moving ? frog(false) : null}
           {/* the dashed line starts from the "scroll to find out" arrow and leads the way down to the next screen */}
-          <Line d="M50 97 C51 108 56 116 64 126 C78 144 91 168 91 204" t={ramp(iv, 0.02, 0.3)} />
+          <Line d={introLine} t={ramp(iv, 0.02, 0.3)} />
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
             <h1 className="ss-head m-head">What&apos;s in our <i>rivers?</i></h1>
-            <p className="m-hint">Scroll to find out<ScrollCue height={80} /></p>
+            <p className="m-hint">Scroll to find out<ScrollCue height={80} still={moving} svgRef={cueRef} /></p>
           </div>
           <div className="m-intro-actions" style={{ opacity: 1 - ramp(iv, 0, 0.08), pointerEvents: iv > 0.06 ? "none" : "auto" }}>
             <button type="button" className="btn btn-skip" onClick={skipIntro}>skip intro</button>
           </div>
         </>
       ), { background: "#2C3328", justifyContent: "flex-start", padding: 0 }, "What's in our rivers?")}
+
+      {!reduced && moving && away < 1 ? <div className="m-frog-fix" aria-hidden="true">{frog(true)}</div> : null}
 
       {/* ===== build your own underwater camera ===== */}
       {wrap("cam", PANELS[1].h, (

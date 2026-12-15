@@ -191,6 +191,7 @@ html[data-motion="off"] .ss-breath-b, html[data-motion="off"] .ss-alt-b { visibi
   6%, 52% { opacity: 1; }
   60%, 100% { opacity: 0; }
 }
+.ss-cue--still > path, .ss-cue--still > g { animation: none; opacity: 1; }
 html[data-motion="off"] .ss-cue > path, html[data-motion="off"] .ss-cue > g { opacity: 1; }
 
 .ss-intro-actions {
@@ -383,6 +384,7 @@ html:has(.m-root) { min-width: 0; }
 .m-root--still .m-panel { position: relative; }
 .m-panel { contain: paint; position: sticky; top: 0; height: 100lvh; overflow: hidden; display: flex; flex-direction: column; padding: calc(64px + 5svh) 0 3svh; }
 .m-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.m-frog-fix { position: fixed; left: 0; right: 0; top: 0; height: 100lvh; z-index: 4; pointer-events: none; }
 .m-text { position: relative; z-index: 2; padding: 0 24px; }
 .m-text--center { text-align: center; padding-top: 22svh; }
 .m-head { position: static; font-size: clamp(36px, 11.2vw, 72px); }

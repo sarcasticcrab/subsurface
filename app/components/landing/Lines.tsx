@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 
 /* Hand-drawn dashed lines: thin, rice-shaped dashes that appear one at a time. Shared by the desktop and phone layouts. */
 
@@ -128,16 +128,17 @@ export function ArrowLine({ d, t = 1, fill, rot }: { d: string; t?: number; fill
 // a short, slightly wobbly line straight down, in the same rice dashes as the rest of the site
 const CUE_PATH = "M2 0.5 C2.4 5 1.6 10 2 14 C2.3 16.5 1.8 18.2 2 20.2";
 const CUE_DASHES = riceDashes(CUE_PATH, false, true);
-const CUE_TIP = dashTip(CUE_PATH);
+export const CUE_TIP = dashTip(CUE_PATH);
 
 /**
  * A nudge to scroll on the first screen: a few dashes appear one at a time going down, then clear from the top,
  * every few seconds, like the start of the line that runs through the whole story. It fades with the headline as
  * you scroll and is back when you return to the top, and with animation turned off it's simply a still dashed line.
  */
-export function ScrollCue({ color = "#f2a7c3", height = 100 }: { color?: string; height?: number }) {
+export function ScrollCue({ color = "#f2a7c3", height = 100, still = false, svgRef }: { color?: string; height?: number; still?: boolean; svgRef?: Ref<SVGSVGElement> }) {
+  // once the reader starts scrolling, the arrow is shown whole and stays put, so the line can carry on from its tip
   return (
-    <svg className="ss-cue" viewBox="-1 0 6 25" style={{ height, width: (height * 6) / 25 }} aria-hidden="true">
+    <svg ref={svgRef} className={still ? "ss-cue ss-cue--still" : "ss-cue"} viewBox="-1 0 6 25" style={{ height, width: (height * 6) / 25 }} aria-hidden="true">
       {CUE_DASHES.map((d, i) => (
         <path key={i} d={d} fill={color} style={{ animationDelay: `${0.3 * i}s` }} />
       ))}
