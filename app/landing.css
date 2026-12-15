@@ -183,6 +183,16 @@ html[data-motion="off"] .ss-breath-b, html[data-motion="off"] .ss-alt-b { visibi
   font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 15px;
   letter-spacing: 0.16em; text-transform: uppercase; color: #DCFFC7; opacity: 0.88;
 }
+/* the scroll nudge under "Scroll to find out": each dash snaps on in turn, then they clear from the top */
+.ss-cue { display: block; margin: 16px auto 0; overflow: visible; }
+.ss-cue path { animation: ss-cue 3.4s linear infinite; opacity: 0; }
+@keyframes ss-cue {
+  0%, 5.9% { opacity: 0; }
+  6%, 52% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+html[data-motion="off"] .ss-cue path { opacity: 1; }
+
 .ss-intro-actions {
   position: absolute; left: 4%; right: 4%; bottom: 6%;
   display: flex; justify-content: space-between; align-items: center;

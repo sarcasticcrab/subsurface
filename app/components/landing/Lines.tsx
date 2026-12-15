@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /* Hand-drawn dashed lines: thin, rice-shaped dashes that appear one at a time. Shared by the desktop and phone layouts. */
 
@@ -85,3 +85,30 @@ export function RiceLine({ d, t = 1, fill, single = false }: { d: string; t?: nu
   return <path d={dashes.slice(0, shown).join(" ")} fill={fill} />;
 }
 
+
+// a short, slightly wobbly line straight down, in the same rice dashes as the rest of the site
+const CUE_PATH = "M2 0.5 C2.4 5 1.6 10 2 14 C2.3 17 1.8 18.5 2 21.5";
+const CUE_DASHES = riceDashes(CUE_PATH);
+
+/**
+ * A nudge to scroll on the first screen: a few dashes appear one at a time going down, then clear from the top,
+ * every few seconds, like the start of the line that runs through the whole story. It goes away for good once
+ * someone scrolls, and with animation turned off it's simply a still dashed line.
+ */
+export function ScrollCue({ color = "#f2a7c3", height = 88 }: { color?: string; height?: number }) {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    const onScroll = () => { if (window.scrollY > 24) setGone(true); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (gone) return null;
+  return (
+    <svg className="ss-cue" viewBox="0 0 4 22" style={{ height, width: (height * 4) / 22 }} aria-hidden="true">
+      {CUE_DASHES.map((d, i) => (
+        <path key={i} d={d} fill={color} style={{ animationDelay: `${0.3 * i}s` }} />
+      ))}
+    </svg>
+  );
+}

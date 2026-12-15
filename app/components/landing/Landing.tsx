@@ -5,7 +5,7 @@ import SiteNav from "../SiteNav";
 import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
 import { DESK, artSrc, preloadIntro } from "./art";
-import { RiceLine } from "./Lines";
+import { RiceLine, ScrollCue } from "./Lines";
 import { useMotionOff } from "../Motion";
 import MobileLanding, { useIsPhone } from "./Mobile";
 
@@ -264,7 +264,7 @@ export default function Landing() {
                   What&apos;s in our <i>rivers?</i>
                 </Headline>
               )}
-              {headFade > 0 && <p className="ss-scroll-hint" style={{ top: "33%", opacity: 0.75 * headFade }}>Scroll to find out</p>}
+              {headFade > 0 && <p className="ss-scroll-hint" style={{ top: "33%", opacity: 0.75 * headFade }}>Scroll to find out<ScrollCue /></p>}
               <div className="ss-intro-actions" style={{ opacity: 1 - ramp(u, 0, 0.06), pointerEvents: u > 0.05 ? "none" : "auto" }}>
                 <button type="button" className="btn btn-skip" onClick={skipIntro} style={{ marginLeft: "auto" }} tabIndex={-1}>skip intro</button>
               </div>
@@ -458,7 +458,7 @@ function StillLanding() {
       {slide("i_sit", "What's in our rivers?", (
         <>
           <Headline as="h1" style={{ top: "17%", left: 0, right: 0, textAlign: "center" }}>What&apos;s in our <i>rivers?</i></Headline>
-          <p className="ss-scroll-hint" style={{ top: "33%" }}>Scroll to find out</p>
+          <p className="ss-scroll-hint" style={{ top: "33%" }}>Scroll to find out<ScrollCue /></p>
         </>
       ))}
       {slide("cam_scene", "Build your own underwater camera", (
