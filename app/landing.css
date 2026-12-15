@@ -12,7 +12,7 @@
   justify-content: space-between;
   padding: 1.25rem 2.5rem;
   color: #DCFFC7;
-  z-index: 100;
+  z-index: 150; /* above the REC light and the progress line, so the comfort panel is never covered */
   transition: color 0.3s ease;
 }
 .site-nav--fixed { position: fixed; top: 0; left: 0; right: 0; }

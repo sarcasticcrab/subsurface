@@ -156,7 +156,10 @@ function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?
 const STILL_BUBBLES = <RiverBubbles ms={5200} />;
 const CAM_ART = (
   <Art view="90 0 230 200">
-    <Layers name="cam_scene" noBg />
+    {/* the frog moved in from the edge on phones, so he sits inside the picture rather than against its frame */}
+    <g dangerouslySetInnerHTML={{ __html: FRAMES.cam_scene.back }} />
+    <Fg name="cam_scene" />
+    <ArtImage p={{ ...ART.cam_scene[0], cx: 150 }} />
     <Fg name="cam_only" />
     <ArtLayer name="cam_only" breathe />
   </Art>
@@ -189,13 +192,17 @@ const GUIDE_DRAWING = (
     <ArtImage p={ART.guide[1]} />
   </>
 );
-// the rubbish on the riverbed, moved closer in on phones so the crisp packet and bottle are both in view and evenly spaced
-const FRIENDS_FG = FRAMES.friends.fg.replace("translate(198 180)", "translate(204 181)").replace("translate(272 182)", "translate(242 182)");
+// laid out like a photograph: the trolley further back on the left, the frog in the middle, the crisp packet in front
+// and the bottle further back on the right, so the riverbed is filled from side to side
+const FRIENDS_FG = FRAMES.friends.fg
+  .replace("translate(80 170) rotate(-10) scale(0.95)", "translate(123 166) rotate(-10) scale(0.55)")
+  .replace("translate(198 180)", "translate(198 184)")
+  .replace("translate(258 168) rotate(-8) scale(0.85)", "translate(238 170) rotate(-8) scale(0.72)");
 const FRIENDS_ART = (
   <Art view="92 24 170 176">
     <g dangerouslySetInnerHTML={{ __html: FRAMES.friends.back }} />
     <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: FRIENDS_FG }} />
-    <ArtLayer name="friends" breathe />
+    <ArtImage p={{ ...ART.friends[0], cx: 164 }} />
     <Fg name="friends_cam" />
     <ArtLayer name="friends_cam" breathe />
   </Art>
