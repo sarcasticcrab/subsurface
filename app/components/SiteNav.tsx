@@ -1,3 +1,5 @@
+import { MotionToggle } from "./Motion";
+
 type Props = {
   active?: "build" | "deploy" | "map";
   /** Dark text for light backgrounds (the pink parts slide). */
@@ -33,6 +35,7 @@ export default function SiteNav({ active, tone = "light", fixed = true, solid = 
             {l.label}
           </a>
         ))}
+        <MotionToggle />
       </div>
     </nav>
   );
