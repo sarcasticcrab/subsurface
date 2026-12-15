@@ -43,7 +43,7 @@ export function useIsPhone() {
 // how tall each panel's scroll space is, in screen heights. The intro (the frog hops), the camera and the guide stay
 // put for a moment; every other panel just pushes the one before it up and away, with no pause in between
 const PANELS = [
-  { key: "intro", h: 1.45, tone: "light" },
+  { key: "intro", h: 1.3, tone: "light" },
   { key: "cam", h: 1.45, tone: "light" },
   { key: "parts", h: 1, tone: "dark" },
   { key: "guide", h: 1.5, tone: "light" },
@@ -149,10 +149,12 @@ function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?
 */
 // the river's bubbles, frozen in place (still pictures are cheap for a phone; moving ones weren't)
 const STILL_BUBBLES = <RiverBubbles ms={5200} />;
+const CAM_BACK = FRAMES.cam_scene.back.replace(/^<rect[^>]*><\/rect>/, "");
 const CAM_ART = (
   <Art view="90 0 230 200" bleed>
     {/* the frog moved in from the edge on phones, so he sits inside the picture rather than against its frame */}
-    <g dangerouslySetInnerHTML={{ __html: FRAMES.cam_scene.back }} />
+    {/* no solid backdrop (the panel is already river green), so the dashed line shows through behind the drawing */}
+    <g dangerouslySetInnerHTML={{ __html: CAM_BACK }} />
     <polygon points="70,0 100,0 40,-200" fill="#DCFFC7" opacity=".06" />
     <Fg name="cam_scene" />
     <ArtImage p={{ ...ART.cam_scene[0], cx: 150 }} breathe={false} />
@@ -260,9 +262,11 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   // ---------- intro ----------
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
-  // then it carries on up and away, the same size, until it's off the top right of the screen
-  const away = ease(ramp(iv, 0.6, 1.15)); // just off screen as the river starts to come up
-  const headFade = 1 - ramp(iv, 0.62, 0.8); // the question stays up until the frog has gone
+  // then one leap off to the right, in a low arc, clean off the side of the screen
+  const away = ease(ramp(iv, 0.42, 0.72));
+  // the river rises as soon as he jumps: the dark background turns into the water colour behind a soft gradient
+  const water = ramp(iv, 0.42, 1);
+  const headFade = 1 - ramp(iv, 0.46, 0.66); // the question goes as the water comes up
   const skipIntro = () => {
     const el = wraps.current.cam;
     if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });
@@ -284,18 +288,24 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {/* ===== intro: the frog hops, then leaps off the top of the screen as you scroll ===== */}
       {wrap("intro", PANELS[0].h, (
         <>
+          {water > 0 && (
+            <div
+              className="m-rise"
+              aria-hidden="true"
+              style={{ transform: `translate3d(0, ${(100 * (1 - water) - 70 * water).toFixed(2)}svh, 0)` }}
+            />
+          )}
           <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
               {away > 0 ? (
-                <>
-                  <rect x="-200" y="-200" width="720" height="600" fill="#2C3328" />
-                  <ArtImage p={{ art: "frog-leap", cx: 173 + 90 * away, by: 129 - 185 * away, h: 23, rot: -18 - 8 * away }} breathe={false} />
-                </>
+                <ArtImage p={{ art: "frog-leap", cx: 173 + 115 * away, by: 129 - 34 * Math.sin(Math.PI * Math.min(1, away * 1.1)), h: 23, rot: -14 + 10 * away }} breathe={false} />
               ) : (
                 <Layers name={iframe} />
               )}
             </g>
           </svg>
+          {/* the dashed line starts from the "scroll to find out" arrow and leads the way down to the next screen */}
+          <Line d="M50 97 C51 108 56 116 64 126 C78 144 91 168 91 204" t={ramp(iv, 0.04, 0.5)} />
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
             <h1 className="ss-head m-head">What&apos;s in our <i>rivers?</i></h1>
             <p className="m-hint">Scroll to find out<ScrollCue height={80} /></p>
@@ -316,7 +326,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <div className="m-text" style={rise("cam")}>
             <h2 className="ss-head m-head m-head--halo">Build your own <i>underwater camera</i></h2>
           </div>
-          <Line d="M-4 98 C16 94 34 102 52 98 C68 93 84 92 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={draw("cam")} />
+          {/* the line carries on from the opening screen, down the right-hand margin past the camera */}
+          <Line d="M91 -4 C92 30 90 70 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={flow("cam")} />
           {CAM_ART}
         </>
       ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
