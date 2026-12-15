@@ -60,7 +60,7 @@ type Prog = { arrive: number; stay: number };
 // (on phones the page never stops. The frog holds his place on the screen while the water of the next screen rises
 // towards him, then crouches and leaps off to the right, out of its way)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.15, "i_crouch"], [0.26, "i_leap1"],
+  [0, "i_sit"], [0.22, "i_crouch"], [0.33, "i_leap1"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -272,7 +272,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
   // then one leap off to the right, in a low arc, clean off the side of the screen
-  const away = ease(ramp(iv, 0.26, 0.5));
+  const away = ease(ramp(iv, 0.33, 0.56));
   const headFade = 1; // the question stays and scrolls away with its screen, so there is never an empty screen
   // the river panel comes straight in as the frog jumps. While it slides up, its top edge is a long soft fade, so the
   // dark opening screen melts into the water colour (and the rope fades out) instead of meeting it in a hard line
@@ -307,7 +307,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const moving = iv > 0.004;
   const frog = (fixed: boolean) => (
     <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
+      <g transform="translate(5.5 -31) translate(186 160) scale(0.85) translate(-186 -160)">
         {away > 0 ? (
           <ArtImage p={{ art: "frog-leap", cx: 173 + 115 * away, by: 129 - 34 * Math.sin(Math.PI * Math.min(1, away * 1.1)), h: 23, rot: -14 + 10 * away }} breathe={false} />
         ) : (
