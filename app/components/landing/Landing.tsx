@@ -6,6 +6,7 @@ import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
 import { DESK, artSrc, preloadIntro } from "./art";
 import { RiceLine } from "./Lines";
+import { useMotionOff } from "../Motion";
 import MobileLanding, { useIsPhone } from "./Mobile";
 
 /*
@@ -62,16 +63,28 @@ function pick(table: [number, string][], v: number) {
   return name;
 }
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return reduced;
+/**
+ * The whole story as plain, readable content, for screen readers and keyboards. The animated stage only shows the
+ * slide you've scrolled to, so it's hidden from assistive tech and this stands in for it. The links show up on
+ * screen when they get keyboard focus.
+ */
+function StoryForAssistiveTech() {
+  return (
+    <nav className="ss-a11y" aria-label="The Subsurface story">
+      <h1 className="sr-only">What&apos;s in our rivers?</h1>
+      <a className="ss-a11y__link" href="/build">Skip the animation and go to the build guide</a>
+      <h2 className="sr-only">Build your own underwater camera</h2>
+      <h2 className="sr-only">Build it using just four parts</h2>
+      <p className="sr-only">A food jar, a LiPo battery, an ESP32-CAM and some paracord.</p>
+      <h2 className="sr-only">Follow the step-by-step guide</h2>
+      <a className="ss-a11y__link" href="/build">Go to the step-by-step build guide</a>
+      <p className="sr-only">Build from as little as 15 quid. Suitable from ages 10 and up.</p>
+      <h2 className="sr-only">Film what&apos;s really going on under the surface</h2>
+      <h2 className="sr-only">Upload and map what you find</h2>
+      <a className="ss-a11y__link" href="/map">See the map of what people have found</a>
+      <a className="ss-a11y__link" href="/build">Let&apos;s hop to it: start building</a>
+    </nav>
+  );
 }
 
 /** The guide floor bending down into the banner slide (frame units). The banner slide repeats it, moved up a screen. */
@@ -106,8 +119,9 @@ function FrogFace({ size = 0.9 }: { size?: number }) {
   return <img src={artSrc("frog-head")} alt="" aria-hidden="true" style={{ height: `${size * 1.1}em`, width: "auto", flex: "none" }} />;
 }
 
-function Headline({ children, style, tone = "light" }: { children: ReactNode; style?: CSSProperties; tone?: "light" | "dark" | "cream" }) {
-  return <h2 className={`ss-head ss-head--${tone}`} style={style}>{children}</h2>;
+function Headline({ children, style, tone = "light", as = "h2" }: { children: ReactNode; style?: CSSProperties; tone?: "light" | "dark" | "cream"; as?: "h1" | "h2" }) {
+  const Tag = as;
+  return <Tag className={`ss-head ss-head--${tone}`} style={style}>{children}</Tag>;
 }
 
 function Layer({ children, style, label }: { children: ReactNode; style?: CSSProperties; label?: string }) {
@@ -119,7 +133,8 @@ function Layer({ children, style, label }: { children: ReactNode; style?: CSSPro
 }
 
 export default function Landing() {
-  const reduced = useReducedMotion();
+  // the nav's animation button, or the device's "reduce motion" setting, switches to the still, stacked version
+  const reduced = useMotionOff();
   useEffect(preloadIntro, []);
   const phone = useIsPhone();
   const [u, setU] = useState(0);
@@ -228,13 +243,14 @@ export default function Landing() {
   return (
     <main className="ss-root">
       <CrayonDefs />
+      <StoryForAssistiveTech />
       <SiteNav tone={navDark ? "dark" : "light"} noTagline />
       <div className="ss-progress" aria-hidden="true">
         <span style={{ width: `${clamp(u / T.end) * 100}%`, background: navDark ? "rgba(27,31,26,.55)" : "rgba(220,255,199,.6)" }} />
       </div>
       <div className="ss-rec" style={{ opacity: recOn ? 1 : 0 }} aria-hidden="true"><span className="ss-rec__blink">● REC</span></div>
 
-      <div style={{ height: `${TOTAL * 100}vh`, position: "relative" }}>
+      <div style={{ height: `${TOTAL * 100}vh`, position: "relative" }} aria-hidden="true">
         <div className="ss-stage">
           {/* ===== intro: stop-motion hop, leap, splash, sink ===== */}
           {introVis && (
@@ -250,7 +266,7 @@ export default function Landing() {
               )}
               {headFade > 0 && <p className="ss-scroll-hint" style={{ top: "33%", opacity: 0.75 * headFade }}>Scroll to find out</p>}
               <div className="ss-intro-actions" style={{ opacity: 1 - ramp(u, 0, 0.06), pointerEvents: u > 0.05 ? "none" : "auto" }}>
-                <button type="button" className="btn btn-skip" onClick={skipIntro} style={{ marginLeft: "auto" }}>skip intro</button>
+                <button type="button" className="btn btn-skip" onClick={skipIntro} style={{ marginLeft: "auto" }} tabIndex={-1}>skip intro</button>
               </div>
             </Layer>
           )}
@@ -287,7 +303,7 @@ export default function Landing() {
                   <div className="ss-center-head" style={{ top: "7%" }}>
                     <i className="ss-serif" style={{ color: INK }}>build it using just</i>
                     <h2 className="ss-head ss-head--dark" style={{ position: "static" }}>Four parts</h2>
-                    <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
+                    <a className="btn btn-skip btn-skip--dark" href="/build" tabIndex={-1}>skip to the build →</a>
                   </div>
                   <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 178 C140 180 200 175 250 178 C270 179 300 177 324 178" t={partsLine} color={CORAL} />
                 </div>
@@ -301,7 +317,7 @@ export default function Landing() {
                   <Headline tone="cream" style={{ top: "11%", left: "5%", fontSize: "clamp(44px, 5.6vw, 130px)" }}>
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
-                  <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
+                  <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }} tabIndex={-1}>skip to the build →</a>
                   <DrawLine id="guide" d="M-4 178 C40 180 90 175 140 178 C170 180 194 176 214 178" t={guideLine} color={PINK_LINE} />
                   <DrawLine id="guide-down" d={BEND} t={guideDown} color={PINK_LINE} />
                 </div>
@@ -358,7 +374,7 @@ export default function Landing() {
               {/* carries on down the left from the slide above, then along the floor to the button */}
               <DrawLine id="map" d="M24 -60 L24 26 C21 60 27 100 24 140 C22 164 38 173 62 171 C90 169 115 174 142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
               {/* centred between the table legs: the desk drawing is centred on x 178 of the 320-wide frame */}
-              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
+              <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} tabIndex={-1} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
                 Let&apos;s hop to it →
               </a>
             </Layer>
@@ -425,7 +441,7 @@ function StillLanding() {
       <CrayonDefs />
       <SiteNav noTagline fixed={false} />
       {slide("i_sit", "What's in our rivers?", (
-        <Headline style={{ top: "17%", left: 0, right: 0, textAlign: "center" }}>What&apos;s in our <i>rivers?</i></Headline>
+        <Headline as="h1" style={{ top: "17%", left: 0, right: 0, textAlign: "center" }}>What&apos;s in our <i>rivers?</i></Headline>
       ))}
       {slide("cam_scene", "Build your own underwater camera", (
         <>

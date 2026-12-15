@@ -280,7 +280,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   );
 
   return (
-    <main className="m-root">
+    <main className={reduced ? "m-root m-root--still" : "m-root"}>
       <CrayonDefs />
       <SiteNav tone={tone} />
 
