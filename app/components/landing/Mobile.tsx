@@ -170,7 +170,7 @@ const PARTS_ART = (
       ["part-cord", 118, 152, 36, "Paracord"],
     ] as const).map(([art, cx, by, h, label], i) => (
       <g key={art}>
-        <Pulse delay={i * 0.55}><ArtImage p={{ art, cx, by, h } as Placement} /></Pulse>
+        <Pulse><ArtImage p={{ art, cx, by, h } as Placement} /></Pulse>
         <text x={cx} y={by + 12} textAnchor="middle" className="m-label">{label}</text>
       </g>
     ))}

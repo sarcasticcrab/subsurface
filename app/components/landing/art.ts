@@ -78,25 +78,26 @@ export const ART: Record<string, Placement[]> = {
   i_land: [{ art: "frog-side-sit", cx: 186, by: 151, h: 21, flip: true }],
   i_leap1: [{ art: "frog-leap", cx: 173, by: 129, h: 23, rot: -18 }],
   // top of the jump: the same leaping frog, bigger as it comes towards us, levelling out before it drops
-  i_leap2: [{ art: "frog-leap", cx: 170, by: 94, h: 30, rot: -4 }],
+  i_leap2: [{ art: "frog-leap", cx: 170, by: 94, h: 23, rot: -4 }],
   // the same frog, down in the river
   cam_scene: [{ art: "frog-front-sit", cx: 127, by: 196, h: 66, breathe: "a" }],
   // the camera hanging in the river (the straps are drawn in the frame; the jar hangs from them)
-  cam_only: [{ art: "camera-jar", cx: 240, by: 140, h: 66, pulse: 0.4 }],
+  cam_only: [{ art: "camera-jar", cx: 240, by: 140, h: 66 }],
   friends_cam: [{ art: "camera-jar", cx: 176, by: 121, h: 40 }],
   // four parts slide: the parts, and the frog swinging a camera
   parts: [
-    { art: "part-jar", cx: 67, by: 146, h: 40, part: true, pulse: 0 },
-    { art: "part-battery", cx: 129, by: 147, h: 52, part: true, pulse: 0.55 },
-    { art: "part-esp32", cx: 191, by: 148, h: 38, part: true, pulse: 1.1 },
-    { art: "part-cord", cx: 253.5, by: 152, h: 36, part: true, pulse: 1.65 },
+    // all standing on the same line, with the same gap between each, and pulsing together
+    { art: "part-jar", cx: 67, by: 150, h: 40, part: true, pulse: 0 },
+    { art: "part-battery", cx: 148.3, by: 150, h: 52, part: true, pulse: 0 },
+    { art: "part-esp32", cx: 215.1, by: 150, h: 38, part: true, pulse: 0 },
+    { art: "part-cord", cx: 273.4, by: 150, h: 36, part: true, pulse: 0 },
   ],
   mini_hold: [{ art: "tall-frog-hold", cx: 287, by: 96, h: 42, breathe: "a" }],
   mini_lift: [{ art: "tall-frog-lift", cx: 289.5, by: 96, h: 42, breathe: "a" }],
   // build guide slide: the frog with its glasses and guide, beside a table with the parts drawn on it
   // the floor sits at y 178 so wide screens, which trim the bottom of the picture, still show it whole
   guide: [
-    { art: "guide-table", cx: 105, by: 179, h: 97, pulse: 0.3 },
+    { art: "guide-table", cx: 105, by: 179, h: 97 },
     { art: "guide-frog", cx: 201.5, by: 179, h: 134, breathe: "a" },
   ],
   // the same frog on its own, for the "Next up" box on the build page

@@ -5,7 +5,6 @@ import SiteNav from "../SiteNav";
 import { ArtImage, CrayonDefs, Frame } from "./Frame";
 import { LensWater, RiverBubbles, Waterline, useClock, waveClip, wavePoints } from "./Water";
 import { DESK, artSrc, preloadIntro } from "./art";
-import { CarrierBag } from "./Bag";
 import { RiceLine } from "./Lines";
 import MobileLanding, { useIsPhone } from "./Mobile";
 
@@ -176,7 +175,6 @@ export default function Landing() {
 
   // ---------- intro ----------
   const iframe = !splashing ? pick(INTRO, u) : pick(SPLASH, splashMs);
-  const zoom = 1 + 0.25 * ease(ramp(u, 0.27, T.splash));
   const introVis = rise < 1;
   const wave = rise > 0 && rise < 1 ? wavePoints(rise, underMs, vp.w, vp.h) : null;
   const headFade = 1 - ramp(u, 0.2, 0.28);
@@ -241,7 +239,7 @@ export default function Landing() {
           {/* ===== intro: stop-motion hop, leap, splash, sink ===== */}
           {introVis && (
             <Layer label="What's in our rivers?">
-              <div className="ss-fill" style={{ transform: `scale(${zoom})`, transformOrigin: "58% 80%" }}>
+              <div className="ss-fill">
                 <Frame name={iframe} />
               </div>
               {iframe === "i_bang3" && rise < 1 && <LensWater ms={lensMs} />}
@@ -263,7 +261,7 @@ export default function Landing() {
               <Frame name="cam_scene" />
               <RiverBubbles ms={underMs} />
               <div className="ss-fill" style={{ transform: `translateY(${camDropY}%)` }}>
-                <div className="ss-fill ss-bob" key={k("cam")}><Frame name="cam_only" /></div>
+                <Frame name="cam_only" />
               </div>
               <Headline style={{ top: "13%", left: "5%", transform: `translateX(${camTextX}%)` }}>
                 Build<br />your own<br /><i className="nowrap">underwater camera</i>
@@ -339,8 +337,7 @@ export default function Landing() {
           {/* ===== slide 5: film what's really going on ===== */}
           {friendsVis && (
             <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Film what's really going on under the surface">
-              {/* a carrier bag drifts through the water behind the frogs */}
-              <Frame name="friends" under={<CarrierBag />} />
+              <Frame name="friends" />
               {/* the line runs behind the camera */}
               <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.1, T.friendsOut)} color={PINK_LINE} arrow={[24, 178, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
