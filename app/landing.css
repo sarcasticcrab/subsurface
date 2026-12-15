@@ -18,7 +18,7 @@
 .site-nav--fixed { position: fixed; top: 0; left: 0; right: 0; }
 .site-nav--dark { color: #1b1f1a; }
 .site-nav--dark img { filter: brightness(0.15); }
-.site-nav__links { display: flex; gap: 2.5rem; }
+.site-nav__links { display: flex; align-items: center; gap: 2.5rem; }
 .site-nav__link {
   font-family: var(--font-archivo), sans-serif;
   font-weight: 700;
@@ -26,7 +26,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: inherit;
-  opacity: 0.75;
+  opacity: 0.88;
   padding-bottom: 4px;
   border-bottom: 2px dashed transparent;
 }
@@ -89,7 +89,34 @@
   text-transform: uppercase;
   font-size: 17px;
 }
-.btn:focus-visible { outline: 3px solid #f2a7c3; outline-offset: 3px; }
+/* Keyboard focus: a pink ring with a dark edge round it, so it shows on dark, pink and photo backgrounds alike */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid #f2a7c3; outline-offset: 3px; box-shadow: 0 0 0 6px #1b1f1a; border-radius: 6px;
+}
+.btn:focus-visible { border-radius: 999px; }
+
+/* The animation switch in the nav */
+.motion-toggle {
+  display: inline-flex; align-items: center; gap: 0.45em; padding: 4px 10px 4px 8px;
+  font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; cursor: pointer; opacity: 0.88;
+}
+.motion-toggle:hover { opacity: 1; }
+
+/* Turning animation off (nav button or the device's own setting) stops everything that loops */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html[data-motion="off"] .ss-breath-b, html[data-motion="off"] .ss-alt-b { visibility: hidden; opacity: 0; }
+
+/* The landing story as plain links: hidden until a keyboard user tabs onto one */
+.ss-a11y { position: absolute; top: 0; left: 0; z-index: 300; }
+.ss-a11y__link {
+  position: absolute; left: -9999px; top: 0.75rem; white-space: nowrap;
+  font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 15px;
+  background: #DCFFC7; color: #1b1f1a; padding: 10px 18px; border-radius: 999px;
+}
+.ss-a11y__link:focus { left: 1rem; }
 .btn-skip:hover, .btn-primary:hover, .btn-cta:hover { filter: brightness(1.08); }
 
 .sr-only {
@@ -115,7 +142,7 @@
 .ss-scroll-hint {
   position: absolute; left: 0; right: 0; margin: 0; text-align: center;
   font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 15px;
-  letter-spacing: 0.16em; text-transform: uppercase; color: #DCFFC7; opacity: 0.75;
+  letter-spacing: 0.16em; text-transform: uppercase; color: #DCFFC7; opacity: 0.88;
 }
 .ss-intro-actions {
   position: absolute; left: 4%; right: 4%; bottom: 6%;
@@ -213,7 +240,7 @@
 
 .g-section { display: grid; grid-template-columns: 250px 1fr; gap: 4rem; padding: 4.5rem 4rem; align-items: start; }
 .g-label { position: sticky; top: 7.5rem; margin: 0; font-family: var(--font-serif-accent), serif; font-style: italic; font-weight: 400; font-size: 2.3rem; line-height: 1.05; color: #DCFFC7; }
-.g-label small { display: block; margin-top: 0.6rem; font-family: var(--font-hand), cursive; font-style: normal; font-size: 1.15rem; line-height: 1.3; color: #f2a7c3; }
+.g-label small { display: block; margin-top: 0.6rem; font-family: var(--font-archivo), sans-serif; font-style: normal; font-weight: 500; font-size: 1rem; line-height: 1.4; color: #f2a7c3; }
 .g-content { max-width: 50rem; display: flex; flex-direction: column; gap: 3.25rem; }
 
 .g-body { font-size: 1.02rem; line-height: 1.75; color: rgba(220,255,199,0.88); }
@@ -257,7 +284,7 @@
 .g-specs dd { margin: 0.15rem 0 0; font-size: 1rem; color: #DCFFC7; }
 
 .g-figure img { width: 100%; max-width: 360px; display: block; border-radius: 14px; }
-.g-figure figcaption { font-family: var(--font-hand), cursive; font-size: 1.15rem; line-height: 1.35; color: #f2a7c3; margin-top: 0.6rem; max-width: 360px; }
+.g-figure figcaption { font-family: var(--font-archivo), sans-serif; font-size: 0.95rem; line-height: 1.45; color: #f2a7c3; margin-top: 0.6rem; max-width: 360px; }
 
 .g-cta { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; padding: 5rem 4rem 6rem; }
 .g-cta .g-title { font-size: 3rem; margin: 0; }
@@ -304,13 +331,14 @@
 html:has(.m-root) { min-width: 0; }
 .m-root { background: #2C3328; color: #DCFFC7; }
 .m-wrap { position: relative; }
+.m-root--still .m-panel { position: relative; }
 .m-panel { contain: paint; position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: calc(64px + 5svh) 0 3svh; }
 .m-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-text { position: relative; z-index: 2; padding: 0 24px; }
 .m-text--center { text-align: center; padding-top: 22svh; }
 .m-head { position: static; font-size: clamp(36px, 11.2vw, 72px); }
 .m-serif { display: block; font-size: clamp(26px, 8vw, 46px); margin-bottom: 4px; }
-.m-hint { margin: 18px 0 0; font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.75; }
+.m-hint { margin: 18px 0 0; font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.88; }
 .m-actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
 .m-intro-actions { position: absolute; left: 0; right: 0; bottom: 6svh; display: flex; justify-content: center; z-index: 3; }
 .m-art { will-change: transform; position: relative; flex: 1; min-height: 0; margin-top: 3svh; z-index: 1; }
@@ -335,7 +363,20 @@ html:has(.m-root) { min-width: 0; }
   .site-nav .nav-logo img { height: 42px !important; }
   .site-nav__links { gap: 1.1rem; }
   .site-nav__link { font-size: 0.72rem; }
+  /* on phones the animation switch is just its pause / play icon (it still has its full name for screen readers) */
+  .motion-toggle { padding: 5px; }
+  .motion-toggle__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .m-pulse { animation: none !important; }
 }
+
+/* "On this page" jump links on the guide pages */
+.g-toc { padding: 0 4rem 2.5rem; }
+.g-toc__title { margin: 0 0 0.75rem; font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #99C555; }
+.g-toc ol { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+.g-toc li { counter-increment: toc; }
+.g-toc a { display: inline-block; padding: 6px 14px; border: 1.5px solid rgba(220,255,199,0.3); border-radius: 999px; color: #DCFFC7; font-family: var(--font-archivo), sans-serif; font-size: 0.9rem; text-decoration: none; }
+.g-toc a::before { content: counter(toc) ". "; color: #f2a7c3; }
+.g-toc a:hover { border-color: #DCFFC7; }
+.g-section { scroll-margin-top: 6rem; }
