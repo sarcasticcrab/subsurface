@@ -105,7 +105,8 @@
 .motion-toggle.is-set { background: rgba(242,167,195,0.18); }
 
 /* The comfort settings panel */
-.comfort { position: relative; }
+/* nudged up 3px so its words sit on the same line as Build, Deploy and Map, which leave room underneath for their underline */
+.comfort { position: relative; top: -3px; }
 .comfort__panel {
   position: absolute; right: 0; top: calc(100% + 10px); width: 320px; z-index: 200;
   background: #1f2422; color: #DCFFC7; border: 1.5px solid rgba(220,255,199,0.25); border-radius: 18px;
