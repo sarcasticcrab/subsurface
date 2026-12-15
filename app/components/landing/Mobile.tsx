@@ -334,8 +334,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {/* ===== intro: the frog hops, then leaps off the top of the screen as you scroll ===== */}
       {wrap("intro", PANELS[0].h, (
         <>
-          {/* the frog: here when still; while scrolling he's drawn in place on the screen (below), so the water can come to him */}
-          {reduced || !moving ? frog(false) : null}
+          {/* the frog lives in his own layer pinned to the screen (below), so the water comes to him. Only one is ever drawn */}
+          {reduced ? frog(false) : null}
           {/* the dashed line starts from the "scroll to find out" arrow and leads the way down to the next screen */}
           <Line d={introLine} t={ramp(iv, 0.02, 0.3)} />
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
@@ -348,7 +348,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
         </>
       ), { background: "#2C3328", justifyContent: "flex-start", padding: 0 }, "What's in our rivers?")}
 
-      {!reduced && moving && away < 1 ? <div className="m-frog-fix" aria-hidden="true">{frog(true)}</div> : null}
+      {!reduced && away < 1 ? <div className="m-frog-fix" aria-hidden="true">{frog(true)}</div> : null}
 
       {/* ===== build your own underwater camera ===== */}
       {wrap("cam", PANELS[1].h, (
