@@ -19,17 +19,17 @@ import MobileLanding, { useIsPhone } from "./Mobile";
 */
 
 // ---- timeline, in screen heights ----
-// one slide flows straight into the next: no long holds where scrolling does nothing. The only pause is a short
-// one on the guide, where the story turns from sliding sideways to scrolling down (and the little frog hops across).
+// one slide flows straight into the next. It only pauses on two: the camera slide (after the plunge into the river)
+// and the guide (where the story turns from sliding sideways to scrolling down, and the little frog hops across).
 const T = {
   splash: 0.46, under: 0.75, surfaced: 1.25, introEnd: 1.25,
-  camIn: 1.25, camDropEnd: 1.5, textIn: 1.4, camHold: 1.65, camOut: 1.9,
-  partsIn: 1.9, partsHold: 2.4, partsOut: 2.55,
-  guideIn: 2.55, guideHold: 3.05, guideOut: 3.45,
-  bandIn: 3.45, bandHold: 3.75, bandOut: 3.9,
-  friendsIn: 3.9, friendsHold: 4.2, friendsOut: 4.7,
-  mapIn: 4.7, mapHold: 5.0,
-  end: 5.4,
+  camIn: 1.25, camDropEnd: 1.5, textIn: 1.4, camHold: 1.65, camOut: 2.25,
+  partsIn: 2.25, partsHold: 2.75, partsOut: 2.9,
+  guideIn: 2.9, guideHold: 3.4, guideOut: 4.2,
+  bandIn: 4.2, bandHold: 4.5, bandOut: 4.65,
+  friendsIn: 4.65, friendsHold: 4.95, friendsOut: 5.45,
+  mapIn: 5.45, mapHold: 5.75,
+  end: 6.15,
 };
 const TOTAL = T.end + 1; // container height in screens (stage is one screen)
 
@@ -187,7 +187,7 @@ export default function Landing() {
   // the frog's already sat there under the water, then the camera drops in, then the words slide in
   const camDropY = -110 * (1 - ease(ramp(u, T.camIn, T.camDropEnd)));
   const camTextX = -130 * (1 - ease(ramp(u, T.textIn, T.camHold)));
-  const camLine = ramp(u, T.camIn + 0.25, T.camOut);
+  const camLine = ramp(u, T.camIn + 0.25, T.camHold + 0.3);
 
   // ---------- parts & guide share a background that fades pink → brown ----------
   const pgVis = u > T.partsIn && u < T.bandHold + 0.01;

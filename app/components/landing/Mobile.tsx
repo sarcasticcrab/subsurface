@@ -40,13 +40,13 @@ export function useIsPhone() {
   return phone;
 }
 
-// how tall each panel's scroll space is, in screen heights. Only the intro stays put while you scroll (the frog hops);
-// every other panel just pushes the one before it up and away, with no pause in between
+// how tall each panel's scroll space is, in screen heights. The intro (the frog hops), the camera and the guide stay
+// put for a moment; every other panel just pushes the one before it up and away, with no pause in between
 const PANELS = [
   { key: "intro", h: 1.45, tone: "light" },
-  { key: "cam", h: 1, tone: "light" },
+  { key: "cam", h: 1.45, tone: "light" },
   { key: "parts", h: 1, tone: "dark" },
-  { key: "guide", h: 1, tone: "light" },
+  { key: "guide", h: 1.5, tone: "light" },
   { key: "band", h: 1, tone: "dark" },
   { key: "friends", h: 1, tone: "light" },
   { key: "map", h: 1.0, tone: "light" },
@@ -158,6 +158,7 @@ const CAM_ART = (
   <Art view="90 0 230 200">
     <Layers name="cam_scene" noBg />
     <Fg name="cam_only" />
+    <ArtLayer name="cam_only" breathe />
   </Art>
 );
 const PARTS_ART = (
@@ -196,6 +197,7 @@ const FRIENDS_ART = (
     <g filter="url(#crayon3)" dangerouslySetInnerHTML={{ __html: FRIENDS_FG }} />
     <ArtLayer name="friends" breathe />
     <Fg name="friends_cam" />
+    <ArtLayer name="friends_cam" breathe />
   </Art>
 );
 const MAP_ART = (

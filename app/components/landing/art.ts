@@ -8,7 +8,7 @@
 export type ArtName =
   | "frog-front-sit" | "frog-side-sit" | "frog-leap"
   | "tall-frog-hold" | "tall-frog-lift" | "guide-frog"
-  | "desk-frog" | "desk-furniture" | "guide-table" | "screen-frog-glow" | "frog-head"
+  | "desk-frog" | "desk-furniture" | "guide-table" | "screen-frog-glow" | "camera-jar" | "frog-head"
   | "part-jar" | "part-battery" | "part-esp32" | "part-cord";
 
 /** Pixel size of each drawing, so its proportions are known before it loads. */
@@ -22,6 +22,8 @@ export const ART_SIZE: Record<ArtName, [number, number]> = {
   "desk-frog": [1360, 1195],
   "desk-furniture": [1360, 1195],
   "guide-table": [1360, 1195],
+  // the camera: the food jar with the battery and ESP32 inside, made from the parts drawings
+  "camera-jar": [588, 434],
   // the frog on the iMac screen, coloured orange, on the same canvas as desk-furniture so it lines up
   "screen-frog-glow": [1360, 1195],
   "frog-head": [281, 225],
@@ -79,6 +81,9 @@ export const ART: Record<string, Placement[]> = {
   i_leap2: [{ art: "frog-leap", cx: 170, by: 94, h: 30, rot: -4 }],
   // the same frog, down in the river
   cam_scene: [{ art: "frog-front-sit", cx: 127, by: 196, h: 66, breathe: "a" }],
+  // the camera hanging in the river (the straps are drawn in the frame; the jar hangs from them)
+  cam_only: [{ art: "camera-jar", cx: 240, by: 140, h: 66, pulse: 0.4 }],
+  friends_cam: [{ art: "camera-jar", cx: 176, by: 121, h: 40 }],
   // four parts slide: the parts, and the frog swinging a camera
   parts: [
     { art: "part-jar", cx: 67, by: 146, h: 40, part: true, pulse: 0 },
