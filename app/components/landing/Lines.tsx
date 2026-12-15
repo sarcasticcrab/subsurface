@@ -91,6 +91,8 @@ const CUE_PATH = "M2 0.5 C2.4 5 1.6 10 2 14 C2.3 16.5 1.8 18.2 2 20.2";
 // the arrowhead: a thin, slightly uneven pen stroke rather than more rice dashes
 const CUE_HEAD = "M0.05 21.65 Q1.05 22.45 2.02 23.4 Q2.95 22.5 4 21.55";
 const CUE_DASHES = riceDashes(CUE_PATH);
+// where the last dash ends, so the arrowhead's point can sit right on it
+const CUE_TIP = Math.max(...(CUE_DASHES[CUE_DASHES.length - 1].match(/-?\d*\.?\d+/g) ?? []).filter((_, i) => i % 2 === 1).map(Number));
 
 /**
  * A nudge to scroll on the first screen: a few dashes appear one at a time going down, then clear from the top,
@@ -111,7 +113,7 @@ export function ScrollCue({ color = "#f2a7c3", height = 100 }: { color?: string;
       {CUE_DASHES.map((d, i) => (
         <path key={i} d={d} fill={color} style={{ animationDelay: `${0.3 * i}s` }} />
       ))}
-      <path d={CUE_HEAD} fill="none" stroke={color} strokeWidth={0.6} strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${0.3 * CUE_DASHES.length}s` }} />
+      <path d={CUE_HEAD} transform={`translate(0 ${(CUE_TIP - 23.4 + 0.1).toFixed(2)})`} fill="none" stroke={color} strokeWidth={0.6} strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${0.3 * CUE_DASHES.length}s` }} />
     </svg>
   );
 }
