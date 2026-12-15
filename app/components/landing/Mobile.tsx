@@ -43,7 +43,7 @@ export function useIsPhone() {
 // how tall each panel's scroll space is, in screen heights. The intro (the frog hops), the camera and the guide stay
 // put for a moment; every other panel just pushes the one before it up and away, with no pause in between
 const PANELS = [
-  { key: "intro", h: 1.3, tone: "light" },
+  { key: "intro", h: 1.15, tone: "light" },
   { key: "cam", h: 1.45, tone: "light" },
   { key: "parts", h: 1, tone: "dark" },
   { key: "guide", h: 1.5, tone: "light" },
@@ -264,16 +264,21 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iframe = pick(iv);
   // then one leap off to the right, in a low arc, clean off the side of the screen
   const away = ease(ramp(iv, 0.42, 0.72));
-  // the river rises as soon as he jumps: the dark background turns into the water colour behind a soft gradient
-  const water = ramp(iv, 0.42, 1);
-  const headFade = 1 - ramp(iv, 0.46, 0.66); // the question goes as the water comes up
+  const headFade = 1; // the question stays and scrolls away with its screen, so there is never an empty screen
+  // the river panel comes straight in as the frog jumps. While it slides up, its top edge is a long soft fade, so the
+  // dark opening screen melts into the water colour (and the rope fades out) instead of meeting it in a hard line
+  const camIn = P("cam").arrive;
+  const edge = camIn < 0.999 ? 16 : 0;
+  const camEdge: CSSProperties = edge
+    ? { WebkitMaskImage: `linear-gradient(to bottom, transparent 0, #000 ${edge.toFixed(1)}svh)`, maskImage: `linear-gradient(to bottom, transparent 0, #000 ${edge.toFixed(1)}svh)` }
+    : {};
   const skipIntro = () => {
     const el = wraps.current.cam;
     if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });
   };
 
   const wrap = (k: Key, h: number, children: ReactNode, style?: CSSProperties, label?: string) => (
-    <div ref={(el) => { wraps.current[k] = el; }} className="m-wrap" style={{ height: reduced ? "100svh" : `${h * 100}svh` }}>
+    <div ref={(el) => { wraps.current[k] = el; }} className="m-wrap" style={{ height: reduced ? "100lvh" : `${h * 100}lvh` }}>
       <section className="m-panel" style={style} aria-label={label}>
         {children}
       </section>
@@ -288,13 +293,6 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {/* ===== intro: the frog hops, then leaps off the top of the screen as you scroll ===== */}
       {wrap("intro", PANELS[0].h, (
         <>
-          {water > 0 && (
-            <div
-              className="m-rise"
-              aria-hidden="true"
-              style={{ transform: `translate3d(0, ${(100 * (1 - water) - 70 * water).toFixed(2)}svh, 0)` }}
-            />
-          )}
           <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
               {away > 0 ? (
@@ -319,9 +317,6 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       {/* ===== build your own underwater camera ===== */}
       {wrap("cam", PANELS[1].h, (
         <>
-          <svg className="m-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 14 C40 4 60 22 100 12 C140 2 160 22 200 12 C240 2 260 22 300 12 C340 2 360 22 400 12 L400 24 L0 24 Z" fill={RIVER_BG} />
-          </svg>
           {STILL_BUBBLES}
           <div className="m-text" style={rise("cam")}>
             <h2 className="ss-head m-head m-head--halo">Build your own <i>underwater camera</i></h2>
@@ -330,7 +325,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           <Line d="M91 -4 C92 30 90 70 91 104 C95 116 91 140 91 160 C93 182 92 194 91 204" t={flow("cam")} />
           {CAM_ART}
         </>
-      ), { background: RIVER_BG, overflow: "visible" }, "Build your own underwater camera")}
+      ), { background: RIVER_BG, ...camEdge }, "Build your own underwater camera")}
 
       {/* ===== four parts ===== */}
       {wrap("parts", PANELS[2].h, (

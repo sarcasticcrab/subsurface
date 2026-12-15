@@ -381,7 +381,7 @@ html:has(.m-root) { min-width: 0; }
 .m-root { background: #2C3328; color: #DCFFC7; }
 .m-wrap { position: relative; }
 .m-root--still .m-panel { position: relative; }
-.m-panel { contain: paint; position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: calc(64px + 5svh) 0 3svh; }
+.m-panel { contain: paint; position: sticky; top: 0; height: 100lvh; overflow: hidden; display: flex; flex-direction: column; padding: calc(64px + 5svh) 0 3svh; }
 .m-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-text { position: relative; z-index: 2; padding: 0 24px; }
 .m-text--center { text-align: center; padding-top: 22svh; }
@@ -403,9 +403,6 @@ html:has(.m-root) { min-width: 0; }
 .m-head--halo { text-shadow: 0 0 4px #24443d, 0 0 8px #24443d, 0 0 14px #24443d; }
 .m-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .m-label { font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 7px; fill: #1b1f1a; }
-/* the river rising up the intro screen as the frog jumps: water colour under a long soft edge */
-.m-rise { position: absolute; left: 0; right: 0; top: 0; height: 170svh; z-index: 0; pointer-events: none; will-change: transform;
-  background: linear-gradient(to bottom, rgba(36, 68, 61, 0) 0%, rgba(36, 68, 61, 0.55) 18%, #24443d 40%, #24443d 100%); }
 .m-wave { position: absolute; left: 0; right: 0; top: -23px; width: 100%; height: 24px; }
 .m-board { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; overflow: hidden; padding-top: 72px; }
 .m-board__row { font-size: clamp(40px, 13vw, 80px); }
