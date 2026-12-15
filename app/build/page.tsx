@@ -3,7 +3,7 @@
 import { useState } from "react";
 import SiteNav from "../components/SiteNav";
 import HopFrog, { CrayonArt } from "../components/HopFrog";
-import { Rule, Section, Step, Note, Code, Diagram, Ext, PartsTable, Specs } from "../components/guide/Guide";
+import { Rule, Section, Step, Note, Code, Diagram, Ext, PartsTable, Specs, OnThisPage } from "../components/guide/Guide";
 
 const LIGHT = "#DCFFC7";
 const PINK = "#f2a7c3";
@@ -61,7 +61,7 @@ export default function BuildPage() {
       {/* Next step */}
       <div className="g-cta">
         <CrayonArt
-          name="guide"
+          name="guide_frog"
           viewBox="140 38 100 156"
           width={190}
           label="A frog in reading glasses holding the build guide"
@@ -83,6 +83,7 @@ export default function BuildPage() {
 function LiteVersion() {
   return (
     <>
+      <OnThisPage items={["The Lite", "Parts", "Before you start", "Wiring and setup", "Assembly"]} />
       <Section label="The Lite" sub="ESP32-CAM">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
           <div className="g-body">
@@ -302,6 +303,7 @@ function LiteVersion() {
 function XLVersion() {
   return (
     <>
+      <OnThisPage items={["The XL", "Parts", "Before you start", "Setting up the Pi", "Assembly", "Worth knowing"]} />
       <Section label="The XL" sub="Raspberry Pi">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
           <div className="g-body">

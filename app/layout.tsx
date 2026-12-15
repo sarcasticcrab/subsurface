@@ -17,13 +17,20 @@ export const metadata: Metadata = {
 // the inner pages are laid out for a wide screen, so phones show them zoomed out to fit
 export const viewport: Viewport = { width: 1200, initialScale: undefined };
 
+// runs before the page paints, so someone who has turned animation off never sees a flash of movement
+// (it reads the same "ss-motion" choice as the nav button in components/Motion.tsx)
+const MOTION_BOOT = `try{var s=localStorage.getItem("ss-motion");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;document.documentElement.dataset.motion=(s?s==="off":r)?"off":"on"}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

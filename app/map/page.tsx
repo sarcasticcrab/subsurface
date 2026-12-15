@@ -123,21 +123,7 @@ export default function MapPage() {
           }
         });
 
-      map.on("click", (e: any) => {
-        const lng = e.lngLat.lng;
-        const lat = e.lngLat.lat;
-        dropPendingPin(map, lng, lat);
-        setPendingLng(lng);
-        setPendingLat(lat);
-        setSelectedObs(null);
-        setSelectedTags([]);
-        setNotes("");
-        setTimeOfDay("");
-        setWeather([]);
-        setTerms({ content: false, data: false });
-        setSubmitted(false);
-        setPanelOpen(true);
-      });
+      map.on("click", (e: any) => startObservation(map, e.lngLat.lng, e.lngLat.lat));
     });
 
     mapRef.current = map;
@@ -246,8 +232,26 @@ export default function MapPage() {
     setSearchResults(data);
   }
 
+  /** Opens the "new observation" panel for a spot on the map, with a pin dropped there. */
+  function startObservation(map: any, lng: number, lat: number) {
+    dropPendingPin(map, lng, lat);
+    setPendingLng(lng);
+    setPendingLat(lat);
+    setSelectedObs(null);
+    setSelectedTags([]);
+    setNotes("");
+    setTimeOfDay("");
+    setWeather([]);
+    setTerms({ content: false, data: false });
+    setSubmitted(false);
+    setPanelOpen(true);
+  }
+
+  // picking a search result goes there and starts an observation at that spot, so the map works without a mouse
   function flyTo(lng: number, lat: number) {
-    mapRef.current?.flyTo({ center: [lng, lat], zoom: 12, duration: 1500 });
+    const still = document.documentElement.dataset.motion === "off";
+    mapRef.current?.flyTo({ center: [lng, lat], zoom: 12, duration: still ? 0 : 1500 });
+    if (mapRef.current) startObservation(mapRef.current, lng, lat);
     setSearchResults([]);
     setSearchQuery("");
   }
@@ -333,6 +337,7 @@ export default function MapPage() {
       <div style={styles.searchWrap}>
         <input
           style={styles.searchInput}
+          aria-label="Search for a place in the UK to add what you found there"
           placeholder="Search a location in the UK…"
           value={searchQuery}
           onChange={e => handleSearch(e.target.value)}
@@ -340,21 +345,25 @@ export default function MapPage() {
         {searchResults.length > 0 && (
           <ul style={styles.searchDropdown}>
             {searchResults.map((r, i) => (
-              <li
-                key={i}
-                style={styles.searchResult}
-                onMouseEnter={e => (e.currentTarget.style.opacity = "1")}
-                onMouseLeave={e => (e.currentTarget.style.opacity = "0.7")}
-                onClick={() => flyTo(parseFloat(r.lon), parseFloat(r.lat))}
-              >
-                {r.display_name}
+              <li key={i}>
+                <button
+                  type="button"
+                  style={{ ...styles.searchResult, display: "block", width: "100%", textAlign: "left", background: "none", border: 0, color: "inherit", font: "inherit" }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = "1")}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = "0.7")}
+                  onFocus={e => (e.currentTarget.style.opacity = "1")}
+                  onBlur={e => (e.currentTarget.style.opacity = "0.7")}
+                  onClick={() => flyTo(parseFloat(r.lon), parseFloat(r.lat))}
+                >
+                  {r.display_name}
+                </button>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div style={styles.hint}>Click anywhere on the map to add what you found</div>
+      <div style={styles.hint}>Click anywhere on the map, or search for a place, to add what you found</div>
 
       <div ref={mapContainer} style={styles.map} />
 
@@ -415,13 +424,15 @@ export default function MapPage() {
               </p>
             )}
 
-            <label style={styles.fieldLabel}>What did you see?</label>
-            <div style={styles.tagGrid}>
+            <p id="f-seen" style={styles.fieldLabel}>What did you see?</p>
+            <div style={styles.tagGrid} role="group" aria-labelledby="f-seen">
               {TAGS.map(t => {
                 const active = selectedTags.includes(t);
                 return (
                   <button
                     key={t}
+                    type="button"
+                    aria-pressed={active}
                     style={active ? styles.tagChipActive : styles.tagChip}
                     onClick={() => toggleTag(t)}
                   >
@@ -431,11 +442,13 @@ export default function MapPage() {
               })}
             </div>
 
-            <label style={styles.fieldLabel}>Time of day</label>
-            <div style={styles.tagGrid}>
+            <p id="f-time" style={styles.fieldLabel}>Time of day</p>
+            <div style={styles.tagGrid} role="group" aria-labelledby="f-time">
               {["Dawn", "Morning", "Midday", "Afternoon", "Dusk", "Night"].map(t => (
                 <button
                   key={t}
+                  type="button"
+                  aria-pressed={timeOfDay === t}
                   style={timeOfDay === t ? styles.tagChipActive : styles.tagChip}
                   onClick={() => setTimeOfDay(prev => prev === t ? "" : t)}
                 >
@@ -444,8 +457,8 @@ export default function MapPage() {
               ))}
             </div>
 
-            <label style={styles.fieldLabel}>Weather</label>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" as const }}>
+            <p id="f-weather" style={styles.fieldLabel}>Weather</p>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" as const }} role="group" aria-labelledby="f-weather">
               {[
                 { label: "Sunny", icon: <SunIcon /> },
                 { label: "Partly cloudy", icon: <PartlyCloudyIcon /> },
@@ -460,6 +473,8 @@ export default function MapPage() {
                 return (
                   <button
                     key={label}
+                    type="button"
+                    aria-pressed={active}
                     title={label}
                     onClick={() => setWeather(prev => prev.includes(label) ? prev.filter(w => w !== label) : [...prev, label])}
                     style={{
@@ -502,15 +517,16 @@ export default function MapPage() {
               })}
             </div>
 
-            <label style={styles.fieldLabel}>Notes</label>
+            <label htmlFor="f-notes" style={styles.fieldLabel}>Notes</label>
             <textarea
+              id="f-notes"
               style={styles.textarea}
               placeholder="Tell us what you saw, like which species, what the water was like, how far you could see and anything unusual…"
               value={notes}
               onChange={e => setNotes(e.target.value)}
             />
 
-            <label style={styles.fieldLabel}>Your footage</label>
+            <label htmlFor="f-footage" style={styles.fieldLabel}>Your footage</label>
             <div style={styles.uploadBox}>
               {uploadedFile ? (
                 <span style={{ fontSize: "0.85rem", fontFamily: "var(--font-archivo), sans-serif", color: LIGHT }}>
@@ -522,6 +538,7 @@ export default function MapPage() {
                 </span>
               )}
               <input
+                id="f-footage"
                 type="file"
                 accept="image/*,video/*"
                 style={styles.fileInput}
@@ -529,7 +546,7 @@ export default function MapPage() {
               />
             </div>
 
-            <label style={styles.fieldLabel}>Before you send it</label>
+            <p style={styles.fieldLabel}>Before you send it</p>
             <div style={styles.termsList}>
               {[
                 { key: "content", text: "This footage is mine, I recorded it from a public place or with the landowner’s permission, and nobody in it can be identified" },

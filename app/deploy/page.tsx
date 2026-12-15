@@ -1,6 +1,6 @@
 import SiteNav from "../components/SiteNav";
 import HopFrog, { CrayonArt } from "../components/HopFrog";
-import { Rule, Section, Block, Note } from "../components/guide/Guide";
+import { Rule, Section, Block, Note, OnThisPage } from "../components/guide/Guide";
 
 export default function DeployPage() {
   return (
@@ -27,6 +27,8 @@ export default function DeployPage() {
           style={{ marginLeft: "auto", marginRight: "4rem" }}
         />
       </header>
+
+      <OnThisPage items={["Staying safe", "Where you’re allowed", "Putting it in", "Looking after the river"]} />
 
       <Rule />
 
