@@ -6,15 +6,34 @@ export function Rule() {
   return <hr className="g-rule" />;
 }
 
+/** "Staying safe" → "staying-safe", for jump links. */
+export const slug = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export function Section({ label, sub, children, id }: { label: ReactNode; sub?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section className="g-section" id={id}>
+    <section className="g-section" id={id ?? (typeof label === "string" ? slug(label) : undefined)}>
       <h2 className="g-label">
         {label}
         {sub && <small>{sub}</small>}
       </h2>
       <div className="g-content">{children}</div>
     </section>
+  );
+}
+
+/** A short list of jump links to each section, so people can see the whole guide at a glance and go straight to a part. */
+export function OnThisPage({ items }: { items: string[] }) {
+  return (
+    <nav className="g-toc" aria-label="On this page">
+      <p className="g-toc__title">On this page</p>
+      <ol>
+        {items.map((label) => (
+          <li key={label}>
+            <a href={`#${slug(label)}`}>{label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
