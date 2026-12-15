@@ -70,6 +70,17 @@ export function StepProgress({ scope }: { scope: string }) {
     return () => window.removeEventListener("ss-steps", update);
   }, [scope]);
 
+  // the bar sticks just under the nav, wherever the nav ends (it grows with the larger-text setting and differs on phones)
+  useEffect(() => {
+    const nav = document.querySelector(".site-nav");
+    if (!nav) return;
+    const set = () => document.documentElement.style.setProperty("--nav-h", `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, []);
+
   if (!steps.length) return null;
   const doneCount = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);
@@ -92,7 +103,7 @@ export function StepProgress({ scope }: { scope: string }) {
       </p>
       {next ? (
         <a className="g-progress__next" href={`#${next.id}`}>
-          {started ? "Pick up where you left off" : "Start at step 1"}: {next.title} →
+          {started ? "Pick up where you left off:" : "Start with"} {next.title} →
         </a>
       ) : (
         <p className="g-progress__next">All done. Time to leak-test it and get it in the water.</p>

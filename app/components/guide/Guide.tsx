@@ -50,7 +50,7 @@ export function Block({ title, children }: { title?: ReactNode; children: ReactN
 export function Step({ num, title, children }: { num: string; title: string; children: ReactNode }) {
   const id = `step-${num}-${slug(title)}`;
   return (
-    <div className="g-step g-body" id={id} data-title={`Step ${num}, ${title.toLowerCase()}`}>
+    <div className="g-step g-body" id={id} data-title={`Step ${num}, ${title.charAt(0).toLowerCase()}${title.slice(1)}`}>
       <span className="g-step-num" aria-hidden="true">{num}</span>
       <h3 className="g-step-title">
         <span className="sr-only">Step {num}: </span>

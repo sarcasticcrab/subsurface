@@ -5,7 +5,7 @@ import SiteNav from "../SiteNav";
 import { ArtImage, ArtLayer, CrayonDefs, Fg } from "./Frame";
 import { FRAMES } from "./frames";
 import { ART, DESK, artSrc, preloadIntro, type Placement } from "./art";
-import { RiceLine, ScrollCue } from "./Lines";
+import { ArrowLine, RiceLine, ScrollCue } from "./Lines";
 import { RiverBubbles } from "./Water";
 
 /*
@@ -132,16 +132,9 @@ function Line({ d, t, color = PINK_LINE, arrow }: { d: string; t: number; color?
     k += 2;
     return `${x} ${y}`;
   });
-  const tip = arrow ? fit(arrow[0], arrow[1]) : null;
   return (
     <svg ref={ref} className="m-line" viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <RiceLine d={shaped} t={t} fill={color} />
-      {arrow && tip && t > 0.97 && (
-        <g transform={`translate(${tip[0]} ${tip[1]}) rotate(${arrow[2]})`}>
-          <RiceLine d="M-4.5 -3.4 L0 0" fill={color} single />
-          <RiceLine d="M-4.5 3.4 L0 0" fill={color} single />
-        </g>
-      )}
+      {arrow ? <ArrowLine d={shaped} t={t} fill={color} rot={arrow[2]} /> : <RiceLine d={shaped} t={t} fill={color} />}
     </svg>
   );
 }
