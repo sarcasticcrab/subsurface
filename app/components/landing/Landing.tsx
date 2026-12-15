@@ -430,8 +430,23 @@ function MiniHop({ p }: { p: number }) {
 
 /** Reduced-motion version: the six readable slides as still, stacked screens. */
 function StillLanding() {
-  const slide = (frame: string, label: string, children: ReactNode, bg?: string) => (
-    <section className="ss-still" aria-label={label} style={{ background: bg }}>
+  // the nav floats over the slides exactly as it does in the animated version (so switching animation off doesn't
+  // shift anything), and turns dark while a pink slide is behind it
+  const [navTone, setNavTone] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const onScroll = () => {
+      const pink = [...document.querySelectorAll<HTMLElement>("[data-tone='dark']")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= 40 && r.bottom > 40;
+      });
+      setNavTone(pink ? "dark" : "light");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const slide = (frame: string, label: string, children: ReactNode, bg?: string, tone?: "dark") => (
+    <section className="ss-still" aria-label={label} style={{ background: bg }} data-tone={tone}>
       <Frame name={frame} />
       {children}
     </section>
@@ -439,9 +454,12 @@ function StillLanding() {
   return (
     <main className="ss-root">
       <CrayonDefs />
-      <SiteNav noTagline fixed={false} />
+      <SiteNav tone={navTone} />
       {slide("i_sit", "What's in our rivers?", (
-        <Headline as="h1" style={{ top: "17%", left: 0, right: 0, textAlign: "center" }}>What&apos;s in our <i>rivers?</i></Headline>
+        <>
+          <Headline as="h1" style={{ top: "17%", left: 0, right: 0, textAlign: "center" }}>What&apos;s in our <i>rivers?</i></Headline>
+          <p className="ss-scroll-hint" style={{ top: "33%" }}>Scroll to find out</p>
+        </>
       ))}
       {slide("cam_scene", "Build your own underwater camera", (
         <>
@@ -458,14 +476,14 @@ function StillLanding() {
             <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
           </div>
         </>
-      ))}
+      ), undefined, "dark")}
       {slide("guide", "Follow the step-by-step guide", (
         <>
           <Frame name="mf_sit" />
           <Headline tone="cream" style={{ top: "9%", left: "5%", width: "42%" }}>Follow the <i>step-by-step guide</i></Headline>
         </>
       ))}
-      <section className="ss-still ss-still--band" aria-label="Price and age">
+      <section className="ss-still ss-still--band" aria-label="Price and age" data-tone="dark">
         <p className="ss-board__row" style={{ justifyContent: "center" }}><span><FrogFace /> Build from as little as 15 quid</span></p>
         <p className="ss-board__row ss-board__row--outline" style={{ justifyContent: "center" }}><span>Suitable from ages 10+ <FrogFace /></span></p>
       </section>
