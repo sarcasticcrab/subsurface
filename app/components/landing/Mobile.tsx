@@ -59,7 +59,7 @@ type Prog = { arrive: number; stay: number };
 // the stop-motion intro, by how far through the intro you've scrolled
 // (on phones the frog leaps straight off the screen: no splash, and no coming towards you)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.12, "i_crouch"], [0.22, "i_hop"], [0.34, "i_land"], [0.46, "i_crouch"], [0.56, "i_leap1"],
+  [0, "i_sit"], [0.2, "i_crouch"], [0.4, "i_leap1"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -265,7 +265,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iframe = pick(iv);
   // then it carries on up and away, the same size, until it's off the top right of the screen
   const away = ease(ramp(iv, 0.6, 1.15)); // just off screen as the river starts to come up
-  const headFade = 1 - ramp(iv, 0.1, 0.2);
+  const headFade = 1 - ramp(iv, 0.62, 0.8); // the question stays up until the frog has gone
   const skipIntro = () => {
     const el = wraps.current.cam;
     if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: "auto" });

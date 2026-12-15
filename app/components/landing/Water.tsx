@@ -71,17 +71,6 @@ const DROPS: Drop[] = (() => {
   return out;
 })();
 
-type Run = { x: number; y0: number; len: number; w: number; dur: number; surges: number; phase: number; delay: number };
-
-const RUNS: Run[] = [
-  { x: 70, y0: 34, len: 104, w: 2.6, dur: 2600, surges: 3, phase: 0.4, delay: 260 },
-  { x: 141, y0: 8, len: 150, w: 3.4, dur: 2300, surges: 4, phase: 1.7, delay: 120 },
-  { x: 221, y0: 40, len: 118, w: 2.9, dur: 3000, surges: 3, phase: 2.9, delay: 420 },
-];
-
-/** Where a running drip's trail sits at height y. Fixed in space, so the trail never moves. */
-const trailX = (run: Run, y: number) => run.x + 1.4 * Math.sin(y * 0.06 + run.phase) + 0.6 * Math.sin(y * 0.17 + run.phase * 2);
-
 function DropShape({ d, k }: { d: Drop; k: number }) {
   const r = d.r * k;
   if (r < 0.05) return null;
@@ -111,34 +100,6 @@ export function LensWater({ ms }: { ms: number }) {
           const t = clamp((ms - d.delay) / 160);
           const k = t < 1 ? t * (1.18 - 0.18 * t) : 1;
           return <DropShape key={i} d={d} k={k} />;
-        })}
-        {RUNS.map((run, i) => {
-          const t = clamp((ms - run.delay) / run.dur);
-          // stick-slip: the drip hangs, surges, hangs again, never goes backwards
-          const f = t - Math.sin(2 * Math.PI * run.surges * t) / (2 * Math.PI * run.surges);
-          const head = run.y0 + run.len * f;
-          const pts: string[] = [];
-          for (let y = run.y0; y <= head; y += 2) pts.push(`${trailX(run, y).toFixed(2)},${y.toFixed(2)}`);
-          const hx = trailX(run, head);
-          const grow = clamp((ms - run.delay + 200) / 200);
-          const hr = run.w * (0.75 + 0.25 * grow);
-          return (
-            <g key={i}>
-              {pts.length > 1 && (
-                <>
-                  <polyline points={pts.join(" ")} stroke={WATER} strokeOpacity=".26" strokeWidth={run.w * 0.95} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  <polyline points={pts.join(" ")} stroke="#fff" strokeOpacity=".22" strokeWidth={run.w * 0.22} fill="none" strokeLinecap="round" transform="translate(-0.5 0)" />
-                </>
-              )}
-              {/* the bead at the front of the run, a little fatter than its trail */}
-              <g transform={`translate(${hx} ${head})`}>
-                <ellipse cx={0.3} cy={0.5} rx={hr} ry={hr * 1.15} fill="#0d201c" fillOpacity=".18" />
-                <path d={`M 0 ${-hr * 2.1} C ${hr * 0.45} ${-hr * 1.2} ${hr} ${-hr * 0.5} ${hr} 0 A ${hr} ${hr * 1.1} 0 0 1 ${-hr} 0 C ${-hr} ${-hr * 0.5} ${-hr * 0.45} ${-hr * 1.2} 0 ${-hr * 2.1} Z`} fill={WATER} fillOpacity=".3" />
-                <ellipse cx={0} cy={hr * 0.4} rx={hr * 0.65} ry={hr * 0.4} fill="#e9fff8" fillOpacity=".3" />
-                <circle cx={-hr * 0.35} cy={-hr * 0.35} r={Math.max(0.3, hr * 0.22)} fill="#fff" fillOpacity=".9" />
-              </g>
-            </g>
-          );
         })}
       </g>
     </svg>
@@ -231,7 +192,7 @@ export function Waterline({ pts, w, h }: { pts: [number, number][]; w: number; h
     <svg viewBox={`0 0 ${w / k} ${h / k}`} className="ss-fill" aria-hidden="true">
       <g filter="url(#crayon3)">
         <rect width={w / k} height={h / k} fill="none" />
-        <path d={d} stroke="#bfe9e2" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <path d={d} stroke="#bfe9e2" strokeWidth="1.2" fill="none" strokeLinecap="round" />
       </g>
     </svg>
   );

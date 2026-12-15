@@ -50,8 +50,8 @@ const GUIDE_BG = "#2b1b12";
 
 // stop-motion intro, by scroll position (screens), up to the moment it hits the water
 const INTRO: [number, string][] = [
-  [0, "i_sit"], [0.06, "i_crouch"], [0.1, "i_hop"], [0.16, "i_land"], [0.22, "i_crouch"],
-  [0.27, "i_leap1"], [0.36, "i_leap2"],
+  // one jump: it sits, crouches, then leaps for the water
+  [0, "i_sit"], [0.14, "i_crouch"], [0.27, "i_leap1"], [0.36, "i_leap2"],
 ];
 // the splash itself plays on the clock once it starts, so it always lands in one go
 const SPLASH: [number, string][] = [[0, "i_bang0"], [70, "i_bang1"], [150, "i_bang2"], [250, "i_bang3"]];
@@ -177,7 +177,7 @@ export default function Landing() {
   const iframe = !splashing ? pick(INTRO, u) : pick(SPLASH, splashMs);
   const introVis = rise < 1;
   const wave = rise > 0 && rise < 1 ? wavePoints(rise, underMs, vp.w, vp.h) : null;
-  const headFade = 1 - ramp(u, 0.2, 0.28);
+  const headFade = 1 - ramp(u, T.splash, T.splash + 0.05); // the question stays up until the splash
 
   // ---------- camera slide ----------
   const camVis = riverOn;
@@ -211,7 +211,7 @@ export default function Landing() {
 
   // ---------- map ----------
   const mapVis = u > T.mapIn;
-  const mapLine = ramp(u, T.mapIn + 0.15, T.mapHold + 0.3);
+  const mapLine = ramp(u, T.mapIn, T.mapHold + 0.3);
 
   // each slide shows the middle of the 320x200 picture, trimmed to fit the screen: halfH is half the height you can see.
   // the bend from the guide floor runs off the bottom of that slide, and the banner slide below starts with the same
@@ -266,7 +266,7 @@ export default function Landing() {
               <Headline style={{ top: "13%", left: "5%", transform: `translateX(${camTextX}%)` }}>
                 Build<br />your own<br /><i className="nowrap">underwater camera</i>
               </Headline>
-              <DrawLine id="cam" d="M16 112 C50 109 90 114 120 112" t={camLine} color={PINK_LINE} arrow={[120, 112, -3]} />
+              <DrawLine id="cam" d="M16 112 C50 109 90 114 130 112 C155 111 172 113 188 112" t={camLine} color={PINK_LINE} arrow={[188, 112, -2]} />
               <span className="btn btn-text" style={{ position: "absolute", left: "5%", top: "61%", opacity: camLine }}>keep scrolling ↓</span>
             </Layer>
           )}
@@ -289,7 +289,7 @@ export default function Landing() {
                     <h2 className="ss-head ss-head--dark" style={{ position: "static" }}>Four parts</h2>
                     <a className="btn btn-skip btn-skip--dark" href="/build">skip to the build →</a>
                   </div>
-                  <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 178 C140 180 200 175 250 178 C270 179 286 177 298 178" t={partsLine} color={CORAL} arrow={[298, 178, 0]} />
+                  <DrawLine id="parts" d="M-4 120 C20 150 40 177 84 178 C140 180 200 175 250 178 C270 179 300 177 324 178" t={partsLine} color={CORAL} />
                 </div>
               )}
               {guideX < 100 && (
@@ -302,7 +302,7 @@ export default function Landing() {
                     <span className="nowrap">Follow the</span><br /><i className="nowrap">step-by-step guide</i>
                   </Headline>
                   <a className="btn btn-skip btn-skip--cream" href="/build" style={{ position: "absolute", left: "5%", top: "40%" }}>skip to the build →</a>
-                  <DrawLine id="guide" d="M-4 177 C40 180 90 175 140 178 C170 180 194 176 214 178" t={guideLine} color={PINK_LINE} />
+                  <DrawLine id="guide" d="M-4 178 C40 180 90 175 140 178 C170 180 194 176 214 178" t={guideLine} color={PINK_LINE} />
                   <DrawLine id="guide-down" d={BEND} t={guideDown} color={PINK_LINE} />
                 </div>
               )}
@@ -339,7 +339,7 @@ export default function Landing() {
             <Layer style={{ transform: `translateY(${100 * (1 - toFriends) - 100 * toMap}%)` }} label="Film what's really going on under the surface">
               <Frame name="friends" />
               {/* the line runs behind the camera */}
-              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.1, T.friendsOut)} color={PINK_LINE} arrow={[24, 178, 90]} />
+              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 190 L24 260" t={ramp(u, T.friendsHold + 0.1, T.friendsOut)} color={PINK_LINE} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>
                 Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i>
@@ -356,7 +356,7 @@ export default function Landing() {
                 Upload and map <i style={{ color: "#e8a04a" }}>what you find</i>
               </Headline>
               {/* carries on down the left from the slide above, then along the floor to the button */}
-              <DrawLine id="map" d="M24 26 C21 60 27 100 24 140 C22 164 38 173 62 171 C90 169 115 174 142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
+              <DrawLine id="map" d="M24 -60 L24 26 C21 60 27 100 24 140 C22 164 38 173 62 171 C90 169 115 174 142 172" t={mapLine} color={PINK_LINE} arrow={[142, 172, 0]} />
               {/* centred between the table legs: the desk drawing is centred on x 178 of the 320-wide frame */}
               <a href="/build" className="btn btn-cta ss-hop" key={k("map") + "c"} style={{ position: "absolute", left: "calc(50% + 18 * max(100vw / 320, 100vh / 200))", top: "calc(50% + 72 * max(100vw / 320, 100vh / 200))", transform: "translate(-50%, -50%)" }}>
                 Let&apos;s hop to it →
