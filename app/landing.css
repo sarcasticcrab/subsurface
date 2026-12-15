@@ -396,6 +396,9 @@ html:has(.m-root) { min-width: 0; }
 .m-art__over { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .m-art--bleed > svg { overflow: visible; }
+/* the crayon texture filter is the one thing that made phones stutter when scrolling (measured), so phones draw the
+   lines without it */
+.m-root [filter] { filter: none !important; }
 /* the rope runs up behind the headline: a soft halo in the river colour lets it pass behind the letters cleanly */
 .m-head--halo { text-shadow: 0 0 4px #24443d, 0 0 8px #24443d, 0 0 14px #24443d; }
 .m-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
