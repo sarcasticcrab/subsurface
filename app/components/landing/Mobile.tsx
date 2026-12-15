@@ -43,7 +43,7 @@ export function useIsPhone() {
 // how tall each panel's scroll space is, in screen heights. The intro (the frog hops), the camera and the guide stay
 // put for a moment; every other panel just pushes the one before it up and away, with no pause in between
 const PANELS = [
-  { key: "intro", h: 1.15, tone: "light" },
+  { key: "intro", h: 1, tone: "light" },
   { key: "cam", h: 1.45, tone: "light" },
   { key: "parts", h: 1, tone: "dark" },
   { key: "guide", h: 1.5, tone: "light" },
@@ -57,9 +57,9 @@ type Key = (typeof PANELS)[number]["key"];
 type Prog = { arrive: number; stay: number };
 
 // the stop-motion intro, by how far through the intro you've scrolled
-// (on phones the frog leaps straight off the screen: no splash, and no coming towards you)
+// (on phones the page never stops: the frog sits, crouches and leaps off to the right while the page scrolls on)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.2, "i_crouch"], [0.4, "i_leap1"],
+  [0, "i_sit"], [0.07, "i_crouch"], [0.16, "i_leap1"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -263,7 +263,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
   // then one leap off to the right, in a low arc, clean off the side of the screen
-  const away = ease(ramp(iv, 0.42, 0.72));
+  const away = ease(ramp(iv, 0.18, 0.5));
   const headFade = 1; // the question stays and scrolls away with its screen, so there is never an empty screen
   // the river panel comes straight in as the frog jumps. While it slides up, its top edge is a long soft fade, so the
   // dark opening screen melts into the water colour (and the rope fades out) instead of meeting it in a hard line
@@ -303,7 +303,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
             </g>
           </svg>
           {/* the dashed line starts from the "scroll to find out" arrow and leads the way down to the next screen */}
-          <Line d="M50 97 C51 108 56 116 64 126 C78 144 91 168 91 204" t={ramp(iv, 0.04, 0.5)} />
+          <Line d="M50 97 C51 108 56 116 64 126 C78 144 91 168 91 204" t={ramp(iv, 0.02, 0.3)} />
           <div className="m-text m-text--center" style={{ opacity: headFade }}>
             <h1 className="ss-head m-head">What&apos;s in our <i>rivers?</i></h1>
             <p className="m-hint">Scroll to find out<ScrollCue height={80} /></p>
