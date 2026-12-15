@@ -1,6 +1,6 @@
 import SiteNav from "../components/SiteNav";
 import HopFrog, { CrayonArt } from "../components/HopFrog";
-import { Rule, Section, Block, Note, OnThisPage } from "../components/guide/Guide";
+import { Rule, Section, Block, Note, OnThisPage, BeforeYouStart } from "../components/guide/Guide";
 
 export default function DeployPage() {
   return (
@@ -28,6 +28,18 @@ export default function DeployPage() {
         />
       </header>
 
+      <BeforeYouStart
+        facts={[
+          ["Time", "30 minutes to leak-test at home, then a few hours at most in the water"],
+          ["Who", "Never on your own: take at least one other person"],
+          ["Where", "Somewhere you’re allowed to be, like a canal towpath or public footpath"],
+          ["Cost", "Nothing, once you’ve built the camera"],
+        ]}
+        needTitle="Take with you"
+        need={["Wellies that come above the ankle", "Waterproof or nitrile gloves", "Long sleeves and long trousers", "Rope to tie the camera to something fixed", "Your phone, charged"]}
+        stopsTitle="Before you leave home"
+        stops={["Leak-test the sealed jar in a bowl of water for 30 minutes", "Check the water quality on Swimfo or the Surfers Against Sewage map", "Check you’re allowed to use the bank, or ask the landowner", "Decide when you’ll pull the camera out"]}
+      />
       <OnThisPage items={["Staying safe", "Where you’re allowed", "Putting it in", "Looking after the river"]} />
 
       <Rule />

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import SiteNav from "../components/SiteNav";
 import HopFrog, { CrayonArt } from "../components/HopFrog";
-import { Rule, Section, Step, Note, Code, Diagram, Ext, PartsTable, Specs, OnThisPage } from "../components/guide/Guide";
+import { Rule, Section, Step, Note, Code, Diagram, Ext, PartsTable, Specs, OnThisPage, BeforeYouStart } from "../components/guide/Guide";
+import { StepProgress } from "../components/guide/Progress";
 
 const LIGHT = "#DCFFC7";
 const PINK = "#f2a7c3";
@@ -82,8 +83,19 @@ export default function BuildPage() {
 
 function LiteVersion() {
   return (
-    <>
+    <div data-steps="lite">
+      <BeforeYouStart
+        facts={[
+          ["Time", "About an hour to set up, then an afternoon to put together"],
+          ["Cost", "About £15"],
+          ["How hard", "Beginner friendly, with no soldering"],
+          ["Steps", "8, split into two parts"],
+        ]}
+        need={["A computer with a USB port", "A drill with a 4mm bit", "A small flathead screwdriver", "Safety glasses and gloves", "A bowl of water for the leak test"]}
+        stops={["After step 03, once the camera is set up and you've found its address", "After step 06, once it's wired up, before you close the jar", "Before the leak test, which takes 30 minutes on its own"]}
+      />
       <OnThisPage items={["The Lite", "Parts", "Before you start", "Wiring and setup", "Assembly"]} />
+      <StepProgress scope="lite" />
       <Section label="The Lite" sub="ESP32-CAM">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
           <div className="g-body">
@@ -294,7 +306,7 @@ function LiteVersion() {
           </p>
         </Step>
       </Section>
-    </>
+    </div>
   );
 }
 
@@ -302,8 +314,19 @@ function LiteVersion() {
 
 function XLVersion() {
   return (
-    <>
+    <div data-steps="xl">
+      <BeforeYouStart
+        facts={[
+          ["Time", "An evening setting up the Pi, then a weekend to put together"],
+          ["Cost", "About £45 for the core kit"],
+          ["How hard", "Some confidence with a computer and cutting a cable"],
+          ["Steps", "9, split into two parts"],
+        ]}
+        need={["A laptop and a microSD card reader", "A drill with 4mm and 12mm bits", "Wire cutters to cut the tether's 5V wire", "Safety glasses and gloves", "A bowl of water for the leak test"]}
+        stops={["After step 05, once the Pi records video on its own", "After step 07, once everything's fitted in the jar", "Before the leak test, which takes 30 minutes on its own"]}
+      />
       <OnThisPage items={["The XL", "Parts", "Before you start", "Setting up the Pi", "Assembly", "Worth knowing"]} />
+      <StepProgress scope="xl" />
       <Section label="The XL" sub="Raspberry Pi">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: "3rem", alignItems: "start" }}>
           <div className="g-body">
@@ -582,6 +605,6 @@ function XLVersion() {
           <li><strong>VPNs.</strong>{" "}Turn off any VPN on your laptop before you connect, because it can get in the way of the USB network connection.</li>
         </ul>
       </Section>
-    </>
+    </div>
   );
 }

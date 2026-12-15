@@ -4,6 +4,10 @@ import "./landing.css";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/patrick-hand/400.css";
+// the easy-read font, only used when someone switches it on in the comfort settings
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource/atkinson-hyperlegible/400-italic.css";
 
 export const metadata: Metadata = {
   title: "Subsurface",
@@ -17,9 +21,9 @@ export const metadata: Metadata = {
 // the inner pages are laid out for a wide screen, so phones show them zoomed out to fit
 export const viewport: Viewport = { width: 1200, initialScale: undefined };
 
-// runs before the page paints, so someone who has turned animation off never sees a flash of movement
-// (it reads the same "ss-motion" choice as the nav button in components/Motion.tsx)
-const MOTION_BOOT = `try{var s=localStorage.getItem("ss-motion");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;document.documentElement.dataset.motion=(s?s==="off":r)?"off":"on"}catch(e){}`;
+// runs before the page paints, so the comfort settings (components/Motion.tsx) are in place from the first frame:
+// no flash of movement, colour or text size for someone who has changed them
+const MOTION_BOOT = `try{var d=document.documentElement.dataset,g=function(k){return localStorage.getItem(k)};var s=g("ss-motion");var r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.motion=(s?s==="off":r)?"off":"on";d.calm=g("ss-calm")||"off";d.text=g("ss-text")||"normal";d.font=g("ss-font")||"normal"}catch(e){}`;
 
 export default function RootLayout({
   children,

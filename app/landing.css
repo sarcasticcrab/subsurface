@@ -101,7 +101,45 @@
   font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
   color: inherit; background: transparent; border: 1.5px solid currentColor; border-radius: 999px; cursor: pointer; opacity: 0.88;
 }
-.motion-toggle:hover { opacity: 1; }
+.motion-toggle:hover, .motion-toggle[aria-expanded="true"] { opacity: 1; }
+.motion-toggle.is-set { background: rgba(242,167,195,0.18); }
+
+/* The comfort settings panel */
+.comfort { position: relative; }
+.comfort__panel {
+  position: absolute; right: 0; top: calc(100% + 10px); width: 320px; z-index: 200;
+  background: #1f2422; color: #DCFFC7; border: 1.5px solid rgba(220,255,199,0.25); border-radius: 18px;
+  padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); text-transform: none; letter-spacing: 0;
+}
+.comfort__title { margin: 0 0 8px; font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 15px; }
+.comfort__row {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+  background: transparent; color: inherit; border: 0; border-top: 1px solid rgba(220,255,199,0.12); padding: 12px 2px;
+}
+.comfort__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.comfort__label { font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 15px; }
+.comfort__hint { font-family: var(--font-archivo), sans-serif; font-size: 13px; line-height: 1.35; opacity: 0.8; }
+.comfort__switch { flex: none; width: 40px; height: 24px; border-radius: 999px; background: rgba(220,255,199,0.2); position: relative; }
+.comfort__switch span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #DCFFC7; }
+.comfort__row[aria-checked="true"] .comfort__switch { background: #99C555; }
+.comfort__row[aria-checked="true"] .comfort__switch span { left: 19px; background: #1b1f1a; }
+.comfort__note { margin: 6px 0 0; font-family: var(--font-archivo), sans-serif; font-size: 12px; opacity: 0.7; }
+
+/* Calm colours: softer pictures, and the crayon grain and wobble taken off the drawings */
+html[data-calm="on"] g[filter], html[data-calm="on"] [filter="url(#crayon3)"] { filter: none !important; }
+html[data-calm="on"] .ss-fill, html[data-calm="on"] .m-fill, html[data-calm="on"] .m-art, html[data-calm="on"] main img { filter: saturate(0.6) brightness(0.97); }
+html[data-calm="on"] .ss-head i, html[data-calm="on"] .g-title i { color: #d9b3c2; }
+
+/* Larger text: a step up everywhere, with roomier lines on the guide pages */
+html[data-text="large"] { font-size: 112.5%; }
+html[data-text="large"] .guide p, html[data-text="large"] .guide li, html[data-text="large"] .guide td { line-height: 1.85; }
+html[data-text="large"] .ss-head { font-size: clamp(50px, 7vw, 160px); }
+
+/* Easy-read font: every typeface on the site swaps to Atkinson Hyperlegible */
+html[data-font="readable"] {
+  --font-archivo: 'Atkinson Hyperlegible'; --font-serif-accent: 'Atkinson Hyperlegible'; --font-hand: 'Atkinson Hyperlegible';
+}
+html[data-font="readable"] .ss-head, html[data-font="readable"] .page-title, html[data-font="readable"] .g-title { font-weight: 700; letter-spacing: 0; }
 
 /* Turning animation off (nav button or the device's own setting) stops everything that loops */
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
@@ -380,3 +418,35 @@ html:has(.m-root) { min-width: 0; }
 .g-toc a::before { content: counter(toc) ". "; color: #f2a7c3; }
 .g-toc a:hover { border-color: #DCFFC7; }
 .g-section { scroll-margin-top: 6rem; }
+
+/* "At a glance" card at the top of each guide */
+.g-start { margin: 0 4rem 2.5rem; padding: 1.75rem 2rem 2rem; border: 2px solid rgba(220,255,199,0.18); border-radius: 22px; background: rgba(220,255,199,0.04); font-family: var(--font-archivo), sans-serif; }
+.g-start__title { margin: 0 0 1.25rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #99C555; }
+.g-start__facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 0 0 1.75rem; }
+.g-start__facts dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #f2a7c3; margin-bottom: 0.35rem; }
+.g-start__facts dd { margin: 0; font-size: 1.05rem; line-height: 1.4; color: #DCFFC7; }
+.g-start__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding-top: 1.5rem; border-top: 1.5px dashed rgba(242,167,195,0.4); }
+.g-start__cols h3 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 700; color: #DCFFC7; }
+.g-start__cols ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.98rem; line-height: 1.45; color: #DCFFC7; opacity: 0.9; }
+
+/* Ticking off steps, and the progress bar that follows you down the guide */
+.g-done {
+  justify-self: start; align-self: flex-start; width: max-content;
+  display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.25rem; padding: 7px 16px 7px 8px; cursor: pointer;
+  font-family: var(--font-archivo), sans-serif; font-weight: 700; font-size: 0.9rem; color: #DCFFC7;
+  background: transparent; border: 1.5px solid rgba(220,255,199,0.35); border-radius: 999px;
+}
+.g-done__box { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid currentColor; display: inline-grid; place-items: center; font-size: 14px; line-height: 1; }
+.g-done.is-done { background: #99C555; border-color: #99C555; color: #1b1f1a; }
+.g-progress {
+  position: sticky; top: 96px; z-index: 50; margin: 0 4rem 2rem; padding: 0.9rem 1.25rem; border-radius: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; background: #232920; border: 1.5px solid rgba(220,255,199,0.14);
+  font-family: var(--font-archivo), sans-serif;
+}
+.g-progress__bar { flex: 1 0 100%; height: 6px; border-radius: 999px; background: rgba(220,255,199,0.12); overflow: hidden; }
+.g-progress__bar span { display: block; height: 100%; background: #99C555; border-radius: 999px; transition: width 0.3s ease; }
+.g-progress__count { margin: 0; font-weight: 700; font-size: 0.9rem; color: #DCFFC7; }
+.g-progress__next { margin: 0; font-size: 0.9rem; color: #f2a7c3; text-decoration: none; }
+.g-progress__next:hover { text-decoration: underline; }
+.g-progress__reset { margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; font-size: 0.8rem; color: #DCFFC7; opacity: 0.7; text-decoration: underline; }
+.g-step { scroll-margin-top: 13rem; }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { StepDone } from "./Progress";
 
 /** Shared building blocks for the Build, Deploy and Terms pages. Styles live in landing.css (.g-*). */
 
@@ -47,15 +48,49 @@ export function Block({ title, children }: { title?: ReactNode; children: ReactN
 }
 
 export function Step({ num, title, children }: { num: string; title: string; children: ReactNode }) {
+  const id = `step-${num}-${slug(title)}`;
   return (
-    <div className="g-step g-body">
+    <div className="g-step g-body" id={id} data-title={`Step ${num}, ${title.toLowerCase()}`}>
       <span className="g-step-num" aria-hidden="true">{num}</span>
       <h3 className="g-step-title">
         <span className="sr-only">Step {num}: </span>
         {title}
       </h3>
-      <div className="g-step-body">{children}</div>
+      <div className="g-step-body">
+        {children}
+        <StepDone id={id} title={`Step ${num}, ${title}`} />
+      </div>
     </div>
+  );
+}
+
+/**
+ * "Before you start": the whole task at a glance (how long, how hard, what you need, where you can stop) so nobody
+ * has to read the entire guide to find out if they can do it today.
+ */
+export function BeforeYouStart({ facts, need, stops, needTitle = "You’ll need", stopsTitle = "Good places to stop" }: { facts: [string, string][]; need: string[]; stops: string[]; needTitle?: string; stopsTitle?: string }) {
+  return (
+    <section className="g-start" aria-labelledby="g-start-title">
+      <h2 className="g-start__title" id="g-start-title">At a glance</h2>
+      <dl className="g-start__facts">
+        {facts.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="g-start__cols">
+        <div>
+          <h3>{needTitle}</h3>
+          <ul>{need.map((n) => <li key={n}>{n}</li>)}</ul>
+        </div>
+        <div>
+          <h3>{stopsTitle}</h3>
+          <ul>{stops.map((n) => <li key={n}>{n}</li>)}</ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
