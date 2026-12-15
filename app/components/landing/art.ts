@@ -82,7 +82,7 @@ export const ART: Record<string, Placement[]> = {
   // the same frog, down in the river
   cam_scene: [{ art: "frog-front-sit", cx: 127, by: 196, h: 66, breathe: "a" }],
   // the camera hanging in the river (the straps are drawn in the frame; the jar hangs from them)
-  cam_only: [{ art: "camera-jar", cx: 240, by: 140, h: 66 }],
+  cam_only: [{ art: "camera-jar", cx: 240, by: 125, h: 51 }],
   friends_cam: [{ art: "camera-jar", cx: 176, by: 121, h: 40 }],
   // four parts slide: the parts, and the frog swinging a camera
   parts: [

@@ -266,7 +266,7 @@ export default function Landing() {
               <Headline style={{ top: "13%", left: "5%", transform: `translateX(${camTextX}%)` }}>
                 Build<br />your own<br /><i className="nowrap">underwater camera</i>
               </Headline>
-              <DrawLine id="cam" d="M16 112 C50 109 90 114 130 112 C155 111 172 113 188 112" t={camLine} color={PINK_LINE} arrow={[188, 112, -2]} />
+              <DrawLine id="cam" d="M16 112 C50 109 90 114 130 112 C155 111 175 113 198 110" t={camLine} color={PINK_LINE} arrow={[198, 110, -3]} />
               <span className="btn btn-text" style={{ position: "absolute", left: "5%", top: "61%", opacity: camLine }}>keep scrolling ↓</span>
             </Layer>
           )}

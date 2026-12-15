@@ -71,7 +71,7 @@ export const FRAMES: Record<string, FrameLayers> = {
 "cam_only": {
 "bg": null,
 "back": "",
-"fg": "<g transform=\"translate(240 98) scale(1.45)\"><path d=\"M-2 -220 Q-6 -180 -2 -140 Q2 -100 -2 -62\" stroke=\"#2f6fd6\" stroke-width=\"4\" fill=\"none\"></path><path d=\"M2 -220 Q6 -180 2 -140 Q-2 -100 2 -62\" stroke=\"#e8434f\" stroke-width=\"4\" fill=\"none\"></path><path d=\"M-3 -62 L-26 -14 M-1 -62 L-14 -16\" stroke=\"#2f6fd6\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M1 -62 L14 -16 M3 -62 L27 -14\" stroke=\"#e8434f\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"></path><circle cx=\"0\" cy=\"-64\" r=\"4\" fill=\"#2f6fd6\"></circle></g>",
+"fg": "<g transform=\"translate(240 98) scale(1.45)\"><path d=\"M-2 -220 Q-6 -180 -2 -140 Q2 -100 -2 -62\" stroke=\"#2f6fd6\" stroke-width=\"4\" fill=\"none\"></path><path d=\"M2 -220 Q6 -180 2 -140 Q-2 -100 2 -62\" stroke=\"#e8434f\" stroke-width=\"4\" fill=\"none\"></path><path d=\"M-3 -62 L-21 -14 M-1 -62 L-11 -16\" stroke=\"#2f6fd6\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M1 -62 L11 -16 M3 -62 L21 -14\" stroke=\"#e8434f\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"></path><circle cx=\"0\" cy=\"-64\" r=\"4\" fill=\"#2f6fd6\"></circle></g>",
 "top": ""
 },
 "parts": {
