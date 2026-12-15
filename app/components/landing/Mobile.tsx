@@ -40,25 +40,26 @@ export function useIsPhone() {
   return phone;
 }
 
-// how tall each panel's scroll space is, in screen heights: the extra over 1 is how long it stays pinned
+// how tall each panel's scroll space is, in screen heights. Only the intro stays put while you scroll (the frog hops);
+// every other panel just pushes the one before it up and away, with no pause in between
 const PANELS = [
-  { key: "intro", h: 1.6, tone: "light" },
-  { key: "cam", h: 1.6, tone: "light" },
-  { key: "parts", h: 1.6, tone: "dark" },
-  { key: "guide", h: 1.6, tone: "light" },
-  { key: "band", h: 1.3, tone: "dark" },
-  { key: "friends", h: 1.6, tone: "light" },
+  { key: "intro", h: 1.45, tone: "light" },
+  { key: "cam", h: 1, tone: "light" },
+  { key: "parts", h: 1, tone: "dark" },
+  { key: "guide", h: 1, tone: "light" },
+  { key: "band", h: 1, tone: "dark" },
+  { key: "friends", h: 1, tone: "light" },
   { key: "map", h: 1.0, tone: "light" },
 ] as const;
 type Key = (typeof PANELS)[number]["key"];
-// arrive: 0 → 1 as the panel slides up into place. stay: 0 → 1 while it's pinned.
+// arrive: 0 → 1 as the panel slides up into place. stay: 0 → 1 while it's pinned, or (for panels that don't pin)
+// while it's being pushed up and away by the next one.
 type Prog = { arrive: number; stay: number };
 
 // the stop-motion intro, by how far through the intro you've scrolled
-// (no splash on phones: it's a big textured drawing and too slow to redraw while scrolling)
+// (on phones the frog leaps straight off the screen: no splash, and no coming towards you)
 const HOP: [number, string][] = [
-  [0, "i_sit"], [0.1, "i_crouch"], [0.18, "i_hop"], [0.28, "i_land"], [0.38, "i_crouch"],
-  [0.48, "i_leap1"], [0.62, "i_leap2"],
+  [0, "i_sit"], [0.12, "i_crouch"], [0.22, "i_hop"], [0.34, "i_land"], [0.46, "i_crouch"], [0.56, "i_leap1"],
 ];
 const pick = (v: number) => HOP.reduce((n, [at, name]) => (v >= at ? name : n), HOP[0][1]);
 
@@ -225,7 +226,7 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
           if (!el) continue;
           const r = el.getBoundingClientRect();
           const pin = Math.max(1, r.height - vh);
-          next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - vh < 2 ? (r.top <= 0 ? 1 : 0) : clamp(-r.top / pin) };
+          next[p.key] = { arrive: clamp(1 - r.top / vh), stay: r.height - vh < 2 ? clamp(-r.top / vh) : clamp(-r.top / pin) };
         }
         // only re-render when something has moved by a visible amount
         for (const k in next) next[k] = { arrive: Math.round(next[k].arrive * 200) / 200, stay: Math.round(next[k].stay * 200) / 200 };
@@ -249,10 +250,10 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
     return { opacity: a, transform: `translateY(${(1 - a) * 28}px)` };
   };
   // each panel's dashed line draws while it's pinned
-  const draw = (k: Key) => ramp(P(k).arrive + P(k).stay, 0.85, 1.6);
+  const draw = (k: Key) => ramp(P(k).arrive + P(k).stay, 0.5, 1.1);
   // the lines that come in from the panel above draw from the top down, keeping just ahead of the bottom of the screen,
   // so the line is always joined up across the seam between two panels. `end` is how far down the panel the line goes.
-  const flow = (k: Key, end = 204) => clamp(((P(k).arrive - 0.12) * 200 + P(k).stay * 40 + 4) / (end + 4));
+  const flow = (k: Key, end = 204) => clamp(((P(k).arrive - 0.12 + P(k).stay) * 200 + 4) / (end + 4));
   // the nav goes dark over the pink panels
   const current = [...PANELS].reverse().find((p) => P(p.key).arrive > 0.92)?.key ?? "intro";
   const tone = PANELS.find((p) => p.key === current)?.tone ?? "light";
@@ -260,11 +261,8 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
   // ---------- intro ----------
   const iv = reduced ? 0 : P("intro").stay;
   const iframe = pick(iv);
-  // after the top of the leap it tips nose-down and dives out of the bottom of the screen, just before the river rises
-  // it dives while the river is rising up to meet it, and fades away as it goes in, so the two happen together
-  const camIn = reduced ? 1 : P("cam").arrive;
-  const dive = ease(ramp(iv, 0.75, 1) * 0.35 + ramp(camIn, 0, 0.45) * 0.65);
-  const diveFade = 1 - ramp(camIn, 0.2, 0.42);
+  // then it carries on up and away, the same size, until it's off the top right of the screen
+  const away = ease(ramp(iv, 0.6, 1.15)); // just off screen as the river starts to come up
   const headFade = 1 - ramp(iv, 0.1, 0.2);
   const skipIntro = () => {
     const el = wraps.current.cam;
@@ -284,17 +282,15 @@ export default function MobileLanding({ reduced }: { reduced: boolean }) {
       <CrayonDefs />
       <SiteNav tone={tone} />
 
-      {/* ===== intro: the frog hops, leaps and splashes into the river as you scroll ===== */}
+      {/* ===== intro: the frog hops, then leaps off the top of the screen as you scroll ===== */}
       {wrap("intro", PANELS[0].h, (
         <>
           <svg className="m-fill" viewBox="100 10 140 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g transform="translate(186 160) scale(0.85) translate(-186 -160)">
-              {dive > 0 ? (
+              {away > 0 ? (
                 <>
                   <rect x="-200" y="-200" width="720" height="600" fill="#2C3328" />
-                  <g opacity={diveFade}>
-                    <ArtImage p={{ art: "frog-leap", cx: 170 + 8 * dive, by: 94 + 150 * dive * dive, h: 30, rot: -4 + 62 * dive }} breathe={false} />
-                  </g>
+                  <ArtImage p={{ art: "frog-leap", cx: 173 + 90 * away, by: 129 - 185 * away, h: 23, rot: -18 - 8 * away }} breathe={false} />
                 </>
               ) : (
                 <Layers name={iframe} />

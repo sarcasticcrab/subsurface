@@ -19,15 +19,17 @@ import MobileLanding, { useIsPhone } from "./Mobile";
 */
 
 // ---- timeline, in screen heights ----
+// one slide flows straight into the next: no long holds where scrolling does nothing. The only pause is a short
+// one on the guide, where the story turns from sliding sideways to scrolling down (and the little frog hops across).
 const T = {
   splash: 0.46, under: 0.75, surfaced: 1.25, introEnd: 1.25,
-  camIn: 1.25, camDropEnd: 1.55, textIn: 1.5, camHold: 1.8, camOut: 3.0,
-  partsIn: 3.0, partsHold: 3.6, partsOut: 4.9,
-  guideIn: 4.9, guideHold: 5.6, guideOut: 6.9,
-  bandIn: 6.9, bandHold: 7.3, bandOut: 8.0,
-  friendsIn: 8.0, friendsHold: 8.35, friendsOut: 9.3,
-  mapIn: 9.3, mapHold: 9.65,
-  end: 10.5,
+  camIn: 1.25, camDropEnd: 1.5, textIn: 1.4, camHold: 1.65, camOut: 1.9,
+  partsIn: 1.9, partsHold: 2.4, partsOut: 2.55,
+  guideIn: 2.55, guideHold: 3.05, guideOut: 3.45,
+  bandIn: 3.45, bandHold: 3.75, bandOut: 3.9,
+  friendsIn: 3.9, friendsHold: 4.2, friendsOut: 4.7,
+  mapIn: 4.7, mapHold: 5.0,
+  end: 5.4,
 };
 const TOTAL = T.end + 1; // container height in screens (stage is one screen)
 
@@ -185,7 +187,7 @@ export default function Landing() {
   // the frog's already sat there under the water, then the camera drops in, then the words slide in
   const camDropY = -110 * (1 - ease(ramp(u, T.camIn, T.camDropEnd)));
   const camTextX = -130 * (1 - ease(ramp(u, T.textIn, T.camHold)));
-  const camLine = ramp(u, T.camHold, T.camHold + 0.55);
+  const camLine = ramp(u, T.camIn + 0.25, T.camOut);
 
   // ---------- parts & guide share a background that fades pink → brown ----------
   const pgVis = u > T.partsIn && u < T.bandHold + 0.01;
@@ -194,9 +196,9 @@ export default function Landing() {
   const partsX = -100 * ease(ramp(u, T.partsOut, T.guideHold));
   const guideX = 100 * (1 - ease(ramp(u, T.guideIn, T.guideHold)));
   const pgBg = PARTS_BG; // the guide brings its own brown background in with it
-  const partsLine = ramp(u, T.partsHold, T.partsHold + 0.55);
-  const guideLine = ramp(u, T.guideHold, T.guideHold + 0.6);
-  const guideDown = ramp(u, T.guideOut - 0.4, T.guideOut);
+  const partsLine = ramp(u, T.partsIn + 0.35, T.partsOut);
+  const guideLine = ramp(u, T.guideIn + 0.3, T.guideHold + 0.1);
+  const guideDown = ramp(u, T.guideOut - 0.3, T.guideOut);
   const hopP = ramp(u, T.guideHold - 0.25, T.guideOut - 0.05); // little frog hops left → right across the floor
 
   // ---------- train board ----------
@@ -207,11 +209,11 @@ export default function Landing() {
   // ---------- film what's really going on ----------
   const friendsVis = u > T.friendsIn && u < T.mapHold + 0.01;
   const toMap = ramp(u, T.mapIn, T.mapHold); // the river scene scrolls up and away, the desk scrolls in under it
-  const camDrop = ease(ramp(u, T.friendsHold, T.friendsHold + 0.45));
+  const camDrop = ease(ramp(u, T.friendsHold, T.friendsHold + 0.3));
 
   // ---------- map ----------
   const mapVis = u > T.mapIn;
-  const mapLine = ramp(u, T.mapIn + 0.15, T.mapHold + 0.5);
+  const mapLine = ramp(u, T.mapIn + 0.15, T.mapHold + 0.3);
 
   // each slide shows the middle of the 320x200 picture, trimmed to fit the screen: halfH is half the height you can see.
   // the bend from the guide floor runs off the bottom of that slide, and the banner slide below starts with the same
@@ -340,7 +342,7 @@ export default function Landing() {
               {/* a carrier bag drifts through the water behind the frogs */}
               <Frame name="friends" under={<CarrierBag />} />
               {/* the line runs behind the camera */}
-              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.3, T.friendsOut - 0.05)} color={PINK_LINE} arrow={[24, 178, 90]} />
+              <DrawLine id="friends" d="M240 -4 C240 30 239 50 230 62 C220 76 210 84 198 87 C178 90 160 94 136 92 C112 90 100 95 88 94 C58 95 40 108 32 128 C26 144 24 160 24 178" t={ramp(u, T.friendsHold + 0.1, T.friendsOut)} color={PINK_LINE} arrow={[24, 178, 90]} />
               <div className="ss-fill" style={{ transform: `translateY(${-110 * (1 - camDrop)}%)` }}><Frame name="friends_cam" /></div>
               <Headline style={{ top: "11%", left: "5%", fontSize: "clamp(38px, 4.4vw, 110px)" }}>
                 Film what&apos;s<br />really going<br />on <i className="nowrap">under the surface</i>
